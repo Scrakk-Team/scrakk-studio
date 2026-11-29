@@ -112,7 +112,6 @@ export function HighlightSection(): JSX.Element {
       <div className={styles.box}>
         <div className={styles.boxHead}>
           <span className={styles.boxTitle}>{t('settings.nav.highlight')}</span>
-          <span className={styles.tag}>{t('settings.en.vivo')}</span>
         </div>
         <div className={styles.list}>
           {SOURCE_OPTIONS.map((option) => (

@@ -76,15 +76,6 @@
   color: var(--color-text);
 }
 
-.tag {
-  padding: 1px 7px;
-  border-radius: var(--radius-capsule);
-  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
-  color: var(--color-accent);
-  font-size: 10px;
-  font-weight: 600;
-}
-
 /* Filas: una por opción, con borde, título y descripción (LSP / filtros). */
 .list {
   display: flex;
