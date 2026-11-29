@@ -604,37 +604,71 @@
   background: var(--color-surface);
 }
 
-/* Selector segmentado (Proyecto / Usuario). */
-.segmented {
-  display: inline-flex;
-  width: fit-content;
-  padding: 2px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
+/* Constructor de regla: acción + regla en DOS COLUMNAS (no apiladas). */
+.buildRow {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-3);
 }
 
-.segment {
-  padding: 5px 14px;
-  border: none;
-  border-radius: calc(var(--radius-md) - 2px);
+.buildRule {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.buildActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Alcance (Proyecto / Usuario): filas planas con radio, como el resto de
+   decisiones de Ajustes (no una cápsula segmentada). */
+.scopePicker {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.scopeOption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--color-text-secondary);
   font-family: inherit;
   font-size: var(--text-xs);
-  font-weight: 500;
   cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-out);
+  text-align: left;
 }
 
-.segment:hover {
-  color: var(--color-text);
-}
-
-.segmentActive {
+.scopeOption:hover {
   background: var(--color-hover);
+}
+
+.scopeOptionActive {
+  border-color: var(--color-border);
+  background: var(--color-surface-raised);
   color: var(--color-text);
-  font-weight: 600;
+  font-weight: 500;
+}
+
+.scopeDot {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+}
+
+.scopeOptionActive .scopeDot {
+  border: 3px solid var(--color-accent);
 }
 
 /* Barra de color a la izquierda de cada regla. */
@@ -665,48 +699,6 @@
 }
 .pillDeny {
   background: color-mix(in srgb, #f87171 16%, transparent);
-  color: #f87171;
-}
-
-/* Selector de acción (tres opciones). */
-.actionPicker {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.actionOption {
-  flex: 1;
-  padding: 7px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-text-secondary);
-  font-family: inherit;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out);
-}
-
-.actionOption:hover {
-  background: var(--color-hover);
-}
-
-.optAllow {
-  border-color: #22c55e;
-  background: color-mix(in srgb, #22c55e 14%, transparent);
-  color: #22c55e;
-}
-.optAsk {
-  border-color: #eab308;
-  background: color-mix(in srgb, #eab308 14%, transparent);
-  color: #eab308;
-}
-.optDeny {
-  border-color: #f87171;
-  background: color-mix(in srgb, #f87171 14%, transparent);
   color: #f87171;
 }
 

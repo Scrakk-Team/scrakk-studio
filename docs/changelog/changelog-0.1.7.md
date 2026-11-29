@@ -79,9 +79,12 @@ published are not edited. The file goes per version:
   rAF, no per-component code), and CSS reveals the thumb from that attribute.
 
 ### Settings (UI)
-- **Permissions now uses zone separators.** Storage, Rules and Add rule are
-  separated by the same line headers as Highlight/Git, replacing the loose
-  group labels. Every option (scope, initial mode, rule list, action picker,
+- **Full Permissions UI redesign, same options.** The scope capsule was
+  replaced by flat radio rows, the mode and action pickers now use the shared
+  `select` trigger with the global context menu (like the rest of Settings),
+  and the rule builder puts Action and Rule in two columns instead of stacking
+  them. Zone line headers (Storage / Rules / Add rule) structure the page.
+  Every option (scope, initial mode, rule list with colors and delete, action,
   templates, mode chips, add/save) is preserved.
 - **Redesigned Highlight section.** It now uses the same visual language as
   Appearance, Extensions, Providers and the Git/Notes panels: zone separators

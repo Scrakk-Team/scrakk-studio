@@ -117,13 +117,6 @@ export function PermissionsSection(): JSX.Element {
     value === 'allow' ? styles.pillAllow : value === 'ask' ? styles.pillAsk : styles.pillDeny
   const markClass = (value: Action): string =>
     value === 'allow' ? styles.markAllow : value === 'ask' ? styles.markAsk : styles.markDeny
-  const optClass = (value: Action): string =>
-    value === 'allow'
-      ? styles.optAllow
-      : value === 'ask'
-        ? styles.optAsk
-        : styles.optDeny
-
   // Carga el archivo de la capa elegida.
   useEffect(() => {
     let alive = true
@@ -237,23 +230,19 @@ export function PermissionsSection(): JSX.Element {
       <div className={styles.card}>
         <div className={styles.field}>
           <span className={styles.fieldLabel}>{t('settings.donde.se.guardan.las.reglas')}</span>
-          <div className={styles.segmented} role="group">
-            <button
-              type="button"
-              className={`${styles.segment} ${scope === 'project' ? styles.segmentActive : ''}`}
-              aria-pressed={scope === 'project'}
-              onClick={() => setScope('project')}
-            >
-              {t('settings.proyecto')}
-            </button>
-            <button
-              type="button"
-              className={`${styles.segment} ${scope === 'user' ? styles.segmentActive : ''}`}
-              aria-pressed={scope === 'user'}
-              onClick={() => setScope('user')}
-            >
-              {t('settings.usuario')}
-            </button>
+          <div className={styles.scopePicker} role="group">
+            {(['project', 'user'] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                className={`${styles.scopeOption} ${scope === value ? styles.scopeOptionActive : ''}`}
+                aria-pressed={scope === value}
+                onClick={() => setScope(value)}
+              >
+                <span className={styles.scopeDot} aria-hidden="true" />
+                {value === 'project' ? t('settings.proyecto') : t('settings.usuario')}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -329,59 +318,61 @@ export function PermissionsSection(): JSX.Element {
       <div className={styles.zone}>{t('settings.agregar.regla')}</div>
       {/* Constructor de una regla nueva */}
       <div className={styles.card}>
-        <div className={styles.field}>
-          <span className={styles.fieldLabel}>{t('settings.accion')}</span>
-          <div className={styles.actionPicker} role="group">
-            {ACTIONS.map((value) => (
-              <button
-                key={value}
-                type="button"
-                className={[
-                  styles.actionOption,
-                  action === value ? optClass(value) : null
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                aria-pressed={action === value}
-                onClick={() => setAction(value)}
-              >
-                {actionLabel(value)}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className={styles.field}>
-          <span className={styles.fieldLabel}>{t('settings.regla')}</span>
-          <div className={styles.formRow}>
-            <input
-              className={styles.input}
-              value={ruleDraft}
-              placeholder={t('settings.bash.git.push.o.read')}
-              spellCheck={false}
-              onChange={(event) => setRuleDraft(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') addRule()
-              }}
-            />
+        <div className={styles.buildRow}>
+          <div className={styles.field}>
+            <span className={styles.fieldLabel}>{t('settings.accion')}</span>
             <button
               type="button"
-              className={styles.templateBtn}
+              className={styles.select}
               aria-haspopup="menu"
-              title={t('settings.plantillas')}
               onClick={(event) =>
                 openSelect(
                   event,
-                  TOOL_TEMPLATES.map((template) => ({
-                    label: template.label,
-                    onClick: () => setRuleDraft(template.value)
+                  ACTIONS.map((value) => ({
+                    label: actionLabel(value),
+                    checked: action === value,
+                    onClick: () => setAction(value)
                   }))
                 )
               }
             >
-              {t('settings.plantillas')}
+              <span className={styles.selectLabel}>{actionLabel(action)}</span>
               <ProductIcon id="chevron-down" size={12} className={styles.selectChevron} />
             </button>
+          </div>
+
+          <div className={styles.buildRule}>
+            <span className={styles.fieldLabel}>{t('settings.regla')}</span>
+            <div className={styles.formRow}>
+              <input
+                className={styles.input}
+                value={ruleDraft}
+                placeholder={t('settings.bash.git.push.o.read')}
+                spellCheck={false}
+                onChange={(event) => setRuleDraft(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') addRule()
+                }}
+              />
+              <button
+                type="button"
+                className={styles.templateBtn}
+                aria-haspopup="menu"
+                title={t('settings.plantillas')}
+                onClick={(event) =>
+                  openSelect(
+                    event,
+                    TOOL_TEMPLATES.map((template) => ({
+                      label: template.label,
+                      onClick: () => setRuleDraft(template.value)
+                    }))
+                  )
+                }
+              >
+                {t('settings.plantillas')}
+                <ProductIcon id="chevron-down" size={12} className={styles.selectChevron} />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -408,7 +399,7 @@ export function PermissionsSection(): JSX.Element {
           </div>
         </div>
 
-        <div className={styles.actions}>
+        <div className={styles.buildActions}>
           <button type="button" className={styles.linkBtn} onClick={addRule}>
             <ProductIcon id="plus" size={12} />
             {t('settings.agregar')}
