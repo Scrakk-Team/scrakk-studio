@@ -20,6 +20,8 @@ import {
 } from '@services/mcp'
 import type { McpServerConfig as Config, McpServerStatus, McpDiscoveredServer, McpDiscoveryResult } from '@shared/mcp'
 import styles from './McpServersSection.module.css'
+// Header COMPARTIDO con los demás apartados hijos de Chat (Permisos, Agentes…)
+import chatStyles from './ChatSections.module.css'
 
 import { t } from '@core/i18n'
 
@@ -101,7 +103,7 @@ export function McpServersSection(): JSX.Element {
 
   return (
     <div className={styles.section}>
-      <div className={styles.header}>
+      <div className={chatStyles.headerText}>
         <h3>{t('settings.mcp.titulo')}</h3>
         <p>{t('settings.mcp.descripcion')}</p>
       </div>

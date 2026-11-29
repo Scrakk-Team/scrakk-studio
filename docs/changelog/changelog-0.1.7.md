@@ -73,9 +73,10 @@ published are not edited. The file goes per version:
 ### Settings (UI)
 - **Experimental pickers match the Appearance filter selectors** (same height,
   border, radius, label/value/chevron layout) instead of looking like different
-  buttons. The MCP servers section uses the same title/subtitle spacing as the
-  other sections, and the Appearance nav icon is a paintbrush from the ProIcons
-  pack.
+  buttons. The MCP servers section now uses the exact same shared `headerText`
+  class as the other Chat sub-sections (Permissions, Agents, Tools), so its
+  title/subtitle size and spacing match, and the Appearance nav icon is a
+  paintbrush from the ProIcons pack.
 
 ### Shortcuts
 - **Quick tab switching with `Ctrl+Tab` / `Ctrl+Shift+Tab`.** Registered as
