@@ -493,11 +493,13 @@ export function TabStrip({ stripId, iconFor, onActivate, onClose, onAddTab, addT
             onActivate={handleSelect}
             onClose={handleClose}
             onContextMenu={openTabMenu}
+            onAddTab={onAddTab}
+            addTabLabel={addTabLabel}
           />
         ) : (
           rendered
         )}
-        {onAddTab ? (
+        {!nativeTabs && onAddTab ? (
           <button
             type="button"
             className={styles.addTab}

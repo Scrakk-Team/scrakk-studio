@@ -43,7 +43,10 @@ published are not edited. The file goes per version:
   also resolved by tab ID during the gesture instead of by array index — the
   core reorders its own list live while the host store still has the old order,
   which made the dragged tab briefly adopt another tab's icon/label (e.g.
-  "Welcome"). The
+  "Welcome"). The strip's "+" button (e.g. new terminal) is now drawn natively
+  in the same canvas and invoked through the existing `onAddTab` API, so it is
+  as fast as the rest of the strip. Tabs without an icon no longer get a
+  forced square placeholder — only their name is drawn. The
   editor host no longer unmounts on every tab change (`FileTabView` is keyed
   per strip) and the session is attached in a layout effect, so the native
   buffer switched at pointerdown is visible in the same frame. The native

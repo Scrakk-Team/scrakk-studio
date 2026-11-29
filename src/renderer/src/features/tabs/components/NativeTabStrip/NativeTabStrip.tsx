@@ -38,6 +38,9 @@ interface NativeTabStripProps {
   onActivate: (tab: TabSpec) => void
   onClose: (tab: TabSpec) => void
   onContextMenu: (event: MouseEvent<Element>, tab: TabSpec) => void
+  /** Acción del "+" nativo (p. ej. nueva terminal). Si no viene, no se dibuja. */
+  onAddTab?: () => void
+  addTabLabel?: string
 }
 
 function labelOf(tab: TabSpec, stripId: string): string {
@@ -177,7 +180,8 @@ export function NativeTabStrip({
   iconFor,
   onActivate,
   onClose,
-  onContextMenu
+  onContextMenu,
+  onAddTab
 }: NativeTabStripProps): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const nativeRef = useRef<NativeTabs | null>(null)
@@ -187,6 +191,9 @@ export function NativeTabStrip({
   const draggingRef = useRef(false)
   const frameRef = useRef(0)
   const signatureRef = useRef('')
+  /** Rect del "+" nativo (en coords del canvas) para el hit-test del pointer. */
+  const addRectRef = useRef<{ x: number; y: number; w: number; h: number } | null>(null)
+  const addHoverRef = useRef({ x: -1, y: -1 })
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
@@ -274,6 +281,8 @@ export function NativeTabStrip({
     const data = dataRef.current
     const tabs = tabsRef.current
     const hovered = ex.hovered()
+    const hoverX = addHoverRef.current.x
+    const hoverY = addHoverRef.current.y
 
     // El core reordena `g.tabs` DURANTE el drag, pero el store del host todavía
     // no cambió (sólo se aplica al soltar). Indexar por posición pintaba los
@@ -281,6 +290,15 @@ export function NativeTabStrip({
     // Resolver cada fila por ID evita el parpadeo.
     const byId = new Map<string, { tab: TabSpec; data: NativeTabData }>()
     for (let k = 0; k < data.length; k += 1) byId.set(data[k].id, { tab: tabs[k], data: data[k] })
+
+    // Rect del "+" nativo: al final de la última tab (como el .addTab React).
+    let rightEdge = 4
+    for (let k = 0; k < data.length; k += 1) {
+      rightEdge = Math.max(rightEdge, ex.rowLeft(k) + ex.rowWidth(k))
+    }
+    addRectRef.current = onAddTab
+      ? { x: rightEdge + 2, y: 4, w: 26, h: 26 }
+      : null
 
     // La tab arrastrada se pinta al final para quedar por encima del resto.
     const draggedIdx = ex.dragActive() ? ex.dragIndex() : -1
@@ -324,26 +342,27 @@ export function NativeTabStrip({
       }
 
       // Icono (14px, gap 6, padding 12) — mismo registry que el explorer.
+      // Si la tab NO tiene icono, NO se inventa un cuadrado: el texto ocupa
+      // ese espacio y queda el padding normal de la tab.
+      let hasIcon = false
       const iconX = left + 12
       const iconY = top + (innerH - 14) / 2
       const img = iconImage(row.tab, label, iconFor, textColor, iconCacheRef.current)
       if (img && img.complete && img.naturalWidth > 0) {
         ctx.drawImage(img, iconX, iconY, 14, 14)
-      } else {
+        hasIcon = true
+      } else if (iconFor?.(row.tab) || row.tab.icon) {
         const resolved = resolveProductIcon('file')
         if (resolved?.kind === 'font') {
           ctx.fillStyle = textColor
           ctx.font = `14px "${resolved.family}"`
           ctx.fillText(resolved.char, iconX, iconY + 7)
           ctx.font = `${fontPx}px Inter, system-ui, sans-serif`
-        } else {
-          ctx.fillStyle = textColor
-          roundRect(ctx, iconX + 2, iconY + 2, 10, 10, 2)
-          ctx.fill()
+          hasIcon = true
         }
       }
 
-      const labelX = iconX + 14 + 6
+      const labelX = iconX + (hasIcon ? 14 + 6 : 0)
       const labelRight = left + tw - (closable ? 26 : 12)
       const maxW = Math.max(0, labelRight - labelX)
       ctx.save()
@@ -382,8 +401,25 @@ export function NativeTabStrip({
           }
         }
       }
+
+      // "+" nativo: mismo proicon y misma interacción que el botón React.
+      const addRect = addRectRef.current
+      if (addRect) {
+        const addHover =
+          hoverX >= addRect.x && hoverX <= addRect.x + addRect.w &&
+          hoverY >= addRect.y && hoverY <= addRect.y + addRect.h
+        if (addHover) {
+          ctx.fillStyle = colors.hover
+          roundRect(ctx, addRect.x, addRect.y, addRect.w, addRect.h, radius)
+          ctx.fill()
+        }
+        const plus = glyphImage('plus', 15, colors.muted, iconCacheRef.current)
+        if (plus && plus.complete && plus.naturalWidth > 0) {
+          ctx.drawImage(plus, addRect.x + (addRect.w - 15) / 2, addRect.y + (addRect.h - 15) / 2, 15, 15)
+        }
+      }
     }
-  }, [iconFor])
+  }, [iconFor, onAddTab])
 
   const schedulePaint = useCallback((): void => {
     if (frameRef.current) return
@@ -461,6 +497,14 @@ export function NativeTabStrip({
         const ex = nativeRef.current
         if (!ex) return
         const { x, y } = localPoint(event)
+        // El "+" se resuelve en el host (fuera del core), con la MISMA API
+        // que el botón React: onAddTab / runCommand('terminal.new').
+        const addRect = addRectRef.current
+        if (addRect && x >= addRect.x && x <= addRect.x + addRect.w &&
+            y >= addRect.y && y <= addRect.y + addRect.h) {
+          onAddTab?.()
+          return
+        }
         const kind = ex.hit(x, y)
         const tab = tabAtHit(ex)
         if (kind === 2 && tab) {
@@ -486,6 +530,7 @@ export function NativeTabStrip({
         const ex = nativeRef.current
         if (!ex) return
         const { x, y } = localPoint(event)
+        addHoverRef.current = { x, y }
         if (draggingRef.current) ex.dragMove(x, y)
         else ex.hover(x, y)
         paint()
@@ -507,6 +552,7 @@ export function NativeTabStrip({
         paint()
       }}
       onPointerLeave={() => {
+        addHoverRef.current = { x: -1, y: -1 }
         nativeRef.current?.hover(-1, -1)
         schedulePaint()
       }}
