@@ -37,7 +37,9 @@ published are not edited. The file goes per version:
   Theme changes repaint the native canvas immediately from the `theme-changed`
   event (colors and `--radius-sm`), with no React re-render in between. Drag
   was polished: a data push during the gesture no longer cancels it, and the
-  dragged tab stays under the pointer when neighbours shift (no jumps). The
+  dragged tab stays under the pointer when neighbours shift (no jumps): the
+  core now records the exact grab point and preserves it, so the tab no longer
+  snaps its left edge to the cursor the instant you start dragging. The
   editor host no longer unmounts on every tab change (`FileTabView` is keyed
   per strip) and the session is attached in a layout effect, so the native
   buffer switched at pointerdown is visible in the same frame. The native
