@@ -39,7 +39,11 @@ published are not edited. The file goes per version:
   was polished: a data push during the gesture no longer cancels it, and the
   dragged tab stays under the pointer when neighbours shift (no jumps): the
   core now records the exact grab point and preserves it, so the tab no longer
-  snaps its left edge to the cursor the instant you start dragging. The
+  snaps its left edge to the cursor the instant you start dragging. Rows are
+  also resolved by tab ID during the gesture instead of by array index — the
+  core reorders its own list live while the host store still has the old order,
+  which made the dragged tab briefly adopt another tab's icon/label (e.g.
+  "Welcome"). The
   editor host no longer unmounts on every tab change (`FileTabView` is keyed
   per strip) and the session is attached in a layout effect, so the native
   buffer switched at pointerdown is visible in the same frame. The native

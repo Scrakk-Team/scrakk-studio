@@ -275,6 +275,13 @@ export function NativeTabStrip({
     const tabs = tabsRef.current
     const hovered = ex.hovered()
 
+    // El core reordena `g.tabs` DURANTE el drag, pero el store del host todavía
+    // no cambió (sólo se aplica al soltar). Indexar por posición pintaba los
+    // datos de OTRA tab — p. ej. la arrastrada adoptaba el icono de Welcome.
+    // Resolver cada fila por ID evita el parpadeo.
+    const byId = new Map<string, { tab: TabSpec; data: NativeTabData }>()
+    for (let k = 0; k < data.length; k += 1) byId.set(data[k].id, { tab: tabs[k], data: data[k] })
+
     // La tab arrastrada se pinta al final para quedar por encima del resto.
     const draggedIdx = ex.dragActive() ? ex.dragIndex() : -1
     const order = data.map((_, k) => k)
@@ -283,6 +290,8 @@ export function NativeTabStrip({
       order.push(draggedIdx)
     }
     for (const i of order) {
+      const row = byId.get(ex.id(i))
+      if (!row) continue
       // Mientras se arrastra, ESA tab sigue al cursor dentro del container.
       const dx = ex.dragActive() && ex.dragIndex() === i ? ex.dragDx() : 0
       const left = ex.rowLeft(i) + dx
@@ -292,7 +301,7 @@ export function NativeTabStrip({
       const closable = (flags & 2) !== 0
       const deleted = (flags & 8) !== 0
       const dirty = (flags & 16) !== 0
-      const label = data[i].label
+      const label = ex.label(i) || row.data.label
       const top = 4
       const innerH = 26
       const textColor = deleted ? colors.error : active || hovered === i ? colors.text : colors.muted
@@ -317,7 +326,7 @@ export function NativeTabStrip({
       // Icono (14px, gap 6, padding 12) — mismo registry que el explorer.
       const iconX = left + 12
       const iconY = top + (innerH - 14) / 2
-      const img = iconImage(tabs[i], label, iconFor, textColor, iconCacheRef.current)
+      const img = iconImage(row.tab, label, iconFor, textColor, iconCacheRef.current)
       if (img && img.complete && img.naturalWidth > 0) {
         ctx.drawImage(img, iconX, iconY, 14, 14)
       } else {
@@ -427,6 +436,16 @@ export function NativeTabStrip({
 
   const tabsAt = useCallback((): TabSpec[] => tabsStore.getStrip(stripId)?.tabs ?? [], [stripId])
 
+  /** Tab bajo el cursor, resuelta por ID (el core reordena al arrastrar). */
+  const tabAtHit = useCallback(
+    (ex: NativeTabs): TabSpec | null => {
+      const id = ex.id(ex.hitIndex())
+      if (!id) return null
+      return tabsAt().find((tab) => tab.id === id) ?? null
+    },
+    [tabsAt]
+  )
+
   const localPoint = (event: MouseEvent<HTMLCanvasElement>): { x: number; y: number } => {
     const rect = event.currentTarget.getBoundingClientRect()
     return { x: event.clientX - rect.left, y: event.clientY - rect.top }
@@ -443,7 +462,7 @@ export function NativeTabStrip({
         if (!ex) return
         const { x, y } = localPoint(event)
         const kind = ex.hit(x, y)
-        const tab = tabsAt()[ex.hitIndex()]
+        const tab = tabAtHit(ex)
         if (kind === 2 && tab) {
           onClose(tab)
           return
@@ -500,7 +519,7 @@ export function NativeTabStrip({
         if (!ex) return
         const { x, y } = localPoint(event)
         ex.hit(x, y)
-        const tab = tabsAt()[ex.hitIndex()]
+        const tab = tabAtHit(ex)
         if (tab) onContextMenu(event, tab)
       }}
     />
