@@ -14275,6 +14275,14 @@
       "needsReview": false,
       "at": "2026-11-29T19:08:48.249Z",
       "approvedAt": "2026-11-29T19:08:48.249Z"
+    },
+    "settings.almacenamiento": {
+      "src": "43e23bd36cc605b5",
+      "area": "settings",
+      "machine": false,
+      "needsReview": false,
+      "at": "2026-11-29T22:09:02.905Z",
+      "approvedAt": "2026-11-29T22:09:02.905Z"
     }
   },
   "version": 1

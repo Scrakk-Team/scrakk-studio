@@ -181,6 +181,25 @@
   gap: var(--space-2);
 }
 
+/* Separador de zona (como el panel de Git / sección Resaltado). */
+.zone {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 calc(-1 * var(--space-1));
+  padding: 0 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.zone::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
 /* ── Lista estilo LSP (container con fondo + buscador sticky) ─────────── */
 
 .listWrap {

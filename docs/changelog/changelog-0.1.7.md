@@ -79,6 +79,10 @@ published are not edited. The file goes per version:
   rAF, no per-component code), and CSS reveals the thumb from that attribute.
 
 ### Settings (UI)
+- **Permissions now uses zone separators.** Storage, Rules and Add rule are
+  separated by the same line headers as Highlight/Git, replacing the loose
+  group labels. Every option (scope, initial mode, rule list, action picker,
+  templates, mode chips, add/save) is preserved.
 - **Redesigned Highlight section.** It now uses the same visual language as
   Appearance, Extensions, Providers and the Git/Notes panels: zone separators
   with a line (Git), bordered boxes with a live badge (Appearance), option rows

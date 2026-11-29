@@ -232,6 +232,7 @@ export function PermissionsSection(): JSX.Element {
         <p>{t('settings.cada.regla.permite.pregunta.o')}</p>
       </div>
 
+      <div className={styles.zone}>{t('settings.almacenamiento')}</div>
       {/* Dónde se guardan + modo inicial */}
       <div className={styles.card}>
         <div className={styles.field}>
@@ -285,9 +286,9 @@ export function PermissionsSection(): JSX.Element {
         <p className={styles.empty}>{t('settings.no.hay.proyecto.abierto.usa')}</p>
       ) : null}
 
+      <div className={styles.zone}>{t('settings.reglas')}</div>
       {/* Reglas activas */}
       <div className={styles.group}>
-        <span className={styles.groupLabel}>{t('settings.reglas')}</span>
         {rules.length === 0 ? (
           <span className={styles.rowDesc}>{t('settings.sin.reglas')}</span>
         ) : (
@@ -325,10 +326,9 @@ export function PermissionsSection(): JSX.Element {
         )}
       </div>
 
+      <div className={styles.zone}>{t('settings.agregar.regla')}</div>
       {/* Constructor de una regla nueva */}
       <div className={styles.card}>
-        <span className={styles.groupLabel}>{t('settings.agregar.regla')}</span>
-
         <div className={styles.field}>
           <span className={styles.fieldLabel}>{t('settings.accion')}</span>
           <div className={styles.actionPicker} role="group">
