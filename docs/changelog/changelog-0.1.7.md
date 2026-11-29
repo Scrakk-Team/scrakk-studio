@@ -71,6 +71,12 @@ published are not edited. The file goes per version:
   The module is shipped prebuilt; no build command is exposed publicly.
 
 ### Settings (UI)
+- **Redesigned Highlight section.** It now uses the same visual language as
+  Appearance, Extensions, Providers and the Git/Notes panels: zone separators
+  with a line (Git), bordered boxes with a live badge (Appearance), option rows
+  with a radio indicator instead of loose cards, and the active-state strip
+  from Appearance. The two decisions (highlight source and grammar engine) are
+  still independent, with the live diagnostic and token inspector intact.
 - **Experimental pickers match the Appearance filter selectors** (same height,
   border, radius, label/value/chevron layout) instead of looking like different
   buttons. The MCP servers section now uses the exact same shared `headerText`

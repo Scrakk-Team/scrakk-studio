@@ -108,47 +108,65 @@ export function HighlightSection(): JSX.Element {
         <h3>{t('settings.nav.highlight')}</h3>
         <p>{t('settings.la.opcion.aplica.al.editor')}</p>
       </div>
-      <div className={styles.grid}>
-        {SOURCE_OPTIONS.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            className={[styles.card, source === option.id ? styles.cardActive : null]
-              .filter(Boolean)
-              .join(' ')}
-            onClick={() => handleSelectSource(option.id)}
-          >
-            <span className={styles.cardLabel}>{option.label}</span>
-            <span className={styles.cardDesc}>{option.desc}</span>
-          </button>
-        ))}
+      <div className={styles.zone}>{t('settings.fuente.de.resaltado')}</div>
+      <div className={styles.box}>
+        <div className={styles.boxHead}>
+          <span className={styles.boxTitle}>{t('settings.nav.highlight')}</span>
+          <span className={styles.tag}>{t('settings.en.vivo')}</span>
+        </div>
+        <div className={styles.list}>
+          {SOURCE_OPTIONS.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              className={[styles.row, source === option.id ? styles.rowActive : null]
+                .filter(Boolean)
+                .join(' ')}
+              onClick={() => handleSelectSource(option.id)}
+            >
+              <span className={styles.rowRadio} aria-hidden="true" />
+              <span className={styles.rowMain}>
+                <span className={styles.rowTitle}>{option.label}</span>
+                <span className={styles.rowDesc}>{option.desc}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+        {/* Estado en vivo: demuestra que el ajuste aplica de verdad. */}
+        <div className={styles.activeRow}>
+          <span className={styles.activeText}>
+            {t('settings.resaltado')}{' '}
+            <strong>
+              {diag.mode === 0 ? 'motor' : diag.mode === 1 ? t('settings.solo.host') : 'mixto'}
+            </strong>
+            {' · LSP '}{diag.sources.semanticTokens}
+            {' · tree-sitter '}{diag.sources.treeSitterDynamic}
+            {' · TextMate '}{diag.sources.textMate}
+          </span>
+        </div>
       </div>
 
-      {/* Estado en vivo: demuestra que el ajuste aplica de verdad. */}
-      <p className={styles.hint}>
-        {`resaltado: ${
-          diag.mode === 0 ? 'motor' : diag.mode === 1 ? t('settings.solo.host') : 'mixto'
-        } · LSP ${diag.sources.semanticTokens} · tree-sitter ${diag.sources.treeSitterDynamic} · TextMate ${diag.sources.textMate}`}
-      </p>
-
-      <span className={styles.groupLabel}>{t('settings.motor.de.gramatica')}</span>
-      <p className={styles.hint}>
-        {t('settings.un.paquete.puede.traer.gramatica')}
-      </p>
-      <div className={styles.grid}>
-        {ENGINE_OPTIONS.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            className={[styles.card, engine === option.id ? styles.cardActive : null]
-              .filter(Boolean)
-              .join(' ')}
-            onClick={() => handleSelectEngine(option.id)}
-          >
-            <span className={styles.cardLabel}>{option.label}</span>
-            <span className={styles.cardDesc}>{option.desc}</span>
-          </button>
-        ))}
+      <div className={styles.zone}>{t('settings.motor.de.gramatica')}</div>
+      <div className={styles.box}>
+        <p className={styles.hint}>{t('settings.un.paquete.puede.traer.gramatica')}</p>
+        <div className={styles.list}>
+          {ENGINE_OPTIONS.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              className={[styles.row, engine === option.id ? styles.rowActive : null]
+                .filter(Boolean)
+                .join(' ')}
+              onClick={() => handleSelectEngine(option.id)}
+            >
+              <span className={styles.rowRadio} aria-hidden="true" />
+              <span className={styles.rowMain}>
+                <span className={styles.rowTitle}>{option.label}</span>
+                <span className={styles.rowDesc}>{option.desc}</span>
+              </span>
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Diagnóstico: qué fuente pintó cada token del archivo activo, con el

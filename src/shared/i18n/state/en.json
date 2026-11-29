@@ -14259,6 +14259,30 @@
       "needsReview": false,
       "at": "2026-11-27T17:11:05.304Z",
       "approvedAt": "2026-11-27T17:11:05.304Z"
+    },
+    "settings.fuente.de.resaltado": {
+      "src": "ee5eb8effcdf83b8",
+      "area": "settings",
+      "machine": false,
+      "needsReview": false,
+      "at": "2026-11-29T19:08:48.249Z",
+      "approvedAt": "2026-11-29T19:08:48.249Z"
+    },
+    "settings.en.vivo": {
+      "src": "33c9b86067604b63",
+      "area": "settings",
+      "machine": false,
+      "needsReview": false,
+      "at": "2026-11-29T19:08:48.249Z",
+      "approvedAt": "2026-11-29T19:08:48.249Z"
+    },
+    "settings.resaltado": {
+      "src": "f7fc11e53bf78cc8",
+      "area": "settings",
+      "machine": false,
+      "needsReview": false,
+      "at": "2026-11-29T19:08:48.249Z",
+      "approvedAt": "2026-11-29T19:08:48.249Z"
     }
   },
   "version": 1
