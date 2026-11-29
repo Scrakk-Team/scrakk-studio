@@ -10,9 +10,27 @@
   gap: var(--space-3);
 }
 
-.header { display: flex; flex-direction: column; gap: 2px; }
-.header h3 { margin: 0; font-size: var(--text-md); font-weight: 600; color: var(--color-text); }
-.header p { margin: 0; font-size: var(--text-xs); color: var(--color-text-muted); line-height: var(--leading-normal); }
+/* Igual que los demás apartados (ExperimentalSection): título con margen
+   inferior --space-1 y descripción debajo, mismo tamaño y posición. */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.header h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.header p {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  line-height: var(--leading-normal);
+}
 
 .server {
   display: flex;

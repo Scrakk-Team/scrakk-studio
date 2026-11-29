@@ -70,6 +70,13 @@ published are not edited. The file goes per version:
   movement never re-uploads the tab list (no lag). One WASM instance per strip.
   The module is shipped prebuilt; no build command is exposed publicly.
 
+### Settings (UI)
+- **Experimental pickers match the Appearance filter selectors** (same height,
+  border, radius, label/value/chevron layout) instead of looking like different
+  buttons. The MCP servers section uses the same title/subtitle spacing as the
+  other sections, and the Appearance nav icon is a paintbrush from the ProIcons
+  pack.
+
 ### Shortcuts
 - **Quick tab switching with `Ctrl+Tab` / `Ctrl+Shift+Tab`.** Registered as
   regular commands (`tabs.next`, `tabs.previous`) through `commandRegistry`, so

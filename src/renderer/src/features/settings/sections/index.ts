@@ -88,7 +88,7 @@ function hiddenSection(...args: Parameters<typeof section>): SettingsSectionDef 
 }
 
 export const SETTINGS_SECTIONS: SettingsSectionDef[] = [
-  section('appearance', 'settings.nav.appearance', 'grid', AppearanceSection),
+  section('appearance', 'settings.nav.appearance', 'paintbrush', AppearanceSection),
   section('editor', 'settings.nav.editor', 'code', EditorSection),
   section('shortcuts', 'settings.nav.shortcuts', 'keyboard', ShortcutsSection),
   section('servers', 'settings.nav.servers', 'server', ServersSection, 'editor'),
