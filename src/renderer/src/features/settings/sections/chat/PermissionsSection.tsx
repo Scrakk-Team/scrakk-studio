@@ -28,6 +28,8 @@ import { policyEngine } from '@services/ai/policy/policy-engine'
 import { modeRegistry } from '@services/ai/policy/modeRegistry'
 import { applyMode, getModeId } from '@services/ai/prompts/modes'
 import styles from './ChatSections.module.css'
+// Selectores EXACTOS del apartado Experimental (mismo archivo CSS, no copia).
+import picker from '../ExperimentalSection/ExperimentalSection.module.css'
 
 import { t } from '@core/i18n'
 const FILE = 'permissions.json'
@@ -250,7 +252,7 @@ export function PermissionsSection(): JSX.Element {
           <span className={styles.fieldLabel}>{t('settings.modo.inicial')}</span>
           <button
             type="button"
-            className={styles.select}
+            className={picker.pickerBtn}
             aria-haspopup="menu"
             onClick={(event) =>
               openSelect(
@@ -263,10 +265,10 @@ export function PermissionsSection(): JSX.Element {
               )
             }
           >
-            <span className={styles.selectLabel}>
+            <span className={picker.pickerValue}>
               {modes.find((mode) => mode.id === defaultMode)?.label ?? defaultMode}
             </span>
-            <ProductIcon id="chevron-down" size={12} className={styles.selectChevron} />
+            <ProductIcon id="chevron-down" size={12} className={picker.pickerCaret} />
           </button>
         </div>
       </div>
@@ -323,7 +325,7 @@ export function PermissionsSection(): JSX.Element {
             <span className={styles.fieldLabel}>{t('settings.accion')}</span>
             <button
               type="button"
-              className={styles.select}
+              className={picker.pickerBtn}
               aria-haspopup="menu"
               onClick={(event) =>
                 openSelect(
@@ -336,8 +338,8 @@ export function PermissionsSection(): JSX.Element {
                 )
               }
             >
-              <span className={styles.selectLabel}>{actionLabel(action)}</span>
-              <ProductIcon id="chevron-down" size={12} className={styles.selectChevron} />
+              <span className={picker.pickerValue}>{actionLabel(action)}</span>
+              <ProductIcon id="chevron-down" size={12} className={picker.pickerCaret} />
             </button>
           </div>
 
@@ -356,7 +358,7 @@ export function PermissionsSection(): JSX.Element {
               />
               <button
                 type="button"
-                className={styles.templateBtn}
+                className={picker.pickerBtn}
                 aria-haspopup="menu"
                 title={t('settings.plantillas')}
                 onClick={(event) =>
@@ -369,8 +371,8 @@ export function PermissionsSection(): JSX.Element {
                   )
                 }
               >
-                {t('settings.plantillas')}
-                <ProductIcon id="chevron-down" size={12} className={styles.selectChevron} />
+                <span className={picker.pickerValue}>{t('settings.plantillas')}</span>
+                <ProductIcon id="chevron-down" size={12} className={picker.pickerCaret} />
               </button>
             </div>
           </div>
