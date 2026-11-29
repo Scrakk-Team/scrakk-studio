@@ -70,6 +70,14 @@ published are not edited. The file goes per version:
   movement never re-uploads the tab list (no lag). One WASM instance per strip.
   The module is shipped prebuilt; no build command is exposed publicly.
 
+### Scrollbars (UI)
+- **The universal scrollbar thumb reliably appears on hover.** The old CSS-only
+  `*:hover::-webkit-scrollbar-thumb` did not repaint on Chromium's overlay
+  scrollbars, so the thumb sometimes stayed invisible even with the pointer
+  inside the scroll container. A small global service marks the scrollable
+  element under the pointer with `data-scroll-hover` (one `pointermove` +
+  rAF, no per-component code), and CSS reveals the thumb from that attribute.
+
 ### Settings (UI)
 - **Redesigned Highlight section.** It now uses the same visual language as
   Appearance, Extensions, Providers and the Git/Notes panels: zone separators

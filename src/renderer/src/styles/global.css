@@ -200,9 +200,17 @@ html[data-compact-chrome][data-extra-borders] [data-chrome-bar='activitybar'][da
   border-top: var(--scrollbar-gap) solid transparent;
 }
 
-/* Regla 1 — revelado al pasar el cursor por CUALQUIER contenedor con scroll.
-   `*:hover` también matchea a los ancestros, así el contenedor aparece cuando
-   el puntero entra en él. Sin clases ni código por componente. */
+/* Regla 1 — revelado del pulgar. `*:hover` se dejaba a Chromium, pero con
+   overlay scrollbars el pseudo-elemento NO se repintaba al entrar en el
+   contenedor (sólo al pasar por encima de la barra). El servicio
+   services/scrollbarHover marca el contenedor scrolleable bajo el puntero con
+   `data-scroll-hover`, así el cambio de atributo fuerza el repintado. */
+[data-scroll-hover]::-webkit-scrollbar-thumb {
+  background-color: var(--color-scrollbar);
+}
+
+/* Fallback para motores donde `:hover` sí funciona (y mientras el detector
+   no ha marcado nada): no hace daño, se pisa con la regla de arriba. */
 *:hover::-webkit-scrollbar-thumb {
   background-color: var(--color-scrollbar);
 }

@@ -28,6 +28,7 @@ import { bootEvents, registerEventCommands } from '@services/events'
 import { installProjectThemeService } from '@services/projectTheme'
 import { installCompactChrome } from '@services/compactChrome'
 import { installExplorerSelectionBridge } from '@features/explorer/selectInExplorer'
+import { installScrollbarHover } from '@services/scrollbarHover'
 import { initZoomGuard } from './core/zoomGuard'
 
 // Módulos de estilo global (tokens) — se importan aquí, una sola vez.
@@ -97,6 +98,8 @@ installProjectThemeService()
 installCompactChrome()
 // Puente para revelar/seleccionar archivos en el explorer nativo.
 installExplorerSelectionBridge()
+// Scrollbar universal: revelar el pulgar del contenedor bajo el puntero.
+installScrollbarHover()
 
 /**
  * Corre `fn` DESPUÉS del primer paint (primer idle), no antes.
