@@ -198,6 +198,11 @@ published are not edited. The file goes per version:
   drawn in red, italic and crossed out with a red line through the middle.
 
 ### Explorer (native)
+- **The file list now scrolls horizontally for long names.** The canvas is
+  sized to the real content width (measured from every row's name, indent and
+  badge) instead of the panel width, and the native viewport uses that same
+  width, so hit-testing and inline rename keep working while scrolled. The
+  scrollbar appears only when a name is wider than the panel.
 - **New file / New folder now use the native inline rename input.** Both the
   panel header buttons and the context menu actions create the item with a
   temporary unique name, refresh the native WASM tree and start the same

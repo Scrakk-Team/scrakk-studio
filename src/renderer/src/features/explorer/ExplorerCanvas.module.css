@@ -18,7 +18,9 @@
   position: absolute;
   inset: 0;
   overflow-y: auto;
-  overflow-x: hidden;
+  /* Scroll horizontal para nombres/rutas largas: el canvas mide el ancho del
+     contenido (no el del viewport) y se desplaza con él. */
+  overflow-x: auto;
 }
 
 .canvas {

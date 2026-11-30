@@ -85,6 +85,43 @@ export function ExplorerPanel({
     () => rootOverride ?? getWorkspaceRoot()
   )
   const [error, setError] = useState<string | null>(null)
+
+  /**
+   * Ancho del CONTENT del árbol (puede superar al del panel). El canvas se
+   * dibuja a ese ancho y el scroller nativo muestra la barra horizontal; como
+   * el canvas se mueve con el scroll, las coords del mouse siguen siendo de
+   * contenido y el core WASM hit-testea sin cambios.
+   */
+  const syncWidth = useCallback((): void => {
+    const scroller = scrollerRef.current
+    const canvas = canvasRef.current
+    const ex = explorerRef.current
+    if (!scroller || !canvas || !ex) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    ctx.font = '12px Inter, system-ui, sans-serif'
+    let contentW = scroller.clientWidth
+    const rows = ex.rows(0, ex.rowCount())
+    for (const row of rows) {
+      const left = 4 + BASE_PAD + row.level * INDENT + 16 + 2 + 16 + 6
+      const right = left + ctx.measureText(row.name).width + (row.badge ? 18 : 0) + 16
+      if (right > contentW) contentW = right
+    }
+    contentW = Math.ceil(contentW)
+    const h = scroller.clientHeight
+    if (h === 0) return
+    const dpr = window.devicePixelRatio || 1
+    if (contentW !== sizeRef.current.w || h !== sizeRef.current.h) {
+      sizeRef.current = { w: contentW, h }
+      canvas.width = Math.max(1, Math.round(contentW * dpr))
+      canvas.height = Math.max(1, Math.round(h * dpr))
+      canvas.style.width = `${contentW}px`
+      canvas.style.height = `${h}px`
+    }
+    if (spacerRef.current) spacerRef.current.style.width = `${contentW}px`
+    ex.setViewport(contentW, Math.max(1, h - dockHRef.current))
+  }, [])
+
   const iconCache = useRef(new Map<string, { img: HTMLImageElement | null; url: string | null }>())
   const chevronCache = useRef(new Map<string, HTMLImageElement>())
   const { setTitle, setActions } = usePanelTitle()
@@ -856,6 +893,9 @@ export function ExplorerPanel({
       if (total !== lastContent && spacerRef.current) {
         lastContent = total
         spacerRef.current.style.height = `${total}px`
+        // El árbol cambió (expandir/colapsar): recalcular el ancho del contenido
+        // para que la barra horizontal aparezca o desaparezca sola.
+        syncWidth()
       }
       draw()
       raf = requestAnimationFrame(loop)
@@ -863,21 +903,9 @@ export function ExplorerPanel({
 
     const onResize = (): void => {
       const scroller = scrollerRef.current
-      const canvas = canvasRef.current
-      if (!scroller || !canvas) return
-      const w = scroller.clientWidth
-      const h = scroller.clientHeight
-      if (w === 0 || h === 0) return
-      const dpr = window.devicePixelRatio || 1
-      // Resizing the bitmap clears it; only do it when the size really changed
-      // and repaint immediately so the cleared frame is never presented.
-      if (w === sizeRef.current.w && h === sizeRef.current.h) return
-      sizeRef.current = { w, h }
-      canvas.width = Math.max(1, Math.round(w * dpr))
-      canvas.height = Math.max(1, Math.round(h * dpr))
-      canvas.style.width = `${w}px`
-      canvas.style.height = `${h}px`
-      explorerRef.current?.setViewport(w, Math.max(1, h - dockHRef.current))
+      if (!scroller || scroller.clientWidth === 0 || scroller.clientHeight === 0) return
+      // syncWidth ya dimensiona el canvas al ancho del CONTENT y repinta.
+      syncWidth()
       draw()
     }
 
@@ -943,7 +971,10 @@ export function ExplorerPanel({
       // últimas filas quedan visibles por encima de él al scrollear al final.
       const ex = explorerRef.current
       if (ex) {
-        ex.setViewport(scroller.clientWidth, Math.max(1, scroller.clientHeight - rounded))
+        ex.setViewport(
+          sizeRef.current.w || scroller.clientWidth,
+          Math.max(1, scroller.clientHeight - rounded)
+        )
         if (spacerRef.current) {
           spacerRef.current.style.height = `${ex.contentHeight() + rounded}px`
         }
