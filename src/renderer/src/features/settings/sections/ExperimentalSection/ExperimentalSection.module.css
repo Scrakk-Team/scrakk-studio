@@ -55,6 +55,35 @@
   scrollbar-gutter: stable;
 }
 
+/* Buscador sticky arriba de la lista, idéntico al de Servidores LSP. */
+.searchWrap {
+  position: sticky;
+  top: calc(-1 * var(--space-1));
+  z-index: 1;
+  display: flex;
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) 0;
+  padding: var(--space-1) var(--space-1) var(--space-2);
+  background: var(--color-surface-raised);
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  outline: none;
+}
+
+.searchInput::placeholder {
+  color: var(--color-text-muted);
+}
+
 /* Filas planas sobre la superficie: sin borde ni card propia; sólo el hover. */
 .row {
   display: flex;
@@ -70,6 +99,12 @@
 
 .row:hover {
   background: var(--color-hover);
+}
+
+/* El atributo `hidden` debe ganar al display:flex de la fila. */
+.row[hidden],
+.exampleBox[hidden] {
+  display: none;
 }
 
 .rowText {

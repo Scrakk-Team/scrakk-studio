@@ -72,6 +72,7 @@ export function ExperimentalSection(): JSX.Element {
   // El slider es de resorte: al soltar vuelve al centro (no guarda su posición).
   const sliderCenter = Math.round((TAB_WIDTH_MIN + TAB_WIDTH_MAX) / 2)
   const [sliderValue, setSliderValue] = useState<number>(sliderCenter)
+  const [query, setQuery] = useState('')
 
   useEffect(
     () =>
@@ -135,6 +136,11 @@ export function ExperimentalSection(): JSX.Element {
     right: t('settings.activitybar.right')
   }
 
+  // Buscador de la lista: filtra por título + pista, como Servidores LSP.
+  const search = query.trim().toLowerCase()
+  const hidden = (title: string, hint: string): boolean =>
+    search.length > 0 && !`${title} ${hint}`.toLowerCase().includes(search)
+
   const openActivityModeMenu = (event: MouseEvent<HTMLButtonElement>): void => {
     const rect = event.currentTarget.getBoundingClientRect()
     const modes: ActivityBarMode[] = ['default', 'centered', 'wheel']
@@ -174,7 +180,18 @@ export function ExperimentalSection(): JSX.Element {
 
       <div className={styles.listWrap}>
         <div className={styles.list}>
-          <div className={styles.row}>
+          <div className={styles.searchWrap}>
+            <input
+              className={styles.searchInput}
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t('settings.buscar.opciones')}
+              aria-label={t('settings.buscar.opciones-2')}
+            />
+          </div>
+
+          <div className={styles.row} hidden={hidden(t('settings.expandir.todo.omitir.archivos'), t('settings.expandir.todo.omitir.archivos.hint'))}>
             <div className={styles.rowText}>
               <span className={styles.rowTitle}>
                 {t('settings.expandir.todo.omitir.archivos')}
@@ -193,7 +210,7 @@ export function ExperimentalSection(): JSX.Element {
             />
           </div>
 
-          <div className={styles.row}>
+          <div className={styles.row} hidden={hidden(t('settings.abrir.desde.so.ocultar.paneles'), t('settings.abrir.desde.so.ocultar.paneles.hint'))}>
             <div className={styles.rowText}>
               <span className={styles.rowTitle}>
                 {t('settings.abrir.desde.so.ocultar.paneles')}
@@ -212,7 +229,7 @@ export function ExperimentalSection(): JSX.Element {
             />
           </div>
 
-          <div className={styles.row}>
+          <div className={styles.row} hidden={hidden(t('settings.tema.por.proyecto'), t('settings.tema.por.proyecto.hint'))}>
             <div className={styles.rowText}>
               <span className={styles.rowTitle}>{t('settings.tema.por.proyecto')}</span>
               <span className={styles.rowHint}>{t('settings.tema.por.proyecto.hint')}</span>
@@ -227,7 +244,7 @@ export function ExperimentalSection(): JSX.Element {
             />
           </div>
 
-          <div className={styles.row}>
+          <div className={styles.row} hidden={hidden(t('settings.chrome.compacto'), t('settings.chrome.compacto.hint'))}>
             <div className={styles.rowText}>
               <span className={styles.rowTitle}>{t('settings.chrome.compacto')}</span>
               <span className={styles.rowHint}>{t('settings.chrome.compacto.hint')}</span>
@@ -242,7 +259,7 @@ export function ExperimentalSection(): JSX.Element {
             />
           </div>
 
-          <div className={styles.row}>
+          <div className={styles.row} hidden={hidden(t('settings.tabs.nativas'), t('settings.tabs.nativas.hint'))}>
             <div className={styles.rowText}>
               <span className={styles.rowTitle}>{t('settings.tabs.nativas')}</span>
               <span className={styles.rowHint}>{t('settings.tabs.nativas.hint')}</span>
@@ -257,7 +274,7 @@ export function ExperimentalSection(): JSX.Element {
             />
           </div>
 
-          <div className={styles.row}>
+          <div className={styles.row} hidden={hidden(t('settings.chrome.bordes.extra'), t('settings.chrome.bordes.extra.hint'))}>
             <div className={styles.rowText}>
               <span className={styles.rowTitle}>{t('settings.chrome.bordes.extra')}</span>
               <span className={styles.rowHint}>{t('settings.chrome.bordes.extra.hint')}</span>
@@ -273,7 +290,7 @@ export function ExperimentalSection(): JSX.Element {
             />
           </div>
 
-          <div className={styles.row}>
+          <div className={styles.row} hidden={hidden(t('settings.activitybar.centrado'), t('settings.activitybar.centrado.hint'))}>
             <div className={styles.rowText}>
               <span className={styles.rowTitle}>{t('settings.activitybar.centrado')}</span>
               <span className={styles.rowHint}>{t('settings.activitybar.centrado.hint')}</span>
@@ -286,7 +303,7 @@ export function ExperimentalSection(): JSX.Element {
             </div>
           </div>
 
-          <div className={styles.row}>
+          <div className={styles.row} hidden={hidden(t('settings.activitybar.desactivar'), t('settings.activitybar.desactivar.hint'))}>
             <div className={styles.rowText}>
               <span className={styles.rowTitle}>{t('settings.activitybar.desactivar')}</span>
               <span className={styles.rowHint}>{t('settings.activitybar.desactivar.hint')}</span>
@@ -299,7 +316,7 @@ export function ExperimentalSection(): JSX.Element {
             </div>
           </div>
 
-          <div className={styles.row}>
+          <div className={styles.row} hidden={hidden(t('settings.tabs.mismo.tamano'), t('settings.tabs.mismo.tamano.hint'))}>
             <div className={styles.rowText}>
               <span className={styles.rowTitle}>
                 {t('settings.tabs.mismo.tamano')}
@@ -341,7 +358,7 @@ export function ExperimentalSection(): JSX.Element {
             </div>
           </div>
 
-          <div className={styles.row}>
+          <div className={styles.row} hidden={hidden(t('settings.tabs.centrar.texto'), t('settings.tabs.centrar.texto.hint'))}>
             <div className={styles.rowText}>
               <span className={styles.rowTitle}>
                 {t('settings.tabs.centrar.texto')}
@@ -363,7 +380,10 @@ export function ExperimentalSection(): JSX.Element {
 
           {/* Ejemplo REAL: el mismo TabStrip del workspace sobre un strip efímero
               creado con la API de tabs (tabsStore + fileTab/panelTab). */}
-          <div className={styles.exampleBox}>
+          <div
+            className={styles.exampleBox}
+            hidden={hidden(t('settings.tabs.mismo.tamano.ejemplo'), '')}
+          >
             <span className={styles.exampleLabel}>{t('settings.tabs.mismo.tamano.ejemplo')}</span>
             <div className={styles.exampleStrip}>
               <TabStrip stripId={PREVIEW_STRIP_ID} />
