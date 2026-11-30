@@ -1,7 +1,6 @@
 .wrap {
   position: relative;
   display: flex;
-  flex-direction: column;
   flex: 1;
   min-width: 0;
   min-height: 0;
@@ -12,10 +11,12 @@
 /* Scroll horizontal ARRIBA, justo bajo el header del panel. La barra nativa
    inferior se oculta; ésta se sincroniza con scrollLeft del contenedor. */
 .hScroll {
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 2;
-  height: 6px;
-  flex-shrink: 0;
+  height: 4px;
   background: transparent;
 }
 
@@ -23,7 +24,7 @@
   position: absolute;
   top: 1px;
   left: 0;
-  height: 4px;
+  height: 2px;
   border-radius: 2px;
   background: var(--color-scrollbar, var(--color-text-muted));
   cursor: grab;
@@ -34,7 +35,7 @@
 
 .hScroll:hover .hThumb,
 .hThumb:active {
-  height: 5px;
+  height: 3px;
   background: var(--color-scrollbar-hover, var(--color-text));
 }
 
@@ -49,9 +50,8 @@
    el dock se aplica al viewport del core y al scroll, no al canvas: ver
    ExplorerPanel. */
 .scroller {
-  position: relative;
-  flex: 1;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
   overflow-y: auto;
   /* Scroll horizontal para nombres/rutas largas: el canvas mide el ancho del
      contenido (no el del viewport) y se desplaza con él. La barra nativa se
@@ -59,8 +59,10 @@
   overflow-x: auto;
 }
 
-.scroller::-webkit-scrollbar:horizontal {
+.scroller::-webkit-scrollbar:horizontal,
+.scroller::-webkit-scrollbar-corner {
   display: none;
+  height: 0;
 }
 
 .canvas {
