@@ -32,8 +32,13 @@
   max-height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
-  /* Sin `scrollbar-gutter: stable`: reservaba espacio aunque no hubiera
-     desbordamiento. El scrollbar global del repo ya aparece sólo al hover. */
+  /* Se puede recorrer con la rueda del mouse, pero NUNCA se dibuja barra
+     visual ni se le reserva espacio (ni con hover). */
+  scrollbar-width: none;
+}
+
+.nav::-webkit-scrollbar {
+  display: none;
 }
 
 .navItem {
