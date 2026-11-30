@@ -3,11 +3,13 @@
 // Licencia completa en LICENSE (Apache License 2.0).
 
 /**
- * ToggleSwitch — interruptor cuadrado con role="switch".
+ * ToggleSwitch — interruptor con role="switch", USADO POR TODA LA APP.
  *
- * Track cuadrado (radius-sm) + thumb cuadrado que desliza. Encendido =
- * acento de la app; apagado = superficie con borde. Accesible por teclado
- * (es un <button> nativo) y con foco visible.
+ * Track (--radius-sm) + thumb (--radius-xs): ambos radios vienen del tema
+ * activo (incluidos los temas `rect`), así el switch cambia con el resto del
+ * chrome y todos los switches de Scrakk mantienen el mismo estilo.
+ * Encendido = acento de la app; apagado = superficie con borde.
+ * Accesible por teclado (es un <button> nativo) y con foco visible.
  */
 
 import type { JSX } from 'react'
