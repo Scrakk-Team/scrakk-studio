@@ -114,7 +114,7 @@
 }
 
 .actionBtn {
-  background: var(--color-surface);
+  background: var(--color-hover);
   color: var(--color-text-secondary);
   font-family: inherit;
   font-size: var(--text-xs);
@@ -175,7 +175,7 @@
   align-self: flex-start;
   padding: 0 var(--space-3);
   height: 32px;
-  border: 1px solid color-mix(in srgb, var(--color-danger) 45%, transparent);
+  border: none;
   border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--color-danger) 12%, transparent);
   color: var(--color-danger);
