@@ -161,7 +161,7 @@
   height: 20px;
   padding: 0;
   border: none;
-  border-radius: var(--radius-capsule);
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
@@ -176,7 +176,7 @@
 /* Botón "skills: N": mismo tono que el modo, clickeable. */
 .skillsBtn {
   padding: 1px 6px;
-  border-radius: var(--radius-capsule);
+  border-radius: var(--radius-md);
   color: var(--color-text-muted);
   font-size: 10px;
   letter-spacing: 0.02em;

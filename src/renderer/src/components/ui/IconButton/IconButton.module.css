@@ -9,7 +9,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border-radius: var(--radius-capsule);
+  border-radius: var(--radius-md);
   border: 1px solid transparent;
   transition:
     background-color var(--duration-fast) var(--ease-out),

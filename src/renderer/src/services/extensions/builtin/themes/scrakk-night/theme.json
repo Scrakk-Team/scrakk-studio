@@ -25,8 +25,8 @@
     "surfaceRaised": "#161616",
     "border": "#262626",
     "borderStrong": "#3a3a3a",
-    "accent": "#fb923c",
-    "accentHover": "#f97316",
+    "accent": "#FB7D57",
+    "accentHover": "#FB7D57",
     "accentActive": "#ea580c",
     "onAccent": "#ffffff",
     "text": "#ffffff",
@@ -37,7 +37,7 @@
     "onError": "#ffffff",
     "warning": "#fbbf24",
     "success": "#34d399",
-    "info": "#fb923c",
+    "info": "#FB7D57",
     "hover": "rgba(255, 255, 255, 0.07)",
     "active": "rgba(255, 255, 255, 0.12)",
     "scrollbarThumb": "rgba(255, 255, 255, 0.18)",
@@ -97,7 +97,7 @@
         "keyword.control",
         "keyword.other"
       ],
-      "foreground": "#fb923c"
+      "foreground": "#FB7D57"
     },
     {
       "scope": [

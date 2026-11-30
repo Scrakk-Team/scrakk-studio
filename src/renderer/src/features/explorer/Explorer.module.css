@@ -333,7 +333,7 @@
   gap: 6px;
   padding: 6px 14px;
   border: none;
-  border-radius: var(--radius-capsule);
+  border-radius: var(--radius-md);
   font-size: var(--text-xs);
   font-weight: 600;
   cursor: pointer;
