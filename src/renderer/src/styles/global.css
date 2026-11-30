@@ -164,10 +164,13 @@ html[data-compact-chrome][data-extra-borders] [data-chrome-bar='activitybar'][da
    dejaba el track al clipar su borde. Los colores los siguen mandando los
    temas vía --color-scrollbar / --color-scrollbar-hover. */
 :root {
-  /* Grosor del pulgar visible. */
-  --scrollbar-thickness: 8px;
+  /* Delgado por defecto; el pulgar crece un poco al apuntarlo directamente. */
+  --scrollbar-thickness: 6px;
   /* Separación con el contenido (lado del contenido). */
   --scrollbar-gap: 4px;
+  /* Firefox: scroll delgado con los colores del tema. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-scrollbar, var(--color-text-muted)) transparent;
 }
 
 ::-webkit-scrollbar {
@@ -187,9 +190,10 @@ html[data-compact-chrome][data-extra-borders] [data-chrome-bar='activitybar'][da
 ::-webkit-scrollbar-thumb {
   background-color: transparent;
   background-clip: padding-box;
-  border-radius: 3px;
+  border-radius: var(--radius-capsule);
   min-height: 20px;
   min-width: 20px;
+  transition: border-width var(--duration-fast) var(--ease-out);
 }
 
 ::-webkit-scrollbar-thumb:vertical {
@@ -198,6 +202,16 @@ html[data-compact-chrome][data-extra-borders] [data-chrome-bar='activitybar'][da
 
 ::-webkit-scrollbar-thumb:horizontal {
   border-top: var(--scrollbar-gap) solid transparent;
+}
+
+/* Al apuntar el PULGAR éste crece 2px hacia el contenido (el borde
+   transparente se reduce), sin ensanchar la barra ni desplazar nada. */
+::-webkit-scrollbar-thumb:vertical:hover {
+  border-left-width: 2px;
+}
+
+::-webkit-scrollbar-thumb:horizontal:hover {
+  border-top-width: 2px;
 }
 
 /* Regla 1 — revelado del pulgar. `*:hover` se dejaba a Chromium, pero con
