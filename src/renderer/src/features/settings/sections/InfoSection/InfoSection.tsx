@@ -128,6 +128,16 @@ export function InfoSection(): JSX.Element {
             {t('settings.ver.mas')}
           </button>
 
+          {/* Desinstalar al lado de Ver más: misma fila de acciones. */}
+          <button
+            type="button"
+            className={styles.dangerBtn}
+            onClick={() => void handleUninstall()}
+            disabled={uninstalling}
+          >
+            {t('settings.desinstalar')}
+          </button>
+
           {downloaded && (
             <button
               type="button"
@@ -186,20 +196,7 @@ export function InfoSection(): JSX.Element {
         </p>
       </div>
 
-      <div className={styles.zone}>{t('settings.desinstalar')}</div>
-      {/* Desinstalar: acción destructiva del sistema, fuera del bloque de
-          actualizaciones y con confirmación previa. */}
-      <div className={styles.danger}>
-        <button
-          type="button"
-          className={styles.dangerBtn}
-          onClick={() => void handleUninstall()}
-          disabled={uninstalling}
-        >
-          {t('settings.desinstalar')}
-        </button>
-        {uninstallError ? <p className={styles.dangerError}>{uninstallError}</p> : null}
-      </div>
+      {uninstallError ? <p className={styles.dangerError}>{uninstallError}</p> : null}
     </div>
   )
 }

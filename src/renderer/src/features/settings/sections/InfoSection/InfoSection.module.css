@@ -172,7 +172,6 @@
 }
 
 .dangerBtn {
-  align-self: flex-start;
   padding: 0 var(--space-3);
   height: 32px;
   border: none;
