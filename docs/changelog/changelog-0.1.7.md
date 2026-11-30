@@ -177,6 +177,11 @@ published are not edited. The file goes per version:
   semantic aliases (`file`, `folder`, `alert`, `close`, `info`, `plus`, …) map
   app ids to the names icon themes actually use (`symbol-file`, `warning`,
   `new-file`, …), so their icons change together with the rest of the chrome.
+- **The boot splash logo uses the active theme's accent.** The centred logo was
+  an `<img>` with the orange fill hardcoded in the SVG, so it stayed orange with
+  every theme. It is now a `mask-image` silhouette painted with `--color-accent`
+  (injected before first paint by `applyStartupTheme`), with the default accent
+  as fallback.
 
 ### Editor tabs
 - **A new file from the Welcome page is selected in the native explorer.**

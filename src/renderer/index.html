@@ -22,8 +22,10 @@
        *
        * Esto se pinta ANTES de que cargue el bundle y `createRoot().render()`
        * lo reemplaza cuando monta (React descarta los hijos del contenedor).
-       * El logo es el de la app (blanco + naranja), visible sobre negro y
-       * sobre claro. Sin texto: el idioma todavía no está resuelto.
+       * El logo se pinta como silueta con `mask-image` del SVG y el color de
+       * acento del tema (`--color-accent`), inyectado por applyStartupTheme()
+       * antes del primer paint. Así el splash cambia con el tema activo en vez
+       * de quedar naranja fijo. Sin texto: el idioma aún no está resuelto.
        */
       .boot-splash {
         position: fixed;
@@ -32,9 +34,12 @@
         align-items: center;
         justify-content: center;
       }
-      .boot-splash img {
+      .boot-splash-logo {
         width: 84px;
         height: 84px;
+        background: var(--color-accent, #fb7d57);
+        -webkit-mask: url('logo/scrakk-studio.svg') center / contain no-repeat;
+        mask: url('logo/scrakk-studio.svg') center / contain no-repeat;
         animation: boot-splash-pulse 1.2s ease-in-out infinite;
       }
       @keyframes boot-splash-pulse {
@@ -47,7 +52,7 @@
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .boot-splash img {
+        .boot-splash-logo {
           animation: none;
         }
       }
@@ -56,7 +61,7 @@
   <body>
     <div id="root">
       <div class="boot-splash" aria-hidden="true">
-        <img src="logo/scrakk-studio.svg" alt="" />
+        <div class="boot-splash-logo"></div>
       </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>
