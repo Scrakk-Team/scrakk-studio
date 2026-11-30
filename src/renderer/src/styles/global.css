@@ -153,22 +153,34 @@ html[data-compact-chrome][data-extra-borders] [data-chrome-bar='activitybar'][da
 }
 
 /* ── Scrollbar universal ──────────────────────────────────────────────────
-   Réplica del scrollbar de Innerta (ScrollbarRenderer.cpp) con DOS reglas
-   globales que se aplican solas a CUALQUIER contenedor con scroll (ningún
-   componente las llama):
-     1. Oculto por defecto → aparece solo cuando el cursor está encima.
-     2. 4px de aire con el contenido (izquierda en vertical, arriba en
-        horizontal) para que nunca se superponga.
-   Pulgar de 8px (un poco menos que Innerta), radio 3px, oculto hasta hover y
-   con hover 45%. La PISTA es siempre transparente: evita la franja rara que
-   dejaba el track al clipar su borde. Los colores los siguen mandando los
-   temas vía --color-scrollbar / --color-scrollbar-hover. */
+   Dos reglas globales para CUALQUIER contenedor con scroll (ningún componente
+   las llama):
+     1. Oculto por defecto → aparece solo mientras el cursor está encima.
+     2. Raya finísima que crece un poco al apuntar DIRECTAMENTE el pulgar.
+
+   OJO (MDN): si el `scrollbar-color` / `scrollbar-width` calculado es distinto
+   de `auto`, Chromium IGNORA TODA la familia ::-webkit-scrollbar-*. Como
+   `scrollbar-color` se HEREDA, ponerlo en :root mató el ancho y el reveal en
+   todos los contenedores a la vez (volvió el scroll nativo grueso). Por eso
+   las propiedades estándar van SOLO en el fallback de Firefox, donde no
+   existe ::-webkit-scrollbar. En Chromium todo lo manda el pseudo-elemento.
+
+   Los colores los dan los temas: --color-scrollbar / --color-scrollbar-hover. */
 :root {
-  /* Scrollbar de 3px TOTAL (sin gap ni borde transparente que lo engorde). */
-  --scrollbar-thickness: 3px;
-  /* Firefox: scroll delgado con los colores del tema. */
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-scrollbar, var(--color-text-muted)) transparent;
+  /* Barra total 5px; la raya visible por defecto es 3px. Los 2px restantes
+     son un borde transparente del pulgar que desaparece al apuntarlo. */
+  --scrollbar-thickness: 5px;
+  --scrollbar-hairline: 3px;
+}
+
+/* Firefox no entiende ::-webkit-scrollbar: ahí sí usamos las propiedades
+   estándar. En Chromium `@supports selector(...)` es true → NO se aplica,
+   así que scrollbar-color sigue siendo `auto` y el CSS de abajo vive. */
+@supports not selector(::-webkit-scrollbar) {
+  :root {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-scrollbar, var(--color-text-muted)) transparent;
+  }
 }
 
 ::-webkit-scrollbar {
@@ -183,34 +195,48 @@ html[data-compact-chrome][data-extra-borders] [data-chrome-bar='activitybar'][da
   background: transparent;
 }
 
-/* Pulgar: oculto por defecto, raya fina sin radio. Al apuntarlo directamente
-   se refuerza el color (no el ancho), para que nunca parezca una cápsula. */
+/* Pulgar: raya sin radio y con el borde transparente del lado ALEJADO del
+   contenido, para que los 3px visibles queden pegados al borde. */
 ::-webkit-scrollbar-thumb {
+  box-sizing: border-box;
   background-color: transparent;
+  background-clip: padding-box;
   border-radius: 0;
   min-height: 24px;
   min-width: 24px;
 }
 
-/* Regla 1 — revelado del pulgar. `*:hover` se dejaba a Chromium, pero con
-   overlay scrollbars el pseudo-elemento NO se repintaba al entrar en el
-   contenedor (sólo al pasar por encima de la barra). El servicio
-   services/scrollbarHover marca el contenedor scrolleable bajo el puntero con
-   `data-scroll-hover`, así el cambio de atributo fuerza el repintado. */
-[data-scroll-hover]::-webkit-scrollbar-thumb {
-  background-color: var(--color-scrollbar);
+::-webkit-scrollbar-thumb:vertical {
+  border-right: calc(var(--scrollbar-thickness) - var(--scrollbar-hairline)) solid transparent;
 }
 
-/* Fallback para motores donde `:hover` sí funciona (y mientras el detector
-   no ha marcado nada): no hace daño, se pisa con la regla de arriba. */
+::-webkit-scrollbar-thumb:horizontal {
+  border-bottom: calc(var(--scrollbar-thickness) - var(--scrollbar-hairline)) solid transparent;
+}
+
+/* Reveal. `*:hover` no es fiable con overlay scrollbars: el pseudo-elemento
+   no se repinta al entrar al contenedor. El servicio services/scrollbarHover
+   marca el contenedor bajo el puntero con `data-scroll-hover` y ese cambio de
+   atributo fuerza el repintado; al mover el mouse fuera se quita el atributo
+   y el pulgar vuelve a transparent. */
+[data-scroll-hover]::-webkit-scrollbar-thumb,
 *:hover::-webkit-scrollbar-thumb {
   background-color: var(--color-scrollbar);
 }
 
-/* El pulgar se refuerza al apuntarlo directamente. Va al final a propósito:
-   empata en especificidad con el revelado y debe ganar. */
+/* Al apuntar el PULGAR crece de 3px a 5px (se va el borde transparente) y
+   refuerza el color. Va al final a propósito: empata en especificidad con el
+   revelado y debe ganar. */
 ::-webkit-scrollbar-thumb:hover {
   background-color: var(--color-scrollbar-hover, var(--color-text-muted));
+}
+
+::-webkit-scrollbar-thumb:vertical:hover {
+  border-right-width: 0;
+}
+
+::-webkit-scrollbar-thumb:horizontal:hover {
+  border-bottom-width: 0;
 }
 
 ::-webkit-scrollbar-button {
