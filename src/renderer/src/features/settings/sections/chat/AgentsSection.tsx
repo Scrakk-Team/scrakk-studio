@@ -336,6 +336,7 @@ export function AgentsSection(): JSX.Element {
       </div>
 
       {draft ? (
+        <>
         <div className={styles.zone}>
           {editingId
             ? `Editar ${kind === 'primary' ? 'primario' : 'subagente'}`
@@ -577,6 +578,7 @@ export function AgentsSection(): JSX.Element {
             </button>
           </div>
         </div>
+        </>
       ) : null}
 
       {status ? <span className={styles.status}>{status}</span> : null}
