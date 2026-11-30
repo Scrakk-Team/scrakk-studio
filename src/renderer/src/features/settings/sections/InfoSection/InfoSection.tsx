@@ -20,6 +20,7 @@ import {
 } from '@services/updates'
 import { pickOption } from '@services/modals'
 import { SCRAKK_WEBSITE } from '@shared/links'
+import scrakkLogoUrl from '../../../../../public/logo/scrakk-studio.svg'
 import styles from './InfoSection.module.css'
 
 import { t } from '@core/i18n'
@@ -94,12 +95,20 @@ export function InfoSection(): JSX.Element {
         <h3>{t('settings.nav.info')}</h3>
         <p>{t('settings.acerca.descripcion')}</p>
       </div>
-      <p><strong>{t('settings.scrakk.studio')}</strong></p>
-      <p>{t('settings.creado.por.scrakk.team')}</p>
-      <p className={styles.version}>
-        v{updates.currentVersion} {t('settings.build')} {typeof __BUILD_ID__ === 'string' ? __BUILD_ID__ : 'dev'}
-      </p>
+      {/* Identidad: logo del welcome a la izquierda del nombre. */}
+      <div className={styles.identity}>
+        <img className={styles.logo} src={scrakkLogoUrl} alt="" aria-hidden="true" />
+        <div className={styles.identityText}>
+          <span className={styles.name}>{t('settings.scrakk.studio')}</span>
+          <span className={styles.author}>{t('settings.creado.por.scrakk.team')}</span>
+          <span className={styles.version}>
+            v{updates.currentVersion} {t('settings.build')}{' '}
+            {typeof __BUILD_ID__ === 'string' ? __BUILD_ID__ : 'dev'}
+          </span>
+        </div>
+      </div>
 
+      <div className={styles.zone}>{t('settings.actualizaciones')}</div>
       <div className={styles.updates}>
         <div className={styles.updateRow}>
           <button
@@ -177,6 +186,7 @@ export function InfoSection(): JSX.Element {
         </p>
       </div>
 
+      <div className={styles.zone}>{t('settings.desinstalar')}</div>
       {/* Desinstalar: acción destructiva del sistema, fuera del bloque de
           actualizaciones y con confirmación previa. */}
       <div className={styles.danger}>
