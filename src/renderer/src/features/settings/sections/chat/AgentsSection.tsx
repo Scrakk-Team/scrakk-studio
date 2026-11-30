@@ -248,6 +248,7 @@ export function AgentsSection(): JSX.Element {
         </p>
       </div>
 
+      <div className={styles.zone}>{t('settings.tipo.de.agente')}</div>
       <SegmentedTabs
         ariaLabel={t('settings.tipo.de.agente')}
         activeId={kind}
@@ -258,6 +259,7 @@ export function AgentsSection(): JSX.Element {
         ]}
       />
 
+      <div className={styles.zone}>{t('settings.almacenamiento')}</div>
       <div className={styles.formRow}>
         <button
           type="button"
@@ -285,10 +287,10 @@ export function AgentsSection(): JSX.Element {
         <p className={styles.empty}>{t('settings.no.hay.proyecto.abierto.usa')}</p>
       ) : null}
 
+      <div className={styles.zone}>
+        {kind === 'primary' ? t('settings.tus.primarios') : t('settings.tus.subagentes')}
+      </div>
       <div className={styles.group}>
-        <span className={styles.groupLabel}>
-          {kind === 'primary' ? t('settings.tus.primarios') : t('settings.tus.subagentes')}
-        </span>
         {entries.length === 0 ? (
           <span className={styles.rowDesc}>{t('settings.todavia.no.creaste.ninguno')}</span>
         ) : (
@@ -334,14 +336,14 @@ export function AgentsSection(): JSX.Element {
       </div>
 
       {draft ? (
+        <div className={styles.zone}>
+          {editingId
+            ? `Editar ${kind === 'primary' ? 'primario' : 'subagente'}`
+            : kind === 'primary'
+              ? t('settings.nuevo.primario')
+              : t('settings.nuevo.subagente')}
+        </div>
         <div className={styles.editor}>
-          <span className={styles.groupLabel}>
-            {editingId
-              ? `Editar ${kind === 'primary' ? 'primario' : 'subagente'}`
-              : kind === 'primary'
-                ? t('settings.nuevo.primario')
-                : t('settings.nuevo.subagente')}
-          </span>
 
           <div className={styles.field}>
             <span className={styles.fieldLabel}>{t('settings.nombre')}</span>
