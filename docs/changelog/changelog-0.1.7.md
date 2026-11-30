@@ -70,6 +70,31 @@ published are not edited. The file goes per version:
   movement never re-uploads the tab list (no lag). One WASM instance per strip.
   The module is shipped prebuilt; no build command is exposed publicly.
 
+### About / Legal (settings)
+- **About was redesigned and Legal follows the same base.** The Scrakk logo
+  (the one from the welcome screen) now sits to the left of the product name and
+  is painted as a silhouette with the active theme's accent through a
+  `mask-image`, so it recolours with every theme. The version/build and author
+  are grouped in an identity card, with zone line headers for Updates and the
+  destructive action. Check for updates, Learn more and Uninstall sit on the
+  same action row with a visible background, no borders, and the shared
+  `--radius-md`. Legal keeps only the legal documents (Terms, Privacy, License)
+  as buttons in that same row — no redundant product name or hardcoded version.
+- **Settings nav icons are larger (18px)** and every section header uses the
+  same shared style.
+
+### Controls (UI)
+- **Toggle switches follow the theme radius.** The thumb's `3px` hardcoded
+  radius was replaced by `--radius-xs` (the track uses `--radius-sm`), so both
+  parts flatten on `rect` themes and round with the rest of the chrome. Since
+  `ToggleSwitch` is the single shared component, every switch in Scrakk keeps
+  the same style.
+- **Old capsule buttons were replaced everywhere.** Real buttons (IconButton,
+  LoadingButton, confirm/cancel, explode/lightbox/chat/tool actions, onboarding
+  chips, appearance reset, scroll-to-top, marketplace image remove…) now use
+  `--radius-md` like the About buttons. Avatars, status dots, counters/badges
+  and progress bars keep their capsule shape — those are forms, not buttons.
+
 ### Scrollbars (UI)
 - **The universal scrollbar thumb reliably appears on hover.** The old CSS-only
   `*:hover::-webkit-scrollbar-thumb` did not repaint on Chromium's overlay
@@ -83,15 +108,18 @@ published are not edited. The file goes per version:
   replaced by flat radio rows, the mode and action pickers now use the shared
   `select` trigger with the global context menu (like the rest of Settings),
   and the rule builder puts Action and Rule in two columns instead of stacking
-  them. Zone line headers (Storage / Rules / Add rule) structure the page.
+  them. The pickers use the **exact same CSS classes as Experimental** (they
+  import that module rather than copying tokens), so they cannot drift apart.
+  Zone line headers (Storage / Rules / Add rule) structure the page.
   Every option (scope, initial mode, rule list with colors and delete, action,
   templates, mode chips, add/save) is preserved.
 - **Redesigned Highlight section.** It now uses the same visual language as
   Appearance, Extensions, Providers and the Git/Notes panels: zone separators
-  with a line (Git), bordered boxes with a live badge (Appearance), option rows
-  with a radio indicator instead of loose cards, and the active-state strip
-  from Appearance. The two decisions (highlight source and grammar engine) are
-  still independent, with the live diagnostic and token inspector intact.
+  with a line (Git), bordered boxes and option rows with a radio indicator
+  instead of loose cards, and the active-state strip from Appearance. The two
+  decisions (highlight source and grammar engine) are still independent, with
+  the live diagnostic and token inspector intact. The "Live" badge was removed;
+  the always-on diagnostic row is the state indicator.
 - **Experimental pickers match the Appearance filter selectors** (same height,
   border, radius, label/value/chevron layout) instead of looking like different
   buttons. The MCP servers section now uses the exact same shared `headerText`
