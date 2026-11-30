@@ -15,12 +15,17 @@
   overflow: hidden;
 }
 
+/* Panel lateral con superficie propia: separa la navegación del contenido. */
 .nav {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 170px;
   flex-shrink: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
 }
 
 .navItem {
