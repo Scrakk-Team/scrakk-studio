@@ -33,6 +33,7 @@ import {
   type AgentKind
 } from '@services/ai/agents'
 import styles from './ChatSections.module.css'
+import editorStyles from './AgentEditor.module.css'
 
 import { t } from '@core/i18n'
 const MAX_TOOL_OPTIONS = 40
@@ -344,33 +345,45 @@ export function AgentsSection(): JSX.Element {
               ? t('settings.nuevo.primario')
               : t('settings.nuevo.subagente')}
         </div>
-        <div className={styles.editor}>
+        <div className={editorStyles.editor}>
+          <div className={editorStyles.head}>
+            <span className={editorStyles.headTitle}>
+              {editingId ? draft.label : kind === 'primary' ? t('settings.nuevo.primario') : t('settings.nuevo.subagente')}
+            </span>
+            <span className={editorStyles.headKind}>
+              {kind === 'primary' ? t('settings.primarios') : t('settings.subagentes')}
+            </span>
+          </div>
 
-          <div className={styles.field}>
-            <span className={styles.fieldLabel}>{t('settings.nombre')}</span>
+          <div className={editorStyles.body}>
+          <div className={editorStyles.section}>
+            <h4 className={editorStyles.sectionTitle}>{t('settings.identidad')}</h4>
+            <div className={editorStyles.fields}>
+          <div className={editorStyles.field}>
+            <span className={editorStyles.label}>{t('settings.nombre')}</span>
             <input
-              className={styles.input}
+              className={editorStyles.input}
               value={draft.label}
               placeholder={kind === 'primary' ? t('settings.asistente') : t('settings.explorador')}
               onChange={(event) => update({ label: event.target.value })}
             />
           </div>
 
-          <div className={styles.field}>
-            <span className={styles.fieldLabel}>{t('settings.descripcion')}</span>
+          <div className={editorStyles.field}>
+            <span className={editorStyles.label}>{t('settings.descripcion')}</span>
             <input
-              className={styles.input}
+              className={editorStyles.input}
               value={draft.description ?? ''}
               placeholder={t('settings.para.que.sirve.este.agente')}
               onChange={(event) => update({ description: event.target.value })}
             />
           </div>
 
-          <div className={styles.field}>
-            <span className={styles.fieldLabel}>{t('settings.parte.de')}</span>
+          <div className={editorStyles.field}>
+            <span className={editorStyles.label}>{t('settings.parte.de')}</span>
             <button
               type="button"
-              className={styles.select}
+              className={editorStyles.select}
               aria-haspopup="menu"
               onClick={(event) =>
                 openSelect(
@@ -396,19 +409,24 @@ export function AgentsSection(): JSX.Element {
                 )
               }
             >
-              <span className={styles.selectLabel}>{labelOfBase(draft.base ?? 'default')}</span>
-              <ProductIcon id="chevron-down" size={12} className={styles.selectChevron} />
+              <span className={editorStyles.selectLabel}>{labelOfBase(draft.base ?? 'default')}</span>
+              <ProductIcon id="chevron-down" size={12} className={editorStyles.caret} />
             </button>
           </div>
+            </div>
+          </div>
 
-          <div className={styles.field}>
-            <span className={styles.fieldLabel}>{t('settings.color')}</span>
-            <div className={styles.swatches}>
+          <div className={editorStyles.section}>
+            <h4 className={editorStyles.sectionTitle}>{t('settings.comportamiento')}</h4>
+            <div className={editorStyles.fields}>
+          <div className={editorStyles.field}>
+            <span className={editorStyles.label}>{t('settings.color')}</span>
+            <div className={editorStyles.swatches}>
               {COLORS.map((color) => (
                 <button
                   key={color}
                   type="button"
-                  className={`${styles.swatch} ${draft.color === color ? styles.swatchActive : ''}`}
+                  className={`${editorStyles.swatch} ${draft.color === color ? editorStyles.swatchActive : ''}`}
                   style={{ background: color }}
                   aria-label={`Color ${color}`}
                   onClick={() => update({ color })}
@@ -417,25 +435,25 @@ export function AgentsSection(): JSX.Element {
             </div>
           </div>
 
-          <div className={styles.field}>
-            <span className={styles.fieldLabel}>{t('settings.modelo')}</span>
+          <div className={editorStyles.field}>
+            <span className={editorStyles.label}>{t('settings.modelo')}</span>
             <input
-              className={styles.input}
+              className={editorStyles.input}
               value={draft.model ?? AGENT_MODEL_INHERIT}
               placeholder={AGENT_MODEL_INHERIT}
               spellCheck={false}
               onChange={(event) => update({ model: event.target.value })}
             />
-            <span className={styles.rowDesc}>
+            <span className={editorStyles.rowDesc}>
               {AGENT_MODEL_INHERIT} = hereda el modelo del chat activo.
             </span>
           </div>
 
-          <div className={styles.field}>
-            <span className={styles.fieldLabel}>{t('settings.ediciones.de.archivos')}</span>
+          <div className={editorStyles.field}>
+            <span className={editorStyles.label}>{t('settings.ediciones.de.archivos')}</span>
             <button
               type="button"
-              className={styles.select}
+              className={editorStyles.select}
               aria-haspopup="menu"
               onClick={(event) =>
                 openSelect(
@@ -449,18 +467,18 @@ export function AgentsSection(): JSX.Element {
                 )
               }
             >
-              <span className={styles.selectLabel}>
+              <span className={editorStyles.selectLabel}>
                 {BEHAVIOR_LABEL[draft.overrides?.mutationBehavior ?? 'auto']}
               </span>
-              <ProductIcon id="chevron-down" size={12} className={styles.selectChevron} />
+              <ProductIcon id="chevron-down" size={12} className={editorStyles.caret} />
             </button>
           </div>
 
-          <div className={styles.field}>
-            <span className={styles.fieldLabel}>{t('settings.comandos.de.shell')}</span>
+          <div className={editorStyles.field}>
+            <span className={editorStyles.label}>{t('settings.comandos.de.shell')}</span>
             <button
               type="button"
-              className={styles.select}
+              className={editorStyles.select}
               aria-haspopup="menu"
               onClick={(event) =>
                 openSelect(
@@ -474,18 +492,18 @@ export function AgentsSection(): JSX.Element {
                 )
               }
             >
-              <span className={styles.selectLabel}>
+              <span className={editorStyles.selectLabel}>
                 {BEHAVIOR_LABEL[draft.overrides?.shellBehavior ?? 'auto']}
               </span>
-              <ProductIcon id="chevron-down" size={12} className={styles.selectChevron} />
+              <ProductIcon id="chevron-down" size={12} className={editorStyles.caret} />
             </button>
           </div>
 
-          <div className={styles.field}>
-            <span className={styles.fieldLabel}>{t('settings.cuando.algo.pida.confirmacion')}</span>
+          <div className={editorStyles.field}>
+            <span className={editorStyles.label}>{t('settings.cuando.algo.pida.confirmacion')}</span>
             <button
               type="button"
-              className={styles.select}
+              className={editorStyles.select}
               aria-haspopup="menu"
               onClick={(event) =>
                 openSelect(
@@ -498,21 +516,27 @@ export function AgentsSection(): JSX.Element {
                 )
               }
             >
-              <span className={styles.selectLabel}>
+              <span className={editorStyles.selectLabel}>
                 {PROMPT_LABEL[draft.overrides?.promptPolicy ?? 'ask']}
               </span>
-              <ProductIcon id="chevron-down" size={12} className={styles.selectChevron} />
+              <ProductIcon id="chevron-down" size={12} className={editorStyles.caret} />
             </button>
           </div>
 
-          <div className={styles.field}>
-            <span className={styles.fieldLabel}>{t('settings.herramientas')}</span>
-            <div className={styles.list}>
+            </div>
+          </div>
+
+          <div className={editorStyles.section}>
+            <h4 className={editorStyles.sectionTitle}>{t('settings.acceso')}</h4>
+            <div className={editorStyles.fields}>
+          <div className={`${editorStyles.field} ${editorStyles.fieldWide}`}>
+            <span className={editorStyles.label}>{t('settings.herramientas')}</span>
+            <div className={editorStyles.list}>
               {tools.map((tool) => (
-                <div key={tool.name} className={styles.row}>
-                  <div className={styles.rowMain}>
-                    <span className={styles.rowTitle}>{tool.label}</span>
-                    <span className={styles.rowDesc}>{tool.name}</span>
+                <div key={tool.name} className={editorStyles.row}>
+                  <div className={editorStyles.rowMain}>
+                    <span className={editorStyles.rowTitle}>{tool.label}</span>
+                    <span className={editorStyles.rowDesc}>{tool.name}</span>
                   </div>
                   <ToggleSwitch
                     checked={isToolEnabled(tool.name)}
@@ -525,19 +549,19 @@ export function AgentsSection(): JSX.Element {
           </div>
 
           {kind === 'primary' ? (
-            <div className={styles.field}>
-              <span className={styles.fieldLabel}>{t('settings.subagentes.permitidos')}</span>
+            <div className={`${editorStyles.field} ${editorStyles.fieldWide}`}>
+              <span className={editorStyles.label}>{t('settings.subagentes.permitidos')}</span>
               {availableSubagents.length === 0 ? (
-                <span className={styles.rowDesc}>
+                <span className={editorStyles.rowDesc}>
                   {t('settings.todavia.no.hay.subagentes.crea')}
                 </span>
               ) : (
-                <div className={styles.list}>
+                <div className={editorStyles.list}>
                   {availableSubagents.map((agent) => (
-                    <div key={agent.id} className={styles.row}>
-                      <div className={styles.rowMain}>
-                        <span className={styles.rowTitle}>{agent.label}</span>
-                        <span className={styles.rowDesc}>{agent.id}</span>
+                    <div key={agent.id} className={editorStyles.row}>
+                      <div className={editorStyles.rowMain}>
+                        <span className={editorStyles.rowTitle}>{agent.label}</span>
+                        <span className={editorStyles.rowDesc}>{agent.id}</span>
                       </div>
                       <ToggleSwitch
                         checked={(draft.subagents ?? []).includes(agent.id)}
@@ -551,24 +575,32 @@ export function AgentsSection(): JSX.Element {
             </div>
           ) : null}
 
-          <div className={styles.field}>
-            <span className={styles.fieldLabel}>{t('settings.prompt')}</span>
+            </div>
+          </div>
+
+          <div className={editorStyles.section}>
+            <h4 className={editorStyles.sectionTitle}>{t('settings.prompt')}</h4>
+            <div className={editorStyles.fields}>
+          <div className={`${editorStyles.field} ${editorStyles.fieldWide}`}>
             <textarea
-              className={styles.textarea}
+              className={editorStyles.textarea}
               value={draft.prompt ?? ''}
               placeholder={t('settings.instrucciones.del.agente')}
               onChange={(event) => update({ prompt: event.target.value })}
             />
           </div>
+            </div>
+          </div>
+          </div>
 
-          <div className={styles.actions}>
-            <button type="button" className={styles.saveBtn} onClick={() => void save()}>
+          <div className={editorStyles.footer}>
+            <button type="button" className={editorStyles.save} onClick={() => void save()}>
               <ProductIcon id="check" size={12} />
               {t('settings.guardar.agente')}
             </button>
             <button
               type="button"
-              className={styles.linkBtn}
+              className={editorStyles.cancel}
               onClick={() => {
                 setDraft(null)
                 setEditingId(null)

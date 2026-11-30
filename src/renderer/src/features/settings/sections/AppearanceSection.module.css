@@ -217,18 +217,42 @@
   gap: var(--space-2);
 }
 
+/* Indicador de tema: glifo de media luna + texto, sin pastilla genérica. */
+.themeType {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  letter-spacing: 0.02em;
+}
+
+.themeTypeGlyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-hover);
+  color: var(--color-text-secondary);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.activeCheck {
+  flex-shrink: 0;
+  color: var(--color-accent);
+}
+
 .badge {
   padding: 1px 7px;
-  border-radius: var(--radius-capsule);
+  border-radius: var(--radius-sm);
   background: color-mix(in srgb, var(--color-accent) 14%, transparent);
   color: var(--color-accent);
   font-size: 10px;
   font-weight: 600;
-}
-
-.badgeLight {
-  background: var(--color-hover);
-  color: var(--color-text-secondary);
 }
 
 .author {

@@ -100,12 +100,14 @@ function ThemeCard({ theme, isActive, onActivate }: ThemeCardProps): JSX.Element
       <span className={styles.cardSource}>{extensionName}</span>
       <ThemeSwatches theme={theme} />
       <span className={styles.cardMeta}>
-        <span className={[styles.badge, theme.type === 'light' ? styles.badgeLight : null]
-          .filter(Boolean)
-          .join(' ')}>
+        <span className={styles.themeType} title={theme.type === 'light' ? t('appearance.theme.light') : t('appearance.theme.dark')}>
+          <span className={styles.themeTypeGlyph} aria-hidden="true">
+            {theme.type === 'light' ? '◐' : '◑'}
+          </span>
           {theme.type === 'light' ? t('appearance.theme.light') : t('appearance.theme.dark')}
         </span>
         {author !== extensionName ? <span className={styles.author}>{author}</span> : null}
+        {isActive ? <ProductIcon id="check" size={13} className={styles.activeCheck} aria-hidden="true" /> : null}
       </span>
     </button>
   )
