@@ -136,13 +136,21 @@
   min-width: 0;
   height: 40px;
   padding: 0 var(--space-3);
-  border: none;
-  border-radius: var(--radius-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   background: var(--color-bg);
   color: var(--color-text);
   font-family: inherit;
   font-size: var(--text-sm);
   outline: none;
+}
+
+.themeSearchInput:hover {
+  border-color: var(--color-border-strong, var(--color-accent));
+}
+
+.themeSearchInput:focus-visible {
+  border-color: var(--color-accent);
 }
 
 .themeSearchInput::placeholder {
@@ -153,45 +161,51 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--space-3);
 }
 
 /* ── Card de tema ──────────────────────────────────────────────────────── */
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: var(--space-2);
-  padding: var(--space-3);
+  padding: 0 0 var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: transparent;
+  background: var(--color-surface);
   color: var(--color-text);
   font-family: inherit;
   text-align: left;
   cursor: pointer;
+  overflow: hidden;
   transition:
     border-color var(--duration-fast) var(--ease-out),
-    background-color var(--duration-fast) var(--ease-out);
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
 }
 
 .card:hover {
-  background: var(--color-hover);
+  border-color: var(--color-border-strong, var(--color-accent));
+  transform: translateY(-1px);
 }
 
 .cardActive {
   border-color: var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
 }
 
 .cardName {
-  font-size: var(--text-xs);
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
   font-weight: 600;
+  color: var(--color-text);
 }
 
 .cardSource {
+  padding: 0 var(--space-3);
   width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -200,21 +214,22 @@
   color: var(--color-text-muted);
 }
 
+/* Las TRES franjas del tema, ahora a todo el ancho de la cabecera. */
 .swatches {
   width: 100%;
-  height: 22px;
+  height: 46px;
   overflow: hidden;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  /* Tres franjas diagonales inline con los colores del tema. */
+  border-bottom: 1px solid var(--color-border);
+  /* Tres franjas diagonales inline con los colores del tema (logic.ts). */
 }
 
 .cardMeta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
   gap: var(--space-2);
+  width: 100%;
+  padding: 0 var(--space-3);
 }
 
 /* Indicador de tema: glifo de media luna + texto, sin pastilla genérica. */
@@ -226,19 +241,6 @@
   font-weight: 500;
   color: var(--color-text-muted);
   letter-spacing: 0.02em;
-}
-
-.themeTypeGlyph {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--color-hover);
-  color: var(--color-text-secondary);
-  font-size: 10px;
-  line-height: 1;
 }
 
 .activeCheck {

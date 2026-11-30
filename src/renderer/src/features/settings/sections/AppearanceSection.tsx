@@ -96,14 +96,12 @@ function ThemeCard({ theme, isActive, onActivate }: ThemeCardProps): JSX.Element
       onClick={() => onActivate(theme.id)}
       title={`${theme.name} · ${extensionName} (${theme.type})`}
     >
+      <ThemeSwatches theme={theme} />
       <span className={styles.cardName}>{theme.name}</span>
       <span className={styles.cardSource}>{extensionName}</span>
-      <ThemeSwatches theme={theme} />
       <span className={styles.cardMeta}>
         <span className={styles.themeType} title={theme.type === 'light' ? t('appearance.theme.light') : t('appearance.theme.dark')}>
-          <span className={styles.themeTypeGlyph} aria-hidden="true">
-            {theme.type === 'light' ? '◐' : '◑'}
-          </span>
+          <ProductIcon id={theme.type === 'light' ? 'light-theme' : 'dark-theme'} size={12} />
           {theme.type === 'light' ? t('appearance.theme.light') : t('appearance.theme.dark')}
         </span>
         {author !== extensionName ? <span className={styles.author}>{author}</span> : null}
