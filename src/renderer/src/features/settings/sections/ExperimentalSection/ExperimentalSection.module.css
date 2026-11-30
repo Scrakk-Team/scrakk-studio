@@ -2,6 +2,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  /* Ocupa el alto del panel: la lista scrollea por dentro, como Servidores
+     LSP y Skills, y las esquinas de la superficie quedan siempre visibles. */
+  height: 100%;
+  min-height: 0;
 }
 
 .header {
@@ -26,15 +30,46 @@
   line-height: var(--leading-normal);
 }
 
+/* Misma superficie de lista que Servidores LSP / Skills: el wrapper recorta
+   al radio del tema y la lista scrollea por dentro. */
+.listWrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-surface-raised);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-1);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* Filas planas sobre la superficie: sin borde ni card propia; sólo el hover. */
 .row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid color-mix(in srgb, var(--color-border) 35%, transparent);
+  padding: var(--space-2) var(--space-3);
+  border: none;
   border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  background: transparent;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.row:hover {
+  background: var(--color-hover);
 }
 
 .rowText {
@@ -186,9 +221,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  margin-top: var(--space-3);
+  margin: var(--space-1);
   padding: var(--space-3);
-  border: 1px solid color-mix(in srgb, var(--color-border) 35%, transparent);
+  border: none;
   border-radius: var(--radius-sm);
   background: var(--color-bg);
 }
