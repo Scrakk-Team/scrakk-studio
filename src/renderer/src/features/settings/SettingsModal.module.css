@@ -156,9 +156,14 @@
   display: flex;
 }
 
+/* El contenedor con scroll se extiende hasta el borde derecho del modal
+   (anula el padding derecho del .body), pero el contenido sigue separado
+   gracias al padding interior. Así la barra queda a la derecha del todo. */
 .content {
   flex: 1;
   min-width: 0;
+  margin-right: calc(-1 * var(--space-4));
+  padding-right: var(--space-4);
   overflow-y: auto;
 }
 
