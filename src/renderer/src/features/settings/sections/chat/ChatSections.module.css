@@ -54,17 +54,19 @@
   gap: var(--space-2);
 }
 
-/* Encabezado PLEGABLE de una categoría (familia del catálogo). Todo el ancho es
-   clickeable: es un botón, así el teclado y el lector de pantalla lo ven igual. */
+/* Encabezado PLEGABLE de una familia: FILA PLANA dentro de la lista estilo
+   LSP (sin borde ni tarjeta propia, que rompía el ritmo de la lista). Todo el
+   ancho sigue siendo clickeable: es un botón accesible. */
 .groupHeader {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   width: 100%;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
   color: var(--color-text);
   font-family: inherit;
   text-align: left;
@@ -101,7 +103,7 @@
 .groupCount {
   margin-left: auto;
   padding: 1px 7px;
-  border-radius: var(--radius-capsule);
+  border-radius: var(--radius-sm);
   background: var(--color-hover);
   color: var(--color-text-muted);
   font-size: 10px;
@@ -111,8 +113,7 @@
 .groupBody {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding-left: var(--space-1);
+  gap: var(--space-1);
 }
 
 /* La lista de tools va en vertical, con filas planas (mismo estilo que LSP). */
@@ -120,6 +121,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  padding: var(--space-1) var(--space-2);
 }
 
 .toolCard {
@@ -152,18 +154,18 @@
 .typeGroup {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding-left: var(--space-1);
+  gap: var(--space-1);
 }
 
-/* La etiqueta del tipo y su switch van JUNTOS: anclar el switch a la derecha lo
-   dejaba flotando lejos de su categoría y desalineado con la grilla de tarjetas
-   (que no llega al borde: `auto-fill` deja la última columna corta). */
+/* Sub-grupo (tipo): fila plana con separador inferior, igual que la familia;
+   ni tarjeta ni borde que compita con la lista LSP. */
 .typeHeader {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-2);
-  padding-left: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-border) 50%, transparent);
 }
 
 .typeLabel {
