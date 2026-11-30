@@ -62,10 +62,15 @@
   background: var(--color-surface);
 }
 
+/* SVG del welcome: se pinta como silueta con el ACCENT del tema activo,
+   igual que el logo del chat vacío (mask-image sobre el alpha del SVG). */
 .logo {
   width: 48px;
   height: 48px;
   flex-shrink: 0;
+  background: var(--color-accent);
+  -webkit-mask: url('../../../../../public/logo/scrakk-studio.svg') center / contain no-repeat;
+  mask: url('../../../../../public/logo/scrakk-studio.svg') center / contain no-repeat;
 }
 
 .identityText {

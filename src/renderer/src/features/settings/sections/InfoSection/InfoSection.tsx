@@ -20,7 +20,6 @@ import {
 } from '@services/updates'
 import { pickOption } from '@services/modals'
 import { SCRAKK_WEBSITE } from '@shared/links'
-import scrakkLogoUrl from '../../../../../public/logo/scrakk-studio.svg'
 import styles from './InfoSection.module.css'
 
 import { t } from '@core/i18n'
@@ -97,7 +96,7 @@ export function InfoSection(): JSX.Element {
       </div>
       {/* Identidad: logo del welcome a la izquierda del nombre. */}
       <div className={styles.identity}>
-        <img className={styles.logo} src={scrakkLogoUrl} alt="" aria-hidden="true" />
+        <span className={styles.logo} role="img" aria-label="Scrakk Studio" />
         <div className={styles.identityText}>
           <span className={styles.name}>{t('settings.scrakk.studio')}</span>
           <span className={styles.author}>{t('settings.creado.por.scrakk.team')}</span>

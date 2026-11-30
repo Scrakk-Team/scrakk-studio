@@ -11,7 +11,7 @@
  */
 
 import type { JSX } from 'react'
-import { LEGAL_LINKS, LEGAL_VERSION } from '@shared/legal'
+import { LEGAL_LINKS } from '@shared/legal'
 import styles from './LegalSection.module.css'
 
 import { t, type MessageKey } from '@core/i18n'
@@ -28,16 +28,13 @@ export function LegalSection(): JSX.Element {
         <h3>{t('settings.nav.legal')}</h3>
         <p>{t('settings.legal.descripcion')}</p>
       </div>
-      <p className={styles.version}>{t('settings.legal.version', { version: LEGAL_VERSION })}</p>
-      <ul className={styles.links}>
+      <div className={styles.updateRow}>
         {LINKS.map((link) => (
-          <li key={link.href}>
-            <a className={styles.link} href={link.href} target="_blank" rel="noreferrer">
-              {t(link.label)}
-            </a>
-          </li>
+          <a key={link.href} className={styles.actionBtn} href={link.href} target="_blank" rel="noreferrer">
+            {t(link.label)}
+          </a>
         ))}
-      </ul>
+      </div>
     </div>
   )
 }
