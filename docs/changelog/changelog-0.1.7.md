@@ -128,12 +128,32 @@ published are not edited. The file goes per version:
   decisions (highlight source and grammar engine) are still independent, with
   the live diagnostic and token inspector intact. The "Live" badge was removed;
   the always-on diagnostic row is the state indicator.
-- **Experimental pickers match the Appearance filter selectors** (same height,
-  border, radius, label/value/chevron layout) instead of looking like different
-  buttons. The MCP servers section now uses the exact same shared `headerText`
-  class as the other Chat sub-sections (Permissions, Agents, Tools), so its
-  title/subtitle size and spacing match, and the Appearance nav icon is a
-  paintbrush from the ProIcons pack.
+- **Experimental pickers match the theme search field** (same height, surface,
+  radius and label/value/chevron layout) instead of looking like different
+  buttons. They are imported directly by Permissions/Agents, so they cannot
+  drift. The MCP servers section uses the exact shared `headerText` class as the
+  other Chat sub-sections, and the Appearance nav icon is a paintbrush from the
+  ProIcons pack.
+- **Agent editor rebuilt from scratch** in its own `AgentEditor.module.css`:
+  a card with a header (name + kind) and a body divided into Identity, Behavior,
+  Access and Prompt sections with line titles, a two-column field grid, tool and
+  subagent rows, and a separate footer. All the original options are kept. The
+  settings modal's floating "back to top" button moved to the right edge so it
+  no longer covers the fields while creating an agent.
+- **Theme cards redesigned.** The three theme colours stay, now as a 46px
+  header strip across the card, with the name, source and a light/dark indicator
+  below. That indicator uses real ProIcons (`dark-theme` / `light-theme`) and
+  the active card shows an accent check — no more generic text badge.
+- **Fields have no border or focus outline.** Inputs, selects and textareas in
+  both the Agent editor and Permissions use the theme's `--radius-sm`, a plain
+  surface and no outline on focus. The LSP server search uses that same radius
+  as Tools/Skills, and the experimental width slider was modernised (thin
+  track, accented thumb with hover scale, tabular value chip).
+- **"Applies to" mode selectors are selection rows** with a real check box
+  instead of decorative pills, matching the LSP-style lists around them.
+- **Every settings section header uses the same shared style** and the nav
+  icons are 18px; the About/Extensions/Legal/Highlight/Tools/Agents/Permissions
+  sections all follow the same zone-separator language.
 
 ### Shortcuts
 - **Quick tab switching with `Ctrl+Tab` / `Ctrl+Shift+Tab`.** Registered as
