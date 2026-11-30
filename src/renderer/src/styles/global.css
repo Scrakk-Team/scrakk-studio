@@ -164,18 +164,16 @@ html[data-compact-chrome][data-extra-borders] [data-chrome-bar='activitybar'][da
    dejaba el track al clipar su borde. Los colores los siguen mandando los
    temas vía --color-scrollbar / --color-scrollbar-hover. */
 :root {
-  /* Súper delgado: 3px de pulgar; al apuntarlo crece apenas 1px. */
+  /* Scrollbar de 3px TOTAL (sin gap ni borde transparente que lo engorde). */
   --scrollbar-thickness: 3px;
-  /* Separación con el contenido (lado del contenido). */
-  --scrollbar-gap: 3px;
   /* Firefox: scroll delgado con los colores del tema. */
   scrollbar-width: thin;
   scrollbar-color: var(--color-scrollbar, var(--color-text-muted)) transparent;
 }
 
 ::-webkit-scrollbar {
-  width: calc(var(--scrollbar-thickness) + var(--scrollbar-gap));
-  height: calc(var(--scrollbar-thickness) + var(--scrollbar-gap));
+  width: var(--scrollbar-thickness);
+  height: var(--scrollbar-thickness);
   background: transparent;
 }
 
@@ -185,38 +183,13 @@ html[data-compact-chrome][data-extra-borders] [data-chrome-bar='activitybar'][da
   background: transparent;
 }
 
-/* Pulgar: oculto por defecto. El aire de 4px va del lado del contenido,
-   según la orientación (izquierda en vertical, arriba en horizontal). */
+/* Pulgar: oculto por defecto, raya fina sin radio. Al apuntarlo directamente
+   se refuerza el color (no el ancho), para que nunca parezca una cápsula. */
 ::-webkit-scrollbar-thumb {
   background-color: transparent;
-  background-clip: padding-box;
-  border-radius: var(--radius-capsule);
-  min-height: 20px;
-  min-width: 20px;
-  transition: border-width var(--duration-fast) var(--ease-out);
-}
-
-::-webkit-scrollbar-thumb:vertical {
-  border-left: var(--scrollbar-gap) solid transparent;
-}
-
-::-webkit-scrollbar-thumb:horizontal {
-  border-top: var(--scrollbar-gap) solid transparent;
-}
-
-/* Al apuntar el PULGAR éste crece 2px hacia el contenido (el borde
-   transparente se reduce), sin ensanchar la barra ni desplazar nada. */
-::-webkit-scrollbar-thumb:vertical:hover {
-  border-left-width: 2px;
-}
-
-::-webkit-scrollbar-thumb:horizontal:hover {
-  border-top-width: 2px;
-}
-
-/* El pulgar es una raya fina, no una cápsula: sin radio exagerado. */
-::-webkit-scrollbar-thumb {
   border-radius: 0;
+  min-height: 24px;
+  min-width: 24px;
 }
 
 /* Regla 1 — revelado del pulgar. `*:hover` se dejaba a Chromium, pero con
