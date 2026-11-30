@@ -28,7 +28,9 @@
   padding: var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  /* Superficie elevada del tema (surfaceRaised → --color-surface-raised):
+     el modal usa --color-surface, así éste panel queda separado. */
+  background: var(--color-surface-raised, var(--color-surface));
   max-height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
