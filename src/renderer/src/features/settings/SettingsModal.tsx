@@ -95,7 +95,7 @@ export function SettingsModal({ open, onClose, initialSection }: SettingsModalPr
                     .join(' ')}
                   onClick={() => setActive(section.id)}
                 >
-                  <ProductIcon id={section.icon} size={18} aria-hidden="true" />
+                  <ProductIcon id={section.icon} size={17} aria-hidden="true" />
                   {section.label}
                 </button>
               )
@@ -127,7 +127,7 @@ export function SettingsModal({ open, onClose, initialSection }: SettingsModalPr
                     className={styles.navParentLabel}
                     onClick={() => selectParent(section.id)}
                   >
-                    <ProductIcon id={section.icon} size={18} aria-hidden="true" />
+                    <ProductIcon id={section.icon} size={17} aria-hidden="true" />
                     {section.label}
                   </button>
                 </div>
@@ -145,7 +145,7 @@ export function SettingsModal({ open, onClose, initialSection }: SettingsModalPr
                           .join(' ')}
                         onClick={() => setActive(child.id)}
                       >
-                        <ProductIcon id={child.icon} size={18} aria-hidden="true" />
+                        <ProductIcon id={child.icon} size={17} aria-hidden="true" />
                         {child.label}
                       </button>
                     ))
