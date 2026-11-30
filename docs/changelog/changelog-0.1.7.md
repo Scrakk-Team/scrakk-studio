@@ -202,7 +202,8 @@ published are not edited. The file goes per version:
   sized to the real content width (measured from every row's name, indent and
   badge) instead of the panel width, and the native viewport uses that same
   width, so hit-testing and inline rename keep working while scrolled. The
-  scrollbar appears only when a name is wider than the panel.
+  scrollbar is a slim custom bar directly under the panel header (the native
+  bottom one is hidden), and appears only when a name is wider than the panel.
 - **New file / New folder now use the native inline rename input.** Both the
   panel header buttons and the context menu actions create the item with a
   temporary unique name, refresh the native WASM tree and start the same

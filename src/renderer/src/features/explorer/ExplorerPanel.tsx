@@ -6,7 +6,14 @@
 // (src/Core/ui/explorer/wasm). This component owns the canvas, input and the
 // bridge to the Electron filesystem / editor tabs.
 
-import { useCallback, useEffect, useRef, useState, type JSX } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type JSX,
+  type PointerEvent as ReactPointerEvent
+} from 'react'
 import { getWorkspaceRoot } from './hooks/useWorkspaceState'
 import { createNewFile, createNewFolderPending, openFolderViaDialog } from './fileActions'
 import {
@@ -76,6 +83,9 @@ export function ExplorerPanel({
   const wrapRef = useRef<HTMLDivElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const spacerRef = useRef<HTMLDivElement>(null)
+  const hTrackRef = useRef<HTMLDivElement>(null)
+  const hThumbRef = useRef<HTMLDivElement>(null)
+  const hDragRef = useRef<{ x: number; scrollLeft: number; travel: number; max: number } | null>(null)
   const sizeRef = useRef({ w: 0, h: 0 })
   const explorerRef = useRef<NativeExplorer | null>(null)
   /** Altura que tapa el ToolDock; la usa el core para su viewport, no el canvas. */
@@ -86,10 +96,63 @@ export function ExplorerPanel({
   )
   const [error, setError] = useState<string | null>(null)
 
+  /** Sincroniza la barra horizontal superior con scrollLeft del contenedor. */
+  const updateHScroll = useCallback((): void => {
+    const scroller = scrollerRef.current
+    const track = hTrackRef.current
+    const thumb = hThumbRef.current
+    if (!scroller || !track || !thumb) return
+    const contentW = sizeRef.current.w
+    const viewportW = scroller.clientWidth
+    const overflow = contentW > viewportW + 1
+    track.style.display = overflow ? 'block' : 'none'
+    if (!overflow) return
+    const trackW = track.clientWidth
+    const maxScroll = Math.max(1, contentW - viewportW)
+    const thumbW = Math.max(24, Math.round((trackW * viewportW) / contentW))
+    thumb.style.width = `${thumbW}px`
+    const travel = Math.max(1, trackW - thumbW)
+    const ratio = Math.min(1, Math.max(0, scroller.scrollLeft / maxScroll))
+    thumb.style.transform = `translateX(${Math.round(ratio * travel)}px)`
+  }, [])
+
+  const onHThumbDown = useCallback((e: ReactPointerEvent<HTMLDivElement>): void => {
+    const scroller = scrollerRef.current
+    const thumb = hThumbRef.current
+    if (!scroller || !thumb) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    hDragRef.current = {
+      x: e.clientX,
+      scrollLeft: scroller.scrollLeft,
+      travel: Math.max(1, (hTrackRef.current?.clientWidth ?? 1) - thumb.clientWidth),
+      max: Math.max(1, sizeRef.current.w - scroller.clientWidth)
+    }
+  }, [])
+
+  const onHThumbMove = useCallback((e: ReactPointerEvent<HTMLDivElement>): void => {
+    const drag = hDragRef.current
+    const scroller = scrollerRef.current
+    if (!drag || !scroller) return
+    scroller.scrollLeft = drag.scrollLeft + ((e.clientX - drag.x) / drag.travel) * drag.max
+  }, [])
+
+  const onHThumbUp = useCallback((): void => {
+    hDragRef.current = null
+  }, [])
+
+  const onHTrackDown = useCallback((e: ReactPointerEvent<HTMLDivElement>): void => {
+    if (e.target !== e.currentTarget) return
+    const scroller = scrollerRef.current
+    if (!scroller) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / Math.max(1, rect.width)))
+    scroller.scrollLeft = ratio * Math.max(1, sizeRef.current.w - scroller.clientWidth)
+  }, [])
+
   /**
    * Ancho del CONTENT del árbol (puede superar al del panel). El canvas se
-   * dibuja a ese ancho y el scroller nativo muestra la barra horizontal; como
-   * el canvas se mueve con el scroll, las coords del mouse siguen siendo de
+   * dibuja a ese ancho y el scroller nativo desplaza el contenido; como el
+   * canvas se mueve con el scroll, las coords del mouse siguen siendo de
    * contenido y el core WASM hit-testea sin cambios.
    */
   const syncWidth = useCallback((): void => {
@@ -120,7 +183,8 @@ export function ExplorerPanel({
     }
     if (spacerRef.current) spacerRef.current.style.width = `${contentW}px`
     ex.setViewport(contentW, Math.max(1, h - dockHRef.current))
-  }, [])
+    updateHScroll()
+  }, [updateHScroll])
 
   const iconCache = useRef(new Map<string, { img: HTMLImageElement | null; url: string | null }>())
   const chevronCache = useRef(new Map<string, HTMLImageElement>())
@@ -1053,10 +1117,31 @@ export function ExplorerPanel({
           <pre className={styles.errorText}>{error}</pre>
         </div>
       ) : null}
+      {/* Barra horizontal ARRIBA (bajo el header del panel). Sólo aparece
+          cuando el contenido es más ancho que el viewport. */}
+      <div
+        ref={hTrackRef}
+        className={styles.hScroll}
+        style={{ display: 'none' }}
+        onPointerDown={onHTrackDown}
+        aria-hidden="true"
+      >
+        <div
+          ref={hThumbRef}
+          className={styles.hThumb}
+          onPointerDown={onHThumbDown}
+          onPointerMove={onHThumbMove}
+          onPointerUp={onHThumbUp}
+          onPointerCancel={onHThumbUp}
+        />
+      </div>
       <div
         ref={scrollerRef}
         className={styles.scroller}
-        onScroll={(e) => explorerRef.current?.setScroll(e.currentTarget.scrollTop)}
+        onScroll={(e) => {
+          explorerRef.current?.setScroll(e.currentTarget.scrollTop)
+          updateHScroll()
+        }}
       >
       <div ref={spacerRef}>
       <canvas
