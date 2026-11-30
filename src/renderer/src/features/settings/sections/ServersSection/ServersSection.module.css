@@ -103,7 +103,7 @@
   height: 40px;
   padding: 0 var(--space-3);
   border: none;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-xs);
   background: var(--color-bg);
   color: var(--color-text);
   font-family: inherit;
@@ -226,7 +226,7 @@
   gap: var(--space-2);
   flex-shrink: 0;
   /* El loader (`LoadingBorder`) respeta el radio del contexto. */
-  --loading-border-radius: var(--radius-input);
+  --loading-border-radius: var(--radius-xs);
 }
 
 /* Botones de la fila: rectangulares y discretos; el loader animado es el

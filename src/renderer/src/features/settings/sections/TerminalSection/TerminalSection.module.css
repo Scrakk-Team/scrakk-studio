@@ -155,7 +155,7 @@
   min-width: 0;
   padding: 4px 6px;
   border: none;
-  border-radius: var(--radius-input);
+  border-radius: var(--radius-xs);
   background: transparent;
   color: var(--color-text-secondary);
   font-family: inherit;
@@ -198,7 +198,7 @@
   min-width: 0;
   padding: 6px 10px;
   border: none;
-  border-radius: var(--radius-input);
+  border-radius: var(--radius-xs);
   background: var(--color-bg);
   color: var(--color-text);
   font-family: ui-monospace, 'SF Mono', Consolas, monospace;
