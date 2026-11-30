@@ -1,7 +1,7 @@
 // Copyright 2026 Scrakk Studio
 // SPDX-License-Identifier: Apache-2.0
 
-import { useEffect, useState, type JSX, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type JSX, type MouseEvent } from 'react'
 import { ToggleSwitch } from '@ui'
 import { ProductIcon } from '@services/productIcons/components'
 import { showContextMenu } from '@features/editor/engines/innerta/menuHost'
@@ -69,9 +69,11 @@ export function ExperimentalSection(): JSX.Element {
   const [fixedTabs, setFixedTabs] = useState<boolean>(() => isTabWidthFixed())
   const [tabWidth, setTabWidthState] = useState<number>(() => getTabWidth())
   const [centerLabel, setCenterLabel] = useState<boolean>(() => isTabLabelCentered())
-  // El slider es de resorte: al soltar vuelve al centro (no guarda su posición).
+  // Resorte bidireccional: el pulgar vuelve al centro al soltar, pero el ancho
+  // SE QUEDA (y la próxima pasada suma desde ese valor, no desde cero).
   const sliderCenter = Math.round((TAB_WIDTH_MIN + TAB_WIDTH_MAX) / 2)
   const [sliderValue, setSliderValue] = useState<number>(sliderCenter)
+  const sliderBase = useRef<number>(getTabWidth())
   const [query, setQuery] = useState('')
 
   useEffect(
@@ -135,6 +137,21 @@ export function ExperimentalSection(): JSX.Element {
     left: t('settings.activitybar.left'),
     right: t('settings.activitybar.right')
   }
+
+  // Distancia máxima al centro (simétrica porque el rango es 80…320).
+  const sliderSpan = Math.max(sliderCenter - TAB_WIDTH_MIN, TAB_WIDTH_MAX - sliderCenter)
+
+  /** Ancla el ancho actual al empezar un gesto: desde ahí se SUMA. */
+  const beginSliderGesture = (): void => {
+    sliderBase.current = tabWidth
+  }
+
+  /** Mover a la izquierda O a la derecha aumenta el ancho desde el ancla. */
+  const widthFromSlider = (position: number): number =>
+    clampTabWidth(
+      sliderBase.current +
+        (Math.abs(position - sliderCenter) / sliderSpan) * (TAB_WIDTH_MAX - TAB_WIDTH_MIN)
+    )
 
   // Buscador de la lista: filtra por título + pista, como Servidores LSP.
   const search = query.trim().toLowerCase()
@@ -335,9 +352,12 @@ export function ExperimentalSection(): JSX.Element {
                   value={sliderValue}
                   disabled={!fixedTabs}
                   aria-label={t('settings.tabs.mismo.tamano.ancho')}
+                  onPointerDown={beginSliderGesture}
+                  onKeyDown={beginSliderGesture}
                   onChange={(event) => {
-                    const next = clampTabWidth(Number(event.target.value))
-                    setSliderValue(next)
+                    const position = Number(event.target.value)
+                    const next = widthFromSlider(position)
+                    setSliderValue(position)
                     setTabWidth(next)
                     setTabWidthState(next)
                   }}

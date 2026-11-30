@@ -148,7 +148,10 @@ published are not edited. The file goes per version:
   both the Agent editor and Permissions use the theme's `--radius-sm`, a plain
   surface and no outline on focus. The LSP server search uses that same radius
   as Tools/Skills, and the experimental width slider was modernised (thin
-  track, accented thumb with hover scale, tabular value chip).
+  track, accented thumb with hover scale, tabular value chip). It is now a
+  bidirectional spring: dragging left OR right adds to the current width and
+  the thumb returns to centre on release without resetting the saved value.
+  Experimental itself became a flat, searchable LSP-style list.
 - **"Applies to" mode selectors are selection rows** with a real check box
   instead of decorative pills, matching the LSP-style lists around them.
 - **Every settings section header uses the same shared style** and the nav
