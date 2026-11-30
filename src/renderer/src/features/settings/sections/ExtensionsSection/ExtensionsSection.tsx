@@ -320,6 +320,7 @@ export function ExtensionsSection(): JSX.Element {
         </p>
       </div>
 
+      <div className={styles.zone}>{t('settings.extensiones')}</div>
       <ul className={styles.list}>
         {allExtensions.length === 0 && (
           <li className={styles.empty}>
@@ -388,6 +389,7 @@ export function ExtensionsSection(): JSX.Element {
         })}
       </ul>
 
+      <div className={styles.zone}>{t('settings.instalar.sef')}</div>
       <div className={styles.footer}>
         <button
           type="button"
@@ -415,10 +417,12 @@ export function ExtensionsSection(): JSX.Element {
       </div>
 
       {iconThemes.length > 0 && (
-        <div className={styles.headerText} style={{ marginTop: 16 }}>
-          <h3>{t('settings.iconos.de.archivos')}</h3>
-          <p>{t('settings.el.explorer.y.las.tabs')}</p>
-        </div>
+        <>
+          <div className={styles.zone}>{t('settings.iconos.de.archivos')}</div>
+          <div className={styles.headerText}>
+            <p>{t('settings.el.explorer.y.las.tabs')}</p>
+          </div>
+        </>
       )}
       {iconThemes.length > 0 && (
         <ul className={styles.list}>
@@ -441,9 +445,9 @@ export function ExtensionsSection(): JSX.Element {
         </ul>
       )}
 
-      <div className={styles.headerText} style={{ marginTop: 16 }}>
-        <h3>{t('settings.iconos.de.la.interfaz')}</h3>
-        <p>Botones, tabs y chevrons usan el tema activo (Scrakk = ProIcons).</p>
+      <div className={styles.zone}>{t('settings.iconos.de.la.interfaz')}</div>
+      <div className={styles.headerText}>
+        <p>{t('settings.botones.tabs.y.chevrons.usan')}</p>
       </div>
       <ul className={styles.list}>
         <li className={styles.row}>

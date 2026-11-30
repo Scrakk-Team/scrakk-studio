@@ -132,6 +132,7 @@
   "settings.herramientas.habilitadas.en.este.modo": "Tools enabled in this mode",
   "settings.iconos.de.archivos": "File icons",
   "settings.iconos.de.la.interfaz": "Interface icons",
+  "settings.botones.tabs.y.chevrons.usan": "Buttons, tabs and chevrons use the active theme (Scrakk = ProIcons).",
   "settings.inspeccionar.tokens.del.archivo.activo": "Inspect tokens in the active file",
   "settings.instalando": "Installing…",
   "settings.instalar": "Install",

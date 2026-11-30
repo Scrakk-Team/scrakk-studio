@@ -14283,6 +14283,14 @@
       "needsReview": false,
       "at": "2026-11-30T13:58:18.551Z",
       "approvedAt": "2026-11-30T13:58:18.551Z"
+    },
+    "settings.botones.tabs.y.chevrons.usan": {
+      "src": "5dd65e6f7330fda7",
+      "area": "settings",
+      "machine": false,
+      "needsReview": false,
+      "at": "2026-11-30T14:36:33.710Z",
+      "approvedAt": "2026-11-30T14:36:33.710Z"
     }
   },
   "version": 1

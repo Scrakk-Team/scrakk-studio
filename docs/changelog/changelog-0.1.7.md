@@ -70,6 +70,14 @@ published are not edited. The file goes per version:
   movement never re-uploads the tab list (no lag). One WASM instance per strip.
   The module is shipped prebuilt; no build command is exposed publicly.
 
+### Extensions (settings)
+- **Redesigned the Extensions manager** with the same zone separators as
+  About/Highlighting/Shortcuts: installed extensions, install actions, file
+  icon themes and UI icon themes are now distinct sections. Rows keep all their
+  data (version, author, VSIX coverage, contributions, on/off toggle, uninstall)
+  and every button uses the shared About style (visible background, no border,
+  `--radius-md`). One hardcoded UI-icon hint moved into i18n.
+
 ### About / Legal (settings)
 - **About was redesigned and Legal follows the same base.** The Scrakk logo
   (the one from the welcome screen) now sits to the left of the product name and
