@@ -32,7 +32,8 @@
   max-height: 100%;
   overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-gutter: stable;
+  /* Sin `scrollbar-gutter: stable`: reservaba espacio aunque no hubiera
+     desbordamiento. El scrollbar global del repo ya aparece sólo al hover. */
 }
 
 .navItem {
