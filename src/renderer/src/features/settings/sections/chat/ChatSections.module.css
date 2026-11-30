@@ -356,7 +356,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  height: 32px;
+  height: 40px;
   padding: 0 var(--space-3);
   border: none;
   border-radius: var(--radius-md);
@@ -383,12 +383,15 @@
   gap: var(--space-2);
 }
 
+/* Mismo input que el buscador de temas de Apariencia: 40px, fondo del surface,
+   sin borde y tipografía completa. */
 .input {
   flex: 1;
   min-width: 0;
-  height: 32px;
+  width: 100%;
+  height: 40px;
   padding: 0 var(--space-3);
-  border: 1px solid var(--color-border);
+  border: none;
   border-radius: var(--radius-xs);
   background: var(--color-bg);
   color: var(--color-text);
@@ -397,27 +400,32 @@
   outline: none;
 }
 
+.input:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
 .input::placeholder {
   color: var(--color-text-muted);
 }
 
-/* EXACTAMENTE el selector de Experimental/Apariencia: misma altura, radio,
-   superficie y hover (borde de acento + superficie elevada). */
+/* Selector con el MISMO tamaño y peso que el input de Apariencia: 40px,
+   fondo del surface, sin borde y texto completo. El chevron lo distingue. */
 .select {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex: 1;
   min-width: 0;
-  height: 32px;
-  padding: 0 var(--space-2) 0 var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
+  width: 100%;
+  height: 40px;
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-xs);
+  background: var(--color-bg);
+  color: var(--color-text);
   font-family: inherit;
-  font-size: var(--text-xs);
-  font-weight: 500;
+  font-size: var(--text-sm);
+  font-weight: 400;
   text-align: left;
   cursor: pointer;
   transition:
@@ -428,8 +436,7 @@
 
 .select:hover,
 .select[aria-expanded='true'] {
-  border-color: color-mix(in srgb, var(--color-accent) 38%, var(--color-border));
-  background: var(--color-surface-raised);
+  background: var(--color-hover);
   color: var(--color-text);
 }
 
@@ -456,7 +463,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  height: 32px;
+  height: 40px;
   padding: 0 var(--space-3);
   border: none;
   border-radius: var(--radius-md);
@@ -534,9 +541,9 @@
 
 .textarea {
   width: 100%;
-  min-height: 72px;
+  min-height: 96px;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-border);
+  border: none;
   border-radius: var(--radius-xs);
   background: var(--color-bg);
   color: var(--color-text);
