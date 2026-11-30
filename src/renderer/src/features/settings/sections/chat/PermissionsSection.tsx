@@ -384,8 +384,12 @@ export function PermissionsSection(): JSX.Element {
             <button
               type="button"
               className={`${styles.chip} ${selectedModes.length === 0 ? styles.chipActive : ''}`}
+              aria-pressed={selectedModes.length === 0}
               onClick={() => setSelectedModes([])}
             >
+              <span className={styles.chipBox} aria-hidden="true">
+                <ProductIcon id="check" size={10} />
+              </span>
               {t('settings.todos.los.modos')}
             </button>
             {modes.map((mode) => (
@@ -393,8 +397,12 @@ export function PermissionsSection(): JSX.Element {
                 key={mode.id}
                 type="button"
                 className={`${styles.chip} ${selectedModes.includes(mode.id) ? styles.chipActive : ''}`}
+                aria-pressed={selectedModes.includes(mode.id)}
                 onClick={() => toggleSelectedMode(mode.id)}
               >
+                <span className={styles.chipBox} aria-hidden="true">
+                  <ProductIcon id="check" size={10} />
+                </span>
                 {mode.label}
               </button>
             ))}
