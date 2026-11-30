@@ -103,7 +103,7 @@
   height: 40px;
   padding: 0 var(--space-3);
   border: none;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-sm);
   background: var(--color-bg);
   color: var(--color-text);
   font-family: inherit;
