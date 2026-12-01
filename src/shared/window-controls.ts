@@ -16,6 +16,7 @@ import type { UpdatesApi } from './updates'
 import type { AccountApi } from './account'
 import type { SocialApi } from './social'
 import type { AppApi } from './app'
+import type { BrowserApi } from './browser'
 
 export const WINDOW_CONTROLS_IPC = {
   minimize: 'window-controls:minimize',
@@ -116,4 +117,6 @@ export interface WindowApi {
   preview: { setRoots: (roots: string[]) => Promise<boolean> }
   /** Cliente MCP (servidores de tools/resources/prompts). */
   mcp: import('./mcp').McpApi
+  /** Browser nativo (WebContentsView) para el panel de Browser. */
+  browser: BrowserApi
 }

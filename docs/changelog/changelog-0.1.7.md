@@ -203,6 +203,16 @@ published are not edited. The file goes per version:
 - **Deleted files show a deleted tab.** The tab stays open but its name is
   drawn in red, italic and crossed out with a red line through the middle.
 
+### Browser (native)
+- **The Browser panel is now functional.** It uses a `WebContentsView` per tab
+  (a full Chromium renderer, not an iframe or `<webview>`), attached to the main
+  window and bound to the panel's viewport rect through IPC. The panel has its
+  own `tabsStore` strip, a toolbar (back/forward/reload-stop/address bar), and
+  keeps its tabs while hidden. New tabs requested with `target=_blank` inside
+  the guest are routed back to the panel. Because native views paint above the
+  DOM, a MutationObserver counts open dialogs/menus and hides the view while
+  any Scrakk overlay is on top.
+
 ### Explorer (native)
 - **Closing a file tab deselects that file in the native explorer.** The WASM
   core had no host→core selection signal (only "clear everything"), so it now

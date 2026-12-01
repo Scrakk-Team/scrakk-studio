@@ -2,29 +2,244 @@
 // SPDX-License-Identifier: Apache-2.0
 // Licencia completa en LICENSE (Apache License 2.0).
 
-import { useEffect, type JSX } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type JSX
+} from 'react'
+import { api } from '@services/api'
 import { ProductIcon } from '@services/productIcons/components'
+import {
+  TabStrip,
+  tabsStore,
+  tabHeaderKey,
+  setTabHeader,
+  type TabSpec
+} from '@features/tabs'
 import { usePanelTitle } from '@features/layout'
+import {
+  activateBrowserTab,
+  browserGoBack,
+  browserGoForward,
+  browserReload,
+  browserState,
+  browserStop,
+  browserTab,
+  closeBrowserTab,
+  consumePendingBrowserTabs,
+  createBrowserTab,
+  navigateBrowserTab,
+  subscribeToBrowser
+} from '@services/browser'
+import { t } from '@core/i18n'
 import styles from './BrowserPanel.module.css'
 
-import { t } from '@core/i18n'
-/**
- * Panel de browser — APARTADO FALSO por el momento: placeholder sin
- * backend real (aún no implementado). Solo aporta su contenido; el
- * redimensionado y el frame los maneja el sistema de layouts.
- */
+/** Strip efímero: las pestañas de este panel no se mezclan con el layout. */
+const STRIP = '__browser-internal__'
+
+function BrowserTabIcon({ size }: { size?: number }): JSX.Element {
+  return <ProductIcon id="browser" size={size} aria-hidden="true" />
+}
+
+function labelOf(title: string, url: string): string {
+  if (title && title !== url) return title
+  if (url && url !== 'about:blank') {
+    try {
+      return new URL(url).hostname || t('layout.browser.pestana.inicial')
+    } catch {
+      return url
+    }
+  }
+  return t('layout.browser.pestana.inicial')
+}
+
+function specFor(id: string, label: string): TabSpec {
+  return { id, kind: 'panel', panelId: 'browser', label }
+}
+
 export function BrowserPanel(): JSX.Element {
   const { setTitle } = usePanelTitle()
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const [version, setVersion] = useState(0)
+  const bump = useCallback(() => setVersion((v) => v + 1), [])
+  void version
+
+  const reportBounds = useCallback((): void => {
+    const el = viewportRef.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    api.browser.setBounds({
+      x: rect.left,
+      y: rect.top,
+      width: rect.width,
+      height: rect.height
+    })
+  }, [])
+
+  /**Refleja el estado del main en el strip y publica títulos dinámicos. */
+  const syncTabs = useCallback((): void => {
+    const strip = tabsStore.getStrip(STRIP)
+    if (!strip) return
+    for (const tab of browserState()) {
+      const label = labelOf(tab.title, tab.url)
+      if (!strip.tabs.some((t) => t.id === tab.id)) {
+        tabsStore.spawnTab(STRIP, specFor(tab.id, label), { activate: false })
+      }
+      setTabHeader(tabHeaderKey(STRIP, tab.id), { title: label, actions: () => null })
+    }
+    for (const url of consumePendingBrowserTabs()) {
+      const id = createBrowserTab(url)
+      tabsStore.spawnTab(STRIP, specFor(id, labelOf('', url)), { activate: false })
+    }
+  }, [])
 
   useEffect(() => {
     setTitle(t('layout.panel.browser'))
   }, [setTitle])
 
+  useEffect(() => {
+    api.browser.setPanelVisible(true)
+    tabsStore.removeStrip(STRIP)
+    tabsStore.createStrip(STRIP)
+    syncTabs()
+
+    // Siempre hay al menos una pestaña, y una activa, al abrir el panel.
+    const current = tabsStore.getStrip(STRIP)
+    if (!current?.tabs.length) {
+      const id = createBrowserTab('about:blank')
+      tabsStore.spawnTab(STRIP, specFor(id, t('layout.browser.pestana.inicial')))
+    }
+    const ready = tabsStore.getStrip(STRIP)
+    if (ready && !ready.activeId && ready.tabs.length) {
+      tabsStore.activateTab(STRIP, ready.tabs[0].id)
+    }
+    const first = tabsStore.getStrip(STRIP)?.activeId ?? null
+    if (first) activateBrowserTab(first)
+
+    const unsubBrowser = subscribeToBrowser(() => {
+      syncTabs()
+      bump()
+    })
+    const unsubTabs = tabsStore.subscribe(() => bump())
+
+    const ro = new ResizeObserver(reportBounds)
+    if (viewportRef.current) ro.observe(viewportRef.current)
+    window.addEventListener('resize', reportBounds)
+    window.addEventListener('scroll', reportBounds, true)
+    reportBounds()
+
+    return () => {
+      unsubBrowser()
+      unsubTabs()
+      ro.disconnect()
+      window.removeEventListener('resize', reportBounds)
+      window.removeEventListener('scroll', reportBounds, true)
+      api.browser.setPanelVisible(false)
+      api.browser.activate(null)
+      tabsStore.removeStrip(STRIP)
+    }
+  }, [bump, reportBounds, syncTabs])
+
+  const strip = tabsStore.getStrip(STRIP)
+  const active = strip?.activeId ?? null
+  const info = active ? browserTab(active) : undefined
+  const [urlDraft, setUrlDraft] = useState('')
+
+  useEffect(() => {
+    setUrlDraft(info?.url ?? '')
+  }, [info?.url, active])
+
+  const handleActivate = (tab: TabSpec): void => {
+    tabsStore.activateTab(STRIP, tab.id)
+    activateBrowserTab(tab.id)
+    reportBounds()
+  }
+
+  const handleClose = (tab: TabSpec): void => {
+    closeBrowserTab(tab.id)
+    tabsStore.closeTab(STRIP, tab.id)
+    activateBrowserTab(tabsStore.getStrip(STRIP)?.activeId ?? null)
+  }
+
+  const addTab = (): void => {
+    const id = createBrowserTab('about:blank')
+    tabsStore.spawnTab(STRIP, specFor(id, t('layout.browser.pestana.inicial')))
+    activateBrowserTab(id)
+  }
+
+  const submitUrl = (): void => {
+    const value = urlDraft.trim()
+    if (active && value) navigateBrowserTab(active, value)
+  }
+
   return (
     <div className={styles.browser}>
-      <div className={styles.placeholder}>
-        <ProductIcon id="browser" size={24} className={styles.icon} aria-hidden="true" />
-        <p className={styles.empty}>{t('layout.browser.no.implementado.todavia')}</p>
+      <div className={styles.tabRow}>
+        <TabStrip
+          stripId={STRIP}
+          iconFor={() => BrowserTabIcon}
+          onActivate={handleActivate}
+          onClose={handleClose}
+          onAddTab={addTab}
+          addTabLabel={t('layout.browser.nueva.pestana')}
+        />
+      </div>
+
+      <div className={styles.toolbar}>
+        <button
+          type="button"
+          className={styles.toolBtn}
+          title={t('layout.browser.atr')}
+          aria-label={t('layout.browser.atr')}
+          disabled={!info?.canGoBack}
+          onClick={() => active && browserGoBack(active)}
+        >
+          <ProductIcon id="chevron-right" size={14} className={styles.backIcon} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className={styles.toolBtn}
+          title={t('layout.browser.adelante')}
+          aria-label={t('layout.browser.adelante')}
+          disabled={!info?.canGoForward}
+          onClick={() => active && browserGoForward(active)}
+        >
+          <ProductIcon id="chevron-right" size={14} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className={styles.toolBtn}
+          title={t('layout.browser.recargar')}
+          aria-label={t('layout.browser.recargar')}
+          disabled={!active}
+          onClick={() => active && (info?.loading ? browserStop(active) : browserReload(active))}
+        >
+          <ProductIcon id={info?.loading ? 'record-stop' : 'refresh'} size={14} aria-hidden="true" />
+        </button>
+        <input
+          className={styles.url}
+          type="text"
+          value={urlDraft}
+          disabled={!active}
+          spellCheck={false}
+          placeholder={t('layout.browser.direccion')}
+          aria-label={t('layout.browser.direccion')}
+          onChange={(event) => setUrlDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') submitUrl()
+          }}
+        />
+      </div>
+
+      <div ref={viewportRef} className={styles.viewport}>
+        {!active ? (
+          <div className={styles.empty}>
+            <ProductIcon id="browser" size={24} aria-hidden="true" />
+            <p>{t('layout.browser.vacio')}</p>
+          </div>
+        ) : null}
       </div>
     </div>
   )

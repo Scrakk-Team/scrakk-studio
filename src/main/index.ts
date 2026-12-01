@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Licencia completa en LICENSE (Apache License 2.0).
 
-import { app, BrowserWindow, Menu, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, Menu, ipcMain, session, shell } from 'electron'
 import { I18N_IPC } from '@shared/window-controls'
 import { setLocale } from '@shared/i18n'
 import { registerLlmIpc } from './ipc/llm'
@@ -24,6 +24,7 @@ import { registerScrakkIpc } from './scrakk'
 import { registerModelsDevIpc } from './models-dev'
 import { registerWebIpc } from './web'
 import { registerUninstallIpc } from './uninstall'
+import { attachBrowserWindow, registerBrowserIpc } from './browser'
 import {
   registerExtensionHostIpc,
   registerExtensionScheme,
@@ -134,10 +135,14 @@ if (!gotTheLock) {
     registerWebIpc()
     registerExtensionHostIpc()
     registerUninstallIpc()
+    registerBrowserIpc()
 
     // Links externos (target=_blank) se abren en el navegador del sistema,
     // nunca en una ventana nueva de Electron.
     app.on('web-contents-created', (_event, contents) => {
+      // El browser nativo tiene su propio manejo de navegación; la defensa
+      // global de la ventana NO debe aplicar a sus WebContentsView.
+      if (contents.session === session.fromPartition('persist:scrakk-browser')) return
       contents.setWindowOpenHandler(({ url }) => {
         // El dev server (HMR) jamás se abre afuera.
         if (!isAppLocalUrl(url) && (url.startsWith('http://') || url.startsWith('https://'))) {
@@ -163,6 +168,7 @@ if (!gotTheLock) {
     })
 
     const mainWindow = createMainWindow()
+    attachBrowserWindow(mainWindow)
     registerOpenPaths(mainWindow)
     // Cliente MCP: registra IPC y publica cambios de estado en la ventana.
     mcpManager.registerIpc()

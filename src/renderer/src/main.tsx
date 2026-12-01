@@ -29,6 +29,8 @@ import { installProjectThemeService } from '@services/projectTheme'
 import { installCompactChrome } from '@services/compactChrome'
 import { installExplorerSelectionBridge } from '@features/explorer/selectInExplorer'
 import { installScrollbarHover } from '@services/scrollbarHover'
+import { installBrowserBridge } from '@services/browser'
+import { installBrowserOverlayObserver } from '@services/browser/overlays'
 import { initZoomGuard } from './core/zoomGuard'
 
 // Módulos de estilo global (tokens) — se importan aquí, una sola vez.
@@ -100,6 +102,9 @@ installCompactChrome()
 installExplorerSelectionBridge()
 // Scrollbar universal: revelar el pulgar del contenedor bajo el puntero.
 installScrollbarHover()
+// Browser nativo: estado de las vistas y ocultado cuando hay overlays.
+installBrowserBridge()
+installBrowserOverlayObserver()
 
 /**
  * Corre `fn` DESPUÉS del primer paint (primer idle), no antes.

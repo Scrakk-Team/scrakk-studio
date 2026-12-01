@@ -83,6 +83,7 @@ import {
 } from '@shared/encodings'
 import { TERMINAL_IPC, type TerminalCreateRequest, type TerminalCdRequest, type TerminalWriteRequest, type TerminalResizeRequest, type TerminalDestroyRequest, type TerminalFontFile, type TerminalShellInfo } from '@shared/terminal'
 import { GIT_IPC, type GitApi } from '@shared/git'
+import { BROWSER_IPC, type BrowserBounds, type BrowserViewState } from '@shared/browser'
 import {
   EXTENSIONS_IPC,
   type InstallSefResponse,
@@ -731,6 +732,29 @@ const api: WindowApi = {
       return () => ipcRenderer.removeListener(APP_IPC.openPaths, handler)
     },
     takeOpenPaths: () => ipcRenderer.invoke(APP_IPC.takeOpenPaths) as Promise<OpenPathsPayload>
+  },
+  browser: {
+    create: (id, url) => ipcRenderer.send(BROWSER_IPC.create, id, url),
+    close: (id) => ipcRenderer.send(BROWSER_IPC.close, id),
+    activate: (id) => ipcRenderer.send(BROWSER_IPC.activate, id),
+    navigate: (id, url) => ipcRenderer.send(BROWSER_IPC.navigate, id, url),
+    goBack: (id) => ipcRenderer.send(BROWSER_IPC.goBack, id),
+    goForward: (id) => ipcRenderer.send(BROWSER_IPC.goForward, id),
+    reload: (id) => ipcRenderer.send(BROWSER_IPC.reload, id),
+    stop: (id) => ipcRenderer.send(BROWSER_IPC.stop, id),
+    setBounds: (bounds: BrowserBounds) => ipcRenderer.send(BROWSER_IPC.setBounds, bounds),
+    setOverlayCount: (count) => ipcRenderer.send(BROWSER_IPC.setOverlayCount, count),
+    setPanelVisible: (visible) => ipcRenderer.send(BROWSER_IPC.setPanelVisible, visible),
+    onState: (callback) => {
+      const listener = (_event: IpcRendererEvent, state: BrowserViewState[]): void => callback(state)
+      ipcRenderer.on(BROWSER_IPC.state, listener)
+      return () => ipcRenderer.removeListener(BROWSER_IPC.state, listener)
+    },
+    onNewTabRequest: (callback) => {
+      const listener = (_event: IpcRendererEvent, url: string): void => callback(url)
+      ipcRenderer.on(BROWSER_IPC.newTabRequest, listener)
+      return () => ipcRenderer.removeListener(BROWSER_IPC.newTabRequest, listener)
+    }
   }
 }
 
