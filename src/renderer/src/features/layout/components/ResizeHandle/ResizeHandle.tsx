@@ -432,7 +432,10 @@ export function CornerResizeHandle({
       onPointerCancel={finishDrag}
       onKeyDown={handleKeyDown}
     >
-      <div className={styles.cornerLines} aria-hidden="true">
+      <div className={styles.cornerDots} aria-hidden="true">
+        <span />
+        <span />
+        <span />
         <span />
         <span />
       </div>

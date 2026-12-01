@@ -152,57 +152,83 @@
   cursor: nesw-resize;
 }
 
-/* Hover de la esquinera: las DOS rayas de los gaps que controla, no una
+/* Hover de la esquinera: los puntos de los DOS gaps que controla, no una
    diagonal. Izquierda = `|-` (| del panel lateral, - de la terminal);
-   derecha = `-|`. Se mantienen también durante el drag. */
-.cornerLines {
+   derecha = `-|`. La `|` son 3 puntos apilados, igual que el resize normal:
+       .
+       ...
+       .
+   Se mantienen también durante el drag. */
+.cornerDots {
   position: relative;
   width: 16px;
-  height: 8px;
+  height: 9px;
   opacity: 0;
-  transform: scale(0.85);
+  transform: scale(0.9);
   transition:
     opacity var(--duration-fast) var(--ease-out),
     transform var(--duration-fast) var(--ease-out);
   pointer-events: none;
 }
 
-.corner:hover .cornerLines,
-.corner:focus-visible .cornerLines,
-.corner[data-dragging='true'] .cornerLines {
+.corner:hover .cornerDots,
+.corner:focus-visible .cornerDots,
+.corner[data-dragging='true'] .cornerDots {
   opacity: 1;
   transform: scale(1);
 }
 
-.cornerLines > span {
+.cornerDots > span {
   position: absolute;
-  border-radius: 1px;
+  width: 3px;
+  height: 3px;
+  border-radius: var(--radius-capsule);
   background: var(--color-accent);
 }
 
-/* `|`: gap izquierdo/derecho (vertical). */
-.cornerLines > span:first-child {
-  width: 2px;
-  height: 8px;
+/* Izquierda: columna vertical en x=0 + dos puntos a la derecha en la fila
+   media → `|-`. */
+.cornerDots > span:nth-child(1) {
   top: 0;
   left: 0;
 }
-
-/* `-`: gap de la terminal (horizontal), arranca donde termina la vertical. */
-.cornerLines > span:last-child {
-  width: 14px;
-  height: 2px;
+.cornerDots > span:nth-child(2) {
   top: 3px;
-  left: 2px;
+  left: 0;
+}
+.cornerDots > span:nth-child(3) {
+  top: 6px;
+  left: 0;
+}
+.cornerDots > span:nth-child(4) {
+  top: 3px;
+  left: 5px;
+}
+.cornerDots > span:nth-child(5) {
+  top: 3px;
+  left: 10px;
 }
 
-.corner[data-corner='right'] .cornerLines > span:first-child {
+/* Derecha: espejo exacto → `-|`. */
+.corner[data-corner='right'] .cornerDots > span:nth-child(1) {
   left: auto;
   right: 0;
 }
-
-.corner[data-corner='right'] .cornerLines > span:last-child {
-  left: 0;
+.corner[data-corner='right'] .cornerDots > span:nth-child(2) {
+  left: auto;
+  right: 0;
+}
+.corner[data-corner='right'] .cornerDots > span:nth-child(3) {
+  left: auto;
+  right: 0;
+}
+.corner[data-corner='right'] .cornerDots > span:nth-child(4) {
+  left: auto;
+  right: 8px;
+}
+.corner[data-corner='right'] .cornerDots > span:nth-child(5) {
+  left: auto;
+  right: 3px;
 }
 
 /* Dentro de un split (SplitView): la cápsula es CUADRADA — la separación

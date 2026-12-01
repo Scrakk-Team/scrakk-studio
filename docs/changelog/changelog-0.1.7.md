@@ -93,9 +93,10 @@ published are not edited. The file goes per version:
 
 ### Controls (UI)
 - **The terminal corner resize handle draws the two gaps it controls.** Its
-  hover decoration was a diagonal capsule; it is now the `|-` shape on the left
-  (`|` = side-panel gap, `-` = terminal gap) and `-|` on the right, in the
-  theme accent. The shape stays visible while dragging.
+  hover decoration was a diagonal capsule; it is now five theme-accent dots
+  forming `|-` on the left (`|` = a column of 3 dots for the side-panel gap,
+  `-` = the middle row for the terminal gap) and `-|` on the right. The dots
+  stay visible while dragging.
 - **Toggle switches follow the theme radius.** The thumb's `3px` hardcoded
   radius was replaced by `--radius-xs` (the track uses `--radius-sm`), so both
   parts flatten on `rect` themes and round with the rest of the chrome. Since
