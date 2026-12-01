@@ -307,7 +307,7 @@ export function ResizeHandle({
 interface CornerResizeHandleProps {
   /** Etiqueta accesible. */
   label: string
-  /** 'left' = cursor ↘↖, 'right' = cursor ↙↗. */
+  /** 'left' = cursor compuesto `|-`, 'right' = cursor compuesto `-|`. */
   corner: 'left' | 'right'
   /** Deltas en px desde el inicio del drag (dx: +derecha, dy: +abajo). En vivo, 1 vez por frame. */
   onLive?: (dx: number, dy: number) => void
@@ -316,6 +316,13 @@ interface CornerResizeHandleProps {
 }
 
 const CORNER_KEYBOARD_STEP = 20
+
+/** Cursores compuestos `|-` / `-|` definidos en global.css (con fallback). */
+function cornerCursor(side: 'left' | 'right'): string {
+  const name = side === 'left' ? '--cursor-corner-left' : '--cursor-corner-right'
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+  return value || (side === 'left' ? 'nwse-resize' : 'nesw-resize')
+}
 
 /**
  * Esquinera diagonal: redimensiona dos ejes a la vez (lateral + inferior).
@@ -358,7 +365,7 @@ export function CornerResizeHandle({
       dragRef.current = { startX: event.clientX, startY: event.clientY }
       liveRef.current = { dx: 0, dy: 0, moved: false }
       setDragging(true)
-      document.body.style.cursor = corner === 'left' ? 'nwse-resize' : 'nesw-resize'
+      document.body.style.cursor = cornerCursor(corner)
       document.body.style.userSelect = 'none'
     },
     [corner]

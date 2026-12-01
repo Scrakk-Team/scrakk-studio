@@ -152,6 +152,16 @@ html[data-compact-chrome][data-extra-borders] [data-chrome-bar='activitybar'][da
   border-left: 1px solid var(--panel-header-border, var(--color-border));
 }
 
+/* ── Cursores de la esquinera de la terminal ─────────────────────────────
+   La esquinera redimensiona DOS ejes a la vez, así que el cursor es compuesto:
+   `|-` a la izquierda (| = gap lateral, - = gap terminal) y `-|` a la derecha.
+   Trazo blanco con halo negro para que se vea con cualquier tema. Los lee
+   también ResizeHandle.tsx para el cursor del body durante el drag. */
+:root {
+  --cursor-corner-left: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><g fill='none' stroke-linecap='round'><path d='M7 5v14' stroke='%23000' stroke-opacity='.55' stroke-width='4'/><path d='M13 12h8' stroke='%23000' stroke-opacity='.55' stroke-width='4'/><path d='M7 5v14' stroke='%23fff' stroke-width='2'/><path d='M13 12h8' stroke='%23fff' stroke-width='2'/></g></svg>") 12 12, nwse-resize;
+  --cursor-corner-right: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><g fill='none' stroke-linecap='round'><path d='M3 12h8' stroke='%23000' stroke-opacity='.55' stroke-width='4'/><path d='M17 5v14' stroke='%23000' stroke-opacity='.55' stroke-width='4'/><path d='M3 12h8' stroke='%23fff' stroke-width='2'/><path d='M17 5v14' stroke='%23fff' stroke-width='2'/></g></svg>") 12 12, nesw-resize;
+}
+
 /* ── Scrollbar universal ──────────────────────────────────────────────────
    Dos reglas globales para CUALQUIER contenedor con scroll (ningún componente
    las llama):

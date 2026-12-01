@@ -153,14 +153,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: nwse-resize;
+  /* Compuesto: | (gap lateral) + - (gap terminal). Definido en global.css. */
+  cursor: var(--cursor-corner-left);
   touch-action: none;
   background: transparent;
   z-index: 6;
 }
 
 .corner[data-corner='right'] {
-  cursor: nesw-resize;
+  /* Espejo: - (gap terminal) + | (gap lateral derecho). */
+  cursor: var(--cursor-corner-right);
 }
 
 .corner .dots {
