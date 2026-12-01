@@ -218,6 +218,11 @@ published are not edited. The file goes per version:
   and `/newtab` ship as individual command modules (`definition.ts` +
   `executor.ts` + `index.ts`) auto-discovered by a registry that mirrors the
   tools system; typing `/` in the address bar shows the matches.
+- **Browser-like address parsing is shared by both processes.** Explicit
+  schemes are preserved, `localhost`/IPs use http, bare domains use https and
+  plain words run a web search. Chromium's canonical `local://welcome/` is
+  mapped back to the hidden `local:welcome`, so no tab ever shows a bogus
+  `https://local:welcome`.
 
 ### Explorer (native)
 - **Closing a file tab deselects that file in the native explorer.** The WASM

@@ -12,7 +12,7 @@
  */
 
 import { BrowserWindow, WebContentsView, ipcMain } from 'electron'
-import { BROWSER_IPC, type BrowserBounds, type BrowserViewState } from '@shared/browser'
+import { BROWSER_IPC, parseBrowserUrl, type BrowserBounds, type BrowserViewState } from '@shared/browser'
 import { BROWSER_PARTITION } from './session'
 
 interface Entry {
@@ -26,15 +26,6 @@ let activeId: string | null = null
 let panelVisible = false
 let overlayCount = 0
 let bounds: BrowserBounds | null = null
-
-function normalizeUrl(raw: string): string {
-  const value = typeof raw === 'string' ? raw.trim() : ''
-  if (!value) return 'about:blank'
-  // Esquema interno del welcome: nunca se reescribe a https.
-  if (/^local:/i.test(value)) return value
-  if (/^https?:\/\//i.test(value)) return value
-  return `https://${value}`
-}
 
 function emitState(): void {
   if (!win || win.isDestroyed()) return
@@ -68,13 +59,13 @@ function wire(id: string, entry: Entry): void {
   )
   wc.on('did-navigate', (_event, url) =>
     patch(id, {
-      url,
+      url: parseBrowserUrl(url),
       loading: false,
       canGoBack: wc.canGoBack(),
       canGoForward: wc.canGoForward()
     })
   )
-  wc.on('did-navigate-in-page', (_event, url) => patch(id, { url }))
+  wc.on('did-navigate-in-page', (_event, url) => patch(id, { url: parseBrowserUrl(url) }))
   wc.on('page-title-updated', (_event, title) => patch(id, { title: title || entry.state.url }))
   wc.on('will-navigate', (event, url) => {
     // El browser es sólo http(s): ni file:// ni esquemas raros desde la página.
@@ -103,7 +94,7 @@ function create(id: string, url: string): void {
   })
   view.setBorderRadius(6)
   win.contentView.addChildView(view)
-  const target = normalizeUrl(url)
+  const target = parseBrowserUrl(url)
   const entry: Entry = {
     view,
     state: {
@@ -147,7 +138,7 @@ function activate(id: string | null): void {
 function navigate(id: string, url: string): void {
   const entry = entries.get(id)
   if (!entry) return
-  const target = normalizeUrl(url)
+  const target = parseBrowserUrl(url)
   patch(id, { url: target, loading: true })
   void entry.view.webContents.loadURL(target)
 }

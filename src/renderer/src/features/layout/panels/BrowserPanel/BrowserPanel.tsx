@@ -47,9 +47,9 @@ function BrowserTabIcon({ size }: { size?: number }): JSX.Element {
 }
 
 function labelOf(title: string, url: string): string {
-  if (url === BROWSER_WELCOME_URL) return t('layout.browser.inicio')
+  if (/^local:/i.test(url)) return t('layout.browser.inicio')
   if (title && title !== url) return title
-  if (url && url !== BROWSER_WELCOME_URL) {
+  if (url && !/^local:/i.test(url)) {
     try {
       return new URL(url).hostname || t('layout.browser.pestana.inicial')
     } catch {
@@ -153,7 +153,7 @@ export function BrowserPanel(): JSX.Element {
   const [urlDraft, setUrlDraft] = useState('')
 
   // El welcome tiene una URL real (`local:welcome`) que NO se muestra.
-  const displayUrl = info?.url === BROWSER_WELCOME_URL ? '' : (info?.url ?? '')
+  const displayUrl = info?.url && /^local:/i.test(info.url) ? '' : (info?.url ?? '')
   useEffect(() => {
     setUrlDraft(displayUrl)
   }, [displayUrl, active])

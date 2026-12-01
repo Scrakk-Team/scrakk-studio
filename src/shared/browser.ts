@@ -29,6 +29,32 @@ export const BROWSER_IPC = {
 /** URL real de la página de bienvenida (oculta en la barra de direcciones). */
 export const BROWSER_WELCOME_URL = 'local:welcome'
 
+/**
+ * Parser de la barra de direcciones, con comportamiento de browser:
+ *  - esquemas explícitos se respetan (`https:`, `local:`, `file:`, `data:`…)
+ *  - `localhost`/IP van por http, el resto de dominios por https
+ *  - texto sin punto y con espacios se busca en la web
+ *  - el welcome interno se normaliza a su URL canónica (`local:welcome`)
+ *    aunque Chromium lo reporte como `local://welcome/`.
+ */
+export function parseBrowserUrl(raw: string): string {
+  const value = typeof raw === 'string' ? raw.trim() : ''
+  if (!value) return BROWSER_WELCOME_URL
+  if (/^(https?:\/\/)?local:(\/\/)?welcome\/?$/i.test(value)) return BROWSER_WELCOME_URL
+  // `localhost:3000` parece un esquema, pero es host:puerto: va antes del regex
+  // de esquemas (igual que haría un browser).
+  if (/^(localhost|127(?:\.\d{1,3}){3}|\[::1\])(:\d+)?(\/|$)/i.test(value)) {
+    return `http://${value}`
+  }
+  if (/^\d{1,3}(?:\.\d{1,3}){3}(:\d+)?(\/|$)/.test(value)) return `http://${value}`
+  if (/^[a-z][a-z\d+.-]*:/i.test(value)) return value
+  if (value.startsWith('//')) return `https:${value}`
+  if (/\s/.test(value) && !/\./.test(value)) {
+    return `https://duckduckgo.com/?q=${encodeURIComponent(value)}`
+  }
+  return `https://${value}`
+}
+
 export interface BrowserViewState {
   id: string
   url: string

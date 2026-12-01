@@ -10,7 +10,7 @@
  */
 
 import { api } from '@services/api'
-import { BROWSER_WELCOME_URL, type BrowserViewState } from '@shared/browser'
+import { BROWSER_WELCOME_URL, parseBrowserUrl, type BrowserViewState } from '@shared/browser'
 
 let state: BrowserViewState[] = []
 let pending: string[] = []
@@ -53,12 +53,9 @@ export function consumePendingBrowserTabs(): string[] {
   return next
 }
 
-/** Normaliza una dirección escrita a mano (dominio pelado → https). */
+/** Parser de browser compartido con el main (dominio/IP/búsqueda/esquemas). */
 export function normalizeBrowserUrl(raw: string): string {
-  const value = raw.trim()
-  if (!value) return BROWSER_WELCOME_URL
-  if (/^(https?|local):/i.test(value)) return value
-  return `https://${value}`
+  return parseBrowserUrl(raw)
 }
 
 /** Crea la WebContentsView en el main. Devuelve el id para la tab interna. */
