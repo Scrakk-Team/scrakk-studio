@@ -30,7 +30,8 @@ const mocks = vi.hoisted(() => {
     fileSessionText: vi.fn(() => 'engine-text'),
     fileSessionRevision: vi.fn(() => 7),
     fileSessionDirty: vi.fn(() => false),
-    markFileSessionClean: vi.fn()
+    markFileSessionClean: vi.fn(),
+    setReadOnly: vi.fn()
   }
   return {
     engine,
@@ -54,9 +55,11 @@ vi.mock('@features/editor/engine', () => ({
   releasePaneEngineIfEmpty: vi.fn()
 }))
 
+import { getOrCreatePaneEngine } from '@features/editor/engine'
 import {
   getFileSession,
   destroyFileSession,
+  renameFileSession,
   backgroundModuleCount
 } from '@features/editor/fileSession'
 
@@ -112,5 +115,65 @@ describe('sesiones de archivo (un motor, N archivos)', () => {
     destroyFileSession('/e.ts')
     expect(mocks.engine.dropFileSession).toHaveBeenCalledWith('/e.ts')
     expect(mocks.sessions.has('/e.ts')).toBe(false)
+  })
+
+  it('renameFileSession espera a createFileSession antes de marcar limpio', async () => {
+    const session = getFileSession('/old.ts')
+    session.attach(host(), 'center')
+    await flush()
+    await flush()
+
+    let resolveCreate!: () => void
+    mocks.engine.createFileSession.mockImplementationOnce(
+      (id: string) =>
+        new Promise<void>((resolve) => {
+          resolveCreate = () => {
+            mocks.sessions.add(id)
+            resolve()
+          }
+        })
+    )
+    mocks.engine.markFileSessionClean.mockClear()
+    mocks.engine.fileSessionRevision.mockReturnValue(12)
+
+    renameFileSession('/old.ts', '/new.ts')
+    expect(mocks.engine.markFileSessionClean).not.toHaveBeenCalled()
+
+    resolveCreate()
+    await flush()
+    expect(mocks.engine.markFileSessionClean).toHaveBeenCalledWith('/new.ts', 12)
+    destroyFileSession('/new.ts')
+  })
+
+  it('mover una tab dirty a otro panel conserva el estado dirty', async () => {
+    const session = getFileSession('/dirty-move.ts')
+    session.attach(host(), 'center')
+    await flush()
+    await flush()
+
+    mocks.engine.fileSessionDirty.mockReturnValue(true)
+    mocks.engine.fileSessionText.mockReturnValue('unsaved changes')
+
+    const secondSessions = new Set<string>()
+    const secondEngine = {
+      ...mocks.engine,
+      hasFileSession: vi.fn((id: string) => secondSessions.has(id)),
+      createFileSession: vi.fn((id: string) => {
+        secondSessions.add(id)
+      }),
+      markFileSessionClean: vi.fn(),
+      fileSessionDirty: vi.fn(() => true),
+      setReadOnly: vi.fn()
+    }
+    vi.mocked(getOrCreatePaneEngine).mockReturnValueOnce(secondEngine as any)
+
+    session.attach(host(), 'right')
+    await flush()
+    await flush()
+
+    expect(secondEngine.createFileSession).toHaveBeenCalledWith('/dirty-move.ts', 'unsaved changes')
+    expect(secondEngine.markFileSessionClean).toHaveBeenCalledWith('/dirty-move.ts', -1)
+    expect(session.isDirty()).toBe(true)
+    destroyFileSession('/dirty-move.ts')
   })
 })
