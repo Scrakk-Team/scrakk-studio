@@ -204,6 +204,12 @@ published are not edited. The file goes per version:
   drawn in red, italic and crossed out with a red line through the middle.
 
 ### Explorer (native)
+- **Closing a file tab deselects that file in the native explorer.** The WASM
+  core had no host→core selection signal (only "clear everything"), so it now
+  exports `explorer_deselect_path()`, which removes just that path and keeps
+  the shift-anchor coherent. `ExplorerPanel` subscribes to `tabsStore` close
+  events (`file:<path>` ids) and forwards the signal, leaving unrelated
+  multi-selected rows intact.
 - **The file list now scrolls horizontally for long names.** The canvas is
   sized to the real content width (measured from every row's name, indent and
   badge) instead of the panel width, and the native viewport uses that same

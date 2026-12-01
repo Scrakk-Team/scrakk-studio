@@ -44,6 +44,7 @@ interface NativeModule {
   _explorer_click_index_mode(idx: number, mode: number): number
   _explorer_last_clicked_path(): number
   _explorer_clear_selection(): void
+  _explorer_deselect_path(pathPtr: number): void
   _explorer_set_selection(pathPtr: number): void
   _explorer_selection_count(): number
   _explorer_selection_path(i: number): number
@@ -115,6 +116,8 @@ export interface NativeExplorer {
   /** mode: 0 single, 1 ctrl/cmd toggle, 2 shift range. Resolves to 0/1/2. */
   clickIndex(idx: number, mode?: number): Promise<number>
   clearSelection(): void
+  /** Host signal: a file tab was closed; deselect just that path in the core. */
+  deselectPath(path: string): void
   setSelection(paths: string[]): void
   selection(): string[]
   /** Git badges live in the native core: push status and the header toggle. */
@@ -294,6 +297,11 @@ export async function createNativeExplorer(): Promise<NativeExplorer> {
     hover: (x, y) => mod._explorer_set_hover(x, y),
     clickIndex,
     clearSelection: () => mod._explorer_clear_selection(),
+    deselectPath: (path) => {
+      const p = allocString(mod, path)
+      mod._explorer_deselect_path(p)
+      mod._free(p)
+    },
     setSelection: (paths) => {
       const p = allocString(mod, paths.join('\n'))
       mod._explorer_set_selection(p)

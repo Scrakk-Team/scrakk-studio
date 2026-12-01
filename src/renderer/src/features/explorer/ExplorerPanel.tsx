@@ -215,6 +215,21 @@ export function ExplorerPanel({
     onSelectionChange?.(explorerRef.current?.selection() ?? [])
   }, [onSelectionChange])
 
+  // Señal host→core: al cerrar una tab de archivo se deselecciona SOLO ese
+  // path en el explorer nativo (no se pisa una multiselección ajena). El id
+  // de una file tab es `file:<absPath>` (ver tabsStore.fileTab).
+  useEffect(
+    () =>
+      tabsStore.subscribe((event) => {
+        if (event.type !== 'close' || !event.tabId.startsWith('file:')) return
+        const ex = explorerRef.current
+        if (!ex) return
+        ex.deselectPath(event.tabId.slice('file:'.length))
+        notifySelection()
+      }),
+    [notifySelection]
+  )
+
   const finishLasso = useCallback((): void => {
     const ex = explorerRef.current
     if (!ex || !lassoDragRef.current) return
