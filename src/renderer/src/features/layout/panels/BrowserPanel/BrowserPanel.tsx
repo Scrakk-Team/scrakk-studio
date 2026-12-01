@@ -31,8 +31,11 @@ import {
   consumePendingBrowserTabs,
   createBrowserTab,
   navigateBrowserTab,
+  normalizeBrowserUrl,
   subscribeToBrowser
 } from '@services/browser'
+import { browserCommands, registerBrowserCommands } from '@services/browser/commands'
+import { BROWSER_WELCOME_URL } from '@shared/browser'
 import { t } from '@core/i18n'
 import styles from './BrowserPanel.module.css'
 
@@ -44,8 +47,9 @@ function BrowserTabIcon({ size }: { size?: number }): JSX.Element {
 }
 
 function labelOf(title: string, url: string): string {
+  if (url === BROWSER_WELCOME_URL) return t('layout.browser.inicio')
   if (title && title !== url) return title
-  if (url && url !== 'about:blank') {
+  if (url && url !== BROWSER_WELCOME_URL) {
     try {
       return new URL(url).hostname || t('layout.browser.pestana.inicial')
     } catch {
@@ -101,6 +105,7 @@ export function BrowserPanel(): JSX.Element {
 
   useEffect(() => {
     api.browser.setPanelVisible(true)
+    registerBrowserCommands()
     tabsStore.removeStrip(STRIP)
     tabsStore.createStrip(STRIP)
     syncTabs()
@@ -108,8 +113,8 @@ export function BrowserPanel(): JSX.Element {
     // Siempre hay al menos una pestaña, y una activa, al abrir el panel.
     const current = tabsStore.getStrip(STRIP)
     if (!current?.tabs.length) {
-      const id = createBrowserTab('about:blank')
-      tabsStore.spawnTab(STRIP, specFor(id, t('layout.browser.pestana.inicial')))
+      const id = createBrowserTab(BROWSER_WELCOME_URL)
+      tabsStore.spawnTab(STRIP, specFor(id, labelOf('', BROWSER_WELCOME_URL)))
     }
     const ready = tabsStore.getStrip(STRIP)
     if (ready && !ready.activeId && ready.tabs.length) {
@@ -147,9 +152,11 @@ export function BrowserPanel(): JSX.Element {
   const info = active ? browserTab(active) : undefined
   const [urlDraft, setUrlDraft] = useState('')
 
+  // El welcome tiene una URL real (`local:welcome`) que NO se muestra.
+  const displayUrl = info?.url === BROWSER_WELCOME_URL ? '' : (info?.url ?? '')
   useEffect(() => {
-    setUrlDraft(info?.url ?? '')
-  }, [info?.url, active])
+    setUrlDraft(displayUrl)
+  }, [displayUrl, active])
 
   const handleActivate = (tab: TabSpec): void => {
     tabsStore.activateTab(STRIP, tab.id)
@@ -164,15 +171,55 @@ export function BrowserPanel(): JSX.Element {
   }
 
   const addTab = (): void => {
-    const id = createBrowserTab('about:blank')
-    tabsStore.spawnTab(STRIP, specFor(id, t('layout.browser.pestana.inicial')))
+    const id = createBrowserTab(BROWSER_WELCOME_URL)
+    tabsStore.spawnTab(STRIP, specFor(id, labelOf('', BROWSER_WELCOME_URL)))
     activateBrowserTab(id)
   }
 
+  /** Ejecuta un `/comando`: el registry resuelve nombre y args. */
+  const runCommandInput = async (value: string): Promise<boolean> =>
+    browserCommands.run(value, {
+      activeId: active,
+      navigate: (url) => {
+        if (active) navigateBrowserTab(active, url)
+      },
+      newTab: (url) => {
+        const id = createBrowserTab(url)
+        tabsStore.spawnTab(STRIP, specFor(id, labelOf('', url)))
+        activateBrowserTab(id)
+      },
+      closeTab: () => {
+        if (!active) return
+        closeBrowserTab(active)
+        tabsStore.closeTab(STRIP, active)
+        activateBrowserTab(tabsStore.getStrip(STRIP)?.activeId ?? null)
+      },
+      goBack: () => {
+        if (active) browserGoBack(active)
+      },
+      goForward: () => {
+        if (active) browserGoForward(active)
+      },
+      rawArgs: ''
+    })
+
   const submitUrl = (): void => {
     const value = urlDraft.trim()
-    if (active && value) navigateBrowserTab(active, value)
+    if (!value) return
+    if (value.startsWith('/')) {
+      void runCommandInput(value).then((handled) => {
+        if (handled) setUrlDraft('')
+        else if (active) navigateBrowserTab(active, normalizeBrowserUrl(value))
+      })
+      return
+    }
+    if (active) navigateBrowserTab(active, normalizeBrowserUrl(value))
   }
+
+  const commandQuery = urlDraft.trimStart().startsWith('/')
+    ? (urlDraft.trimStart().slice(1).split(/\s+/)[0] ?? '')
+    : ''
+  const commandMatches = commandQuery ? browserCommands.match(commandQuery) : []
 
   return (
     <div className={styles.browser}>
@@ -218,19 +265,37 @@ export function BrowserPanel(): JSX.Element {
         >
           <ProductIcon id={info?.loading ? 'record-stop' : 'refresh'} size={14} aria-hidden="true" />
         </button>
-        <input
-          className={styles.url}
-          type="text"
-          value={urlDraft}
-          disabled={!active}
-          spellCheck={false}
-          placeholder={t('layout.browser.direccion')}
-          aria-label={t('layout.browser.direccion')}
-          onChange={(event) => setUrlDraft(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') submitUrl()
-          }}
-        />
+        <div className={styles.urlWrap}>
+          <input
+            className={styles.url}
+            type="text"
+            value={urlDraft}
+            disabled={!active}
+            spellCheck={false}
+            placeholder={t('layout.browser.direccion')}
+            aria-label={t('layout.browser.direccion')}
+            onChange={(event) => setUrlDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') submitUrl()
+              else if (event.key === 'Escape') setUrlDraft(displayUrl)
+            }}
+          />
+          {commandMatches.length ? (
+            <div className={styles.suggestions}>
+              {commandMatches.map((command) => (
+                <button
+                  key={command.name}
+                  type="button"
+                  className={styles.suggestion}
+                  onClick={() => setUrlDraft(`/${command.name} `)}
+                >
+                  <strong>/{command.name}</strong>
+                  <span>{command.definition.description}</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
       </div>
 
       <div ref={viewportRef} className={styles.viewport}>

@@ -25,6 +25,8 @@ import { registerModelsDevIpc } from './models-dev'
 import { registerWebIpc } from './web'
 import { registerUninstallIpc } from './uninstall'
 import { attachBrowserWindow, registerBrowserIpc } from './browser'
+import { BROWSER_PARTITION } from './browser/session'
+import { registerLocalScheme, registerLocalProtocol } from './browser/localWelcome'
 import {
   registerExtensionHostIpc,
   registerExtensionScheme,
@@ -67,6 +69,8 @@ registerGpuFallback()
 registerExtensionScheme()
 // Esquema de streaming para visores (PDF/video/audio), con jail de roots.
 registerPreviewScheme()
+// Esquema `local:` para la página de bienvenida del browser nativo.
+registerLocalScheme()
 
 app.setName('scrakk-studio')
 if (process.platform === 'linux') {
@@ -116,6 +120,7 @@ if (!gotTheLock) {
       if (locale === 'es' || locale === 'en') setLocale(locale)
     })
     registerPreviewProtocol()
+    registerLocalProtocol()
     registerWindowControlsIpc()
     registerScreenshotIpc()
     registerLlmIpc()
@@ -142,7 +147,7 @@ if (!gotTheLock) {
     app.on('web-contents-created', (_event, contents) => {
       // El browser nativo tiene su propio manejo de navegación; la defensa
       // global de la ventana NO debe aplicar a sus WebContentsView.
-      if (contents.session === session.fromPartition('persist:scrakk-browser')) return
+      if (contents.session === session.fromPartition(BROWSER_PARTITION)) return
       contents.setWindowOpenHandler(({ url }) => {
         // El dev server (HMR) jamás se abre afuera.
         if (!isAppLocalUrl(url) && (url.startsWith('http://') || url.startsWith('https://'))) {

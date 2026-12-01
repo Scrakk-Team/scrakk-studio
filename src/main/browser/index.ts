@@ -13,6 +13,7 @@
 
 import { BrowserWindow, WebContentsView, ipcMain } from 'electron'
 import { BROWSER_IPC, type BrowserBounds, type BrowserViewState } from '@shared/browser'
+import { BROWSER_PARTITION } from './session'
 
 interface Entry {
   view: WebContentsView
@@ -29,6 +30,8 @@ let bounds: BrowserBounds | null = null
 function normalizeUrl(raw: string): string {
   const value = typeof raw === 'string' ? raw.trim() : ''
   if (!value) return 'about:blank'
+  // Esquema interno del welcome: nunca se reescribe a https.
+  if (/^local:/i.test(value)) return value
   if (/^https?:\/\//i.test(value)) return value
   return `https://${value}`
 }
@@ -75,11 +78,11 @@ function wire(id: string, entry: Entry): void {
   wc.on('page-title-updated', (_event, title) => patch(id, { title: title || entry.state.url }))
   wc.on('will-navigate', (event, url) => {
     // El browser es sólo http(s): ni file:// ni esquemas raros desde la página.
-    if (!/^https?:\/\//i.test(url)) event.preventDefault()
+    if (!/^(https?|local):/i.test(url)) event.preventDefault()
   })
   // Los links con target=_blank se convierten en una pestaña nueva del panel.
   wc.setWindowOpenHandler(({ url }) => {
-    if (/^https?:\/\//i.test(url) && win && !win.isDestroyed()) {
+    if (/^(https?|local):/i.test(url) && win && !win.isDestroyed()) {
       win.webContents.send(BROWSER_IPC.newTabRequest, url)
     }
     return { action: 'deny' }
@@ -90,7 +93,7 @@ function create(id: string, url: string): void {
   if (!win || win.isDestroyed() || entries.has(id)) return
   const view = new WebContentsView({
     webPreferences: {
-      partition: 'persist:scrakk-browser',
+      partition: BROWSER_PARTITION,
       sandbox: true,
       nodeIntegration: false,
       contextIsolation: true,

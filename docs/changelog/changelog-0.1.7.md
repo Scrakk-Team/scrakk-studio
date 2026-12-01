@@ -212,6 +212,12 @@ published are not edited. The file goes per version:
   the guest are routed back to the panel. Because native views paint above the
   DOM, a MutationObserver counts open dialogs/menus and hides the view while
   any Scrakk overlay is on top.
+- **New tabs open a modular browser welcome page.** The main serves an internal
+  page through a privileged `local:` scheme; its real URL is `local:welcome`
+  but the address bar hides it and the tab reads "Home". `/welcome`, `/search`
+  and `/newtab` ship as individual command modules (`definition.ts` +
+  `executor.ts` + `index.ts`) auto-discovered by a registry that mirrors the
+  tools system; typing `/` in the address bar shows the matches.
 
 ### Explorer (native)
 - **Closing a file tab deselects that file in the native explorer.** The WASM

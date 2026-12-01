@@ -26,6 +26,9 @@ export const BROWSER_IPC = {
   newTabRequest: 'browser:new-tab-request'
 } as const
 
+/** URL real de la página de bienvenida (oculta en la barra de direcciones). */
+export const BROWSER_WELCOME_URL = 'local:welcome'
+
 export interface BrowserViewState {
   id: string
   url: string

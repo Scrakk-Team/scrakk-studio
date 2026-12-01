@@ -10,7 +10,7 @@
  */
 
 import { api } from '@services/api'
-import type { BrowserViewState } from '@shared/browser'
+import { BROWSER_WELCOME_URL, type BrowserViewState } from '@shared/browser'
 
 let state: BrowserViewState[] = []
 let pending: string[] = []
@@ -53,8 +53,16 @@ export function consumePendingBrowserTabs(): string[] {
   return next
 }
 
+/** Normaliza una dirección escrita a mano (dominio pelado → https). */
+export function normalizeBrowserUrl(raw: string): string {
+  const value = raw.trim()
+  if (!value) return BROWSER_WELCOME_URL
+  if (/^(https?|local):/i.test(value)) return value
+  return `https://${value}`
+}
+
 /** Crea la WebContentsView en el main. Devuelve el id para la tab interna. */
-export function createBrowserTab(url = 'about:blank'): string {
+export function createBrowserTab(url = BROWSER_WELCOME_URL): string {
   const id = `btab-${Date.now().toString(36)}-${++seq}`
   api.browser.create(id, url)
   return id
