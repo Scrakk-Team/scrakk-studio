@@ -214,7 +214,9 @@ published are not edited. The file goes per version:
   any Scrakk overlay is on top.
 - **New tabs open a modular browser welcome page.** The main serves an internal
   page through a privileged `local:` scheme; its real URL is `local:welcome`
-  but the address bar hides it and the tab reads "Home". `/welcome`, `/search`
+  but the address bar hides it and the tab reads "Home". The protocol handler
+  sends a bare `text/html` MIME type (a charset in it makes Chromium render the
+  page as a `<pre>` of source code). `/welcome`, `/search`
   and `/newtab` ship as individual command modules (`definition.ts` +
   `executor.ts` + `index.ts`) auto-discovered by a registry that mirrors the
   tools system; typing `/` in the address bar shows the matches.

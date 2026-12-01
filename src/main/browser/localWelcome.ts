@@ -111,7 +111,10 @@ export function registerLocalProtocol(): void {
         callback({ error: -3 }) // ERR_FILE_NOT_FOUND
         return
       }
-      callback({ mimeType: 'text/html; charset=utf-8', data: Buffer.from(WELCOME_HTML) })
+      // OJO: Chromium trata `text/html; charset=…` de registerBufferProtocol
+      // como texto plano (lo muestra dentro de un <pre>). El charset ya va
+      // en el <meta> del HTML, así que el mimeType debe ser sólo `text/html`.
+      callback({ mimeType: 'text/html', data: Buffer.from(WELCOME_HTML) })
     }
   )
 }
