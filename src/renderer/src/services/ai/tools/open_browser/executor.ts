@@ -3,13 +3,12 @@
 // Licencia completa en LICENSE (Apache License 2.0).
 
 import type { ExecutionResult, ToolContext } from '../types'
+import { parseBrowserUrl } from '@shared/browser'
 
 export async function execute(args: Record<string, unknown>, _ctx: ToolContext): Promise<ExecutionResult> {
   try {
-    let url = (args.url as string).trim()
-    if (!url.startsWith('http://') && !url.startsWith('https://')) {
-      url = 'https://' + url
-    }
+    // Mismo parser que la barra: no inventar https:// para URLs locales.
+    const url = parseBrowserUrl(String(args.url ?? ''))
     window.dispatchEvent(new CustomEvent('open-url', { detail: { url } }))
     return { success: true, content: `Opened browser: ${url}` }
   } catch (error) {

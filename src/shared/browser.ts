@@ -49,10 +49,10 @@ export function parseBrowserUrl(raw: string): string {
   if (/^\d{1,3}(?:\.\d{1,3}){3}(:\d+)?(\/|$)/.test(value)) return `http://${value}`
   if (/^[a-z][a-z\d+.-]*:/i.test(value)) return value
   if (value.startsWith('//')) return `https:${value}`
-  if (/\s/.test(value) && !/\./.test(value)) {
-    return `https://duckduckgo.com/?q=${encodeURIComponent(value)}`
-  }
-  return `https://${value}`
+  // SÓLO un dominio real se fuerza a https. Todo lo demás (una palabra suelta,
+  // un id local, una ruta…) es una búsqueda, no una URL inventada.
+  if (/^[^\s./?#]+\.[^\s/?#]+/.test(value)) return `https://${value}`
+  return `https://duckduckgo.com/?q=${encodeURIComponent(value)}`
 }
 
 export interface BrowserViewState {

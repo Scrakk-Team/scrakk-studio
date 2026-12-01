@@ -219,8 +219,9 @@ published are not edited. The file goes per version:
   `executor.ts` + `index.ts`) auto-discovered by a registry that mirrors the
   tools system; typing `/` in the address bar shows the matches.
 - **Browser-like address parsing is shared by both processes.** Explicit
-  schemes are preserved, `localhost`/IPs use http, bare domains use https and
-  plain words run a web search. Chromium's canonical `local://welcome/` is
+  schemes are preserved, `localhost`/IPs use http, only real domains get an
+  https prefix, and everything else (including local tab ids) runs a web
+  search or stays local. Chromium's canonical `local://welcome/` is
   mapped back to the hidden `local:welcome`, so no tab ever shows a bogus
   `https://local:welcome`.
 
