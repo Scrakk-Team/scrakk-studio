@@ -35,6 +35,11 @@ interface ResizeHandleProps {
    * el redondeo de las tarjetas exteriores.
    */
   square?: boolean
+  /**
+   * Gap exterior que ocupa este handle. Lo usa la esquinera para encender sus
+   * puntos cuando se hace hover sobre ella (los puntos viven en su gap real).
+   */
+  side?: 'left' | 'right' | 'bottom'
   onResize: (width: number) => void
   /**
    * Commit diferido: si se pasa, el drag NO llama onResize por evento —
@@ -122,6 +127,7 @@ export function ResizeHandle({
   direction = 'vertical',
   step = KEYBOARD_STEP,
   square = false,
+  side,
   onResize,
   onCommit,
   onLive
@@ -286,6 +292,7 @@ export function ResizeHandle({
       data-dragging={dragging || undefined}
       data-direction={direction}
       data-square={square || undefined}
+      data-resize-side={side}
       data-chrome-handle=""
       className={styles.handle}
       onPointerDown={handlePointerDown}
@@ -294,7 +301,7 @@ export function ResizeHandle({
       onPointerCancel={finishDrag}
       onKeyDown={handleKeyDown}
     >
-      <div className={styles.dots} aria-hidden="true">
+      <div className={styles.dots} data-resize-dots="" aria-hidden="true">
         <span />
         <span />
         <span />
@@ -334,6 +341,20 @@ export function CornerResizeHandle({
   const liveRef = useRef<{ dx: number; dy: number; moved: boolean } | null>(null)
   const rafRef = useRef<number | null>(null)
 
+  /**
+   * Enciende los puntos de los gaps vecinos: el vertical del panel (|) y el
+   * inferior de la terminal (-). Los puntos viven EN esos handles, no aquí.
+   */
+  const setCornerHover = useCallback(
+    (active: boolean): void => {
+      if (active) document.body.dataset.cornerHover = corner
+      else if (document.body.dataset.cornerHover === corner) {
+        delete document.body.dataset.cornerHover
+      }
+    },
+    [corner]
+  )
+
   useEffect(
     () => () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
@@ -342,8 +363,9 @@ export function CornerResizeHandle({
       dragRef.current = null
       document.body.style.cursor = ''
       document.body.style.userSelect = ''
+      delete document.body.dataset.cornerHover
     },
-    []
+    [corner]
   )
 
   const handlePointerDown = useCallback(
@@ -396,9 +418,10 @@ export function CornerResizeHandle({
       setDragging(false)
       document.body.style.cursor = ''
       document.body.style.userSelect = ''
+      setCornerHover(false)
       event.currentTarget.blur()
     },
-    [onCommit]
+    [onCommit, setCornerHover]
   )
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
@@ -426,19 +449,15 @@ export function CornerResizeHandle({
       data-dragging={dragging || undefined}
       data-corner={corner}
       className={styles.corner}
+      onPointerEnter={() => setCornerHover(true)}
+      onPointerLeave={() => setCornerHover(false)}
+      onFocus={() => setCornerHover(true)}
+      onBlur={() => setCornerHover(false)}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={finishDrag}
       onPointerCancel={finishDrag}
       onKeyDown={handleKeyDown}
-    >
-      <div className={styles.cornerDots} aria-hidden="true">
-        <span />
-        <span />
-        <span />
-        <span />
-        <span />
-      </div>
-    </div>
+    />
   )
 }

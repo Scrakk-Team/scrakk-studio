@@ -247,6 +247,7 @@ export function PanelLayout(): JSX.Element {
       {showLeftHandle && !showSplitHandle ? (
         <ResizeHandle
           label={t('layout.redimensionar.panel.izquierdo')}
+          side="left"
           value={leftWidth}
           min={LEFT_MIN}
           max={LEFT_MAX}
@@ -276,6 +277,7 @@ export function PanelLayout(): JSX.Element {
               ) : null}
               <ResizeHandle
                 label={t('layout.redimensionar.panel.inferior')}
+                side="bottom"
                 value={bottomHeight}
                 min={BOTTOM_MIN}
                 max={BOTTOM_MAX}
@@ -332,6 +334,7 @@ export function PanelLayout(): JSX.Element {
       {showRightHandle && !showSplitHandle ? (
         <ResizeHandle
           label={t('layout.redimensionar.panel.derecho')}
+          side="right"
           value={rightWidth}
           min={RIGHT_MIN}
           max={RIGHT_MAX}

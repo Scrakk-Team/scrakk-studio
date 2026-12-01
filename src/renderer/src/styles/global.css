@@ -152,6 +152,18 @@ html[data-compact-chrome][data-extra-borders] [data-chrome-bar='activitybar'][da
   border-left: 1px solid var(--panel-header-border, var(--color-border));
 }
 
+/* ── Esquinera: puntos en los gaps reales ────────────────────────────────
+   Al hacer hover/foco en la esquinera de la terminal se encienden los puntos
+   YA EXISTENTES de los handles que gobierna: la columna del gap lateral (|)
+   y la fila del gap inferior (-). No se dibujan puntos nuevos en la esquina. */
+body[data-corner-hover='left'] [data-resize-side='left'] [data-resize-dots],
+body[data-corner-hover='left'] [data-resize-side='bottom'] [data-resize-dots],
+body[data-corner-hover='right'] [data-resize-side='right'] [data-resize-dots],
+body[data-corner-hover='right'] [data-resize-side='bottom'] [data-resize-dots] {
+  opacity: 1;
+  transform: scale(1);
+}
+
 /* ── Scrollbar universal ──────────────────────────────────────────────────
    Dos reglas globales para CUALQUIER contenedor con scroll (ningún componente
    las llama):
