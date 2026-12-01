@@ -95,9 +95,7 @@
 
 /* Hover/foco → puntos. Drag → la cápsula, con los puntos convertidos en ella. */
 .handle:hover .dots,
-.handle:focus-visible .dots,
-.corner:hover .dots,
-.corner:focus-visible .dots {
+.handle:focus-visible .dots {
   opacity: 1;
   transform: scale(1);
 }
@@ -105,8 +103,7 @@
 /* Drag: los puntos se juntan (gap 0) y cada uno se estira hasta que 3 × su
    alto ≈ la cápsula. El resultado ES la raya; la cápsula solo le pone los
    extremos redondeados y el color exacto. */
-.handle[data-dragging='true'] .dots,
-.corner[data-dragging='true'] .dots {
+.handle[data-dragging='true'] .dots {
   gap: 0;
   /* Se fuerza visible: durante el drag el puntero puede salirse del handle
      (hay captura) y sin esto el `:hover` se perdía y los puntos parpadeaban. */
@@ -125,15 +122,7 @@
   height: 3px;
 }
 
-/* Esquinera: la cápsula mide 12px → 3 puntos de 4px sin gap. */
-.corner[data-dragging='true'] .dots > span {
-  width: 4px;
-  height: 3px;
-  border-radius: 1px;
-}
-
-.handle[data-dragging='true'] .capsule,
-.corner[data-dragging='true'] .capsule {
+.handle[data-dragging='true'] .capsule {
   opacity: 1;
   transform: scaleY(1);
 }
@@ -142,9 +131,9 @@
   transform: scaleX(1);
 }
 
-/* Esquinera diagonal: vive en los extremos de la fila del handle inferior,
-   redimensiona lateral + inferior a la vez. Puntos en fila + mini-cápsula
-   diagonal al presionar. */
+/* Esquinera: vive en los extremos de la fila del handle inferior y
+   redimensiona lateral + inferior a la vez. En hover dibuja las dos rayas
+   de los gaps que controla (`|-` / `-|`), no una diagonal. */
 .corner {
   position: relative;
   flex-shrink: 0;
@@ -153,33 +142,67 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Compuesto: | (gap lateral) + - (gap terminal). Definido en global.css. */
-  cursor: var(--cursor-corner-left);
+  cursor: nwse-resize;
   touch-action: none;
   background: transparent;
   z-index: 6;
 }
 
 .corner[data-corner='right'] {
-  /* Espejo: - (gap terminal) + | (gap lateral derecho). */
-  cursor: var(--cursor-corner-right);
+  cursor: nesw-resize;
 }
 
-.corner .dots {
-  flex-direction: row;
+/* Hover de la esquinera: las DOS rayas de los gaps que controla, no una
+   diagonal. Izquierda = `|-` (| del panel lateral, - de la terminal);
+   derecha = `-|`. Se mantienen también durante el drag. */
+.cornerLines {
+  position: relative;
+  width: 16px;
+  height: 8px;
+  opacity: 0;
+  transform: scale(0.85);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+  pointer-events: none;
 }
 
-.corner .capsule {
-  width: 12px;
-  height: 3px;
+.corner:hover .cornerLines,
+.corner:focus-visible .cornerLines,
+.corner[data-dragging='true'] .cornerLines {
+  opacity: 1;
+  transform: scale(1);
 }
 
-.corner[data-corner='left'] .capsule {
-  transform: rotate(-45deg);
+.cornerLines > span {
+  position: absolute;
+  border-radius: 1px;
+  background: var(--color-accent);
 }
 
-.corner[data-corner='right'] .capsule {
-  transform: rotate(45deg);
+/* `|`: gap izquierdo/derecho (vertical). */
+.cornerLines > span:first-child {
+  width: 2px;
+  height: 8px;
+  top: 0;
+  left: 0;
+}
+
+/* `-`: gap de la terminal (horizontal), arranca donde termina la vertical. */
+.cornerLines > span:last-child {
+  width: 14px;
+  height: 2px;
+  top: 3px;
+  left: 2px;
+}
+
+.corner[data-corner='right'] .cornerLines > span:first-child {
+  left: auto;
+  right: 0;
+}
+
+.corner[data-corner='right'] .cornerLines > span:last-child {
+  left: 0;
 }
 
 /* Dentro de un split (SplitView): la cápsula es CUADRADA — la separación

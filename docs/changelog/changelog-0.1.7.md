@@ -92,12 +92,10 @@ published are not edited. The file goes per version:
   same shared style.
 
 ### Controls (UI)
-- **The terminal corner resize handle uses a composite cursor.** The diagonal
-  `nwse-resize` / `nesw-resize` arrows were replaced by an SVG cursor built from
-  the two gaps it controls: `|-` on the left (`|` = side panel, `-` = terminal)
-  and `-|` on the right. It has a white stroke with a dark halo so it stays
-  visible in every theme, and the same cursor is forced on the body while
-  dragging.
+- **The terminal corner resize handle draws the two gaps it controls.** Its
+  hover decoration was a diagonal capsule; it is now the `|-` shape on the left
+  (`|` = side-panel gap, `-` = terminal gap) and `-|` on the right, in the
+  theme accent. The shape stays visible while dragging.
 - **Toggle switches follow the theme radius.** The thumb's `3px` hardcoded
   radius was replaced by `--radius-xs` (the track uses `--radius-sm`), so both
   parts flatten on `rect` themes and round with the rest of the chrome. Since
