@@ -20,6 +20,8 @@ export const BROWSER_IPC = {
   setBounds: 'browser:set-bounds',
   setOverlayCount: 'browser:set-overlay-count',
   setPanelVisible: 'browser:set-panel-visible',
+  /** renderer → main: tokens del tema para pintar el welcome. */
+  setTheme: 'browser:set-theme',
   /** main → renderer: estado de todas las vistas. */
   state: 'browser:state',
   /** main → renderer: el guest pidió abrir un link en una pestaña nueva. */
@@ -64,6 +66,23 @@ export interface BrowserViewState {
   canGoForward: boolean
 }
 
+/** Tokens que el welcome necesita para seguir el tema activo. */
+export interface BrowserTheme {
+  bg: string
+  surface: string
+  surfaceRaised: string
+  border: string
+  borderStrong: string
+  text: string
+  textSecondary: string
+  textMuted: string
+  accent: string
+  onAccent: string
+  hover: string
+  radiusSm: string
+  radiusMd: string
+}
+
 export interface BrowserBounds {
   x: number
   y: number
@@ -84,6 +103,7 @@ export interface BrowserApi {
   /** Overlays del renderer abiertos (modales/menús): oculta la vista nativa. */
   setOverlayCount: (count: number) => void
   setPanelVisible: (visible: boolean) => void
+  setTheme: (theme: BrowserTheme) => void
   onState: (callback: (state: BrowserViewState[]) => void) => () => void
   onNewTabRequest: (callback: (url: string) => void) => () => void
 }

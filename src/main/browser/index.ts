@@ -12,8 +12,16 @@
  */
 
 import { BrowserWindow, WebContentsView, ipcMain } from 'electron'
-import { BROWSER_IPC, parseBrowserUrl, type BrowserBounds, type BrowserViewState } from '@shared/browser'
+import {
+  BROWSER_IPC,
+  BROWSER_WELCOME_URL,
+  parseBrowserUrl,
+  type BrowserBounds,
+  type BrowserTheme,
+  type BrowserViewState
+} from '@shared/browser'
 import { BROWSER_PARTITION } from './session'
+import { setBrowserTheme, subscribeBrowserTheme } from './theme'
 
 interface Entry {
   view: WebContentsView
@@ -153,6 +161,13 @@ export function attachBrowserWindow(window: BrowserWindow): void {
 }
 
 export function registerBrowserIpc(): void {
+  // Un cambio de tema repinta las pestañas que estén en el welcome.
+  subscribeBrowserTheme(() => {
+    for (const entry of entries.values()) {
+      if (entry.state.url === BROWSER_WELCOME_URL) entry.view.webContents.reload()
+    }
+  })
+
   ipcMain.on(BROWSER_IPC.create, (_event, id: string, url: string) => create(id, url))
   ipcMain.on(BROWSER_IPC.close, (_event, id: string) => close(id))
   ipcMain.on(BROWSER_IPC.activate, (_event, id: string | null) => activate(id))
@@ -183,5 +198,8 @@ export function registerBrowserIpc(): void {
   ipcMain.on(BROWSER_IPC.setPanelVisible, (_event, visible: boolean) => {
     panelVisible = Boolean(visible)
     applyVisibility()
+  })
+  ipcMain.on(BROWSER_IPC.setTheme, (_event, theme: BrowserTheme) => {
+    setBrowserTheme(theme)
   })
 }

@@ -10,7 +10,13 @@
  */
 
 import { api } from '@services/api'
-import { BROWSER_WELCOME_URL, parseBrowserUrl, type BrowserViewState } from '@shared/browser'
+import { subscribeToThemes } from '@services/extensions'
+import {
+  BROWSER_WELCOME_URL,
+  parseBrowserUrl,
+  type BrowserTheme,
+  type BrowserViewState
+} from '@shared/browser'
 
 let state: BrowserViewState[] = []
 let pending: string[] = []
@@ -95,6 +101,27 @@ export function browserStop(id: string): void {
   api.browser.stop(id)
 }
 
+/** Tokens resueltos del tema activo (los mismos que usa el renderer). */
+function collectTheme(): BrowserTheme {
+  const style = getComputedStyle(document.documentElement)
+  const v = (name: string, fallback: string): string => style.getPropertyValue(name).trim() || fallback
+  return {
+    bg: v('--color-bg', '#000'),
+    surface: v('--color-surface', '#101010'),
+    surfaceRaised: v('--color-surface-raised', '#161616'),
+    border: v('--color-border', '#262626'),
+    borderStrong: v('--color-border-strong', '#3a3a3a'),
+    text: v('--color-text', '#fff'),
+    textSecondary: v('--color-text-secondary', '#b8b8b8'),
+    textMuted: v('--color-text-muted', '#7a7a7a'),
+    accent: v('--color-accent', '#fb7d57'),
+    onAccent: v('--color-on-accent', '#fff'),
+    hover: v('--color-hover', 'rgba(255,255,255,.07)'),
+    radiusSm: v('--radius-sm', '8px'),
+    radiusMd: v('--radius-md', '12px')
+  }
+}
+
 /** Se llama UNA vez desde main.tsx. Devuelve el cleanup. */
 export function installBrowserBridge(): () => void {
   if (installed) return () => undefined
@@ -108,10 +135,14 @@ export function installBrowserBridge(): () => void {
     pending.push(url)
     emit()
   })
+  const pushTheme = (): void => api.browser.setTheme(collectTheme())
+  pushTheme()
+  const offThemes = subscribeToThemes(() => pushTheme())
 
   return () => {
     offState()
     offNewTab()
+    offThemes()
     installed = false
   }
 }

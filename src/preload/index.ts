@@ -745,6 +745,7 @@ const api: WindowApi = {
     setBounds: (bounds: BrowserBounds) => ipcRenderer.send(BROWSER_IPC.setBounds, bounds),
     setOverlayCount: (count) => ipcRenderer.send(BROWSER_IPC.setOverlayCount, count),
     setPanelVisible: (visible) => ipcRenderer.send(BROWSER_IPC.setPanelVisible, visible),
+    setTheme: (theme) => ipcRenderer.send(BROWSER_IPC.setTheme, theme),
     onState: (callback) => {
       const listener = (_event: IpcRendererEvent, state: BrowserViewState[]): void => callback(state)
       ipcRenderer.on(BROWSER_IPC.state, listener)
