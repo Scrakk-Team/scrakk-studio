@@ -238,6 +238,9 @@ published are not edited. The file goes per version:
   search or stays local. Chromium's canonical `local://welcome/` is
   mapped back to the hidden `local:welcome`, so no tab ever shows a bogus
   `https://local:welcome`.
+- **Browser tabs survive closing and reopening the panel.** The views stay
+  loaded in the main process and the previously focused tab is restored. They
+  are only released after 50 minutes without the panel being opened.
 - **The AI can open pages with `open_web`.** It creates a real tab in the
   native browser panel (even when the panel is hidden); `focus: false` opens it
   in the background instead of focusing it. The companion `list_browser_tabs`

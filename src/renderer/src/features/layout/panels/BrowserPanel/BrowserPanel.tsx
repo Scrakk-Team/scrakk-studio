@@ -22,6 +22,7 @@ import {
 import { usePanelTitle } from '@features/layout'
 import {
   activateBrowserTab,
+  browserActiveId,
   browserGoBack,
   browserGoForward,
   browserReload,
@@ -135,11 +136,16 @@ export function BrowserPanel(): JSX.Element {
       tabsStore.spawnTab(STRIP, specFor(id, labelOf('', BROWSER_WELCOME_URL)))
     }
     const ready = tabsStore.getStrip(STRIP)
-    if (ready && !ready.activeId && ready.tabs.length) {
-      tabsStore.activateTab(STRIP, ready.tabs[0].id)
+    if (ready && ready.tabs.length) {
+      // La pestaña que estaba activa sigue siéndolo al reabrir el panel.
+      const previous = browserActiveId()
+      const preferred =
+        previous && ready.tabs.some((tab) => tab.id === previous)
+          ? previous
+          : (ready.activeId ?? ready.tabs[0].id)
+      tabsStore.activateTab(STRIP, preferred)
+      activateBrowserTab(preferred)
     }
-    const first = tabsStore.getStrip(STRIP)?.activeId ?? null
-    if (first) activateBrowserTab(first)
 
     const unsubBrowser = subscribeToBrowser(() => {
       syncTabs()
@@ -159,8 +165,8 @@ export function BrowserPanel(): JSX.Element {
       ro.disconnect()
       window.removeEventListener('resize', reportBounds)
       window.removeEventListener('scroll', reportBounds, true)
+      // NO desactivamos la pestaña: las vivas siguen cargadas en el main.
       api.browser.setPanelVisible(false)
-      api.browser.activate(null)
       tabsStore.removeStrip(STRIP)
     }
   }, [bump, reportBounds, syncTabs])

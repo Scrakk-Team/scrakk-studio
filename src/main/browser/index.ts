@@ -28,12 +28,32 @@ interface Entry {
   state: BrowserViewState
 }
 
+/** Las vistas se descargan tras 50 min sin abrir el panel. */
+const INACTIVITY_MS = 50 * 60 * 1000
+
 let win: BrowserWindow | null = null
 const entries = new Map<string, Entry>()
 let activeId: string | null = null
 let panelVisible = false
 let overlayCount = 0
 let bounds: BrowserBounds | null = null
+let unloadTimer: ReturnType<typeof setTimeout> | null = null
+
+function cancelUnload(): void {
+  if (unloadTimer === null) return
+  clearTimeout(unloadTimer)
+  unloadTimer = null
+}
+
+/** Soltar las WebContentsView (y sus páginas) por inactividad del panel. */
+function scheduleUnload(): void {
+  if (unloadTimer !== null || entries.size === 0) return
+  unloadTimer = setTimeout(() => {
+    unloadTimer = null
+    for (const id of [...entries.keys()]) close(id)
+  }, INACTIVITY_MS)
+  unloadTimer.unref?.()
+}
 
 function emitState(): void {
   if (!win || win.isDestroyed()) return
@@ -137,6 +157,7 @@ function close(id: string): void {
     // webContents ya cerrado.
   }
   if (activeId === id) activeId = null
+  if (entries.size === 0) cancelUnload()
   applyVisibility()
   emitState()
 }
@@ -159,6 +180,7 @@ function navigate(id: string, url: string): void {
 export function attachBrowserWindow(window: BrowserWindow): void {
   win = window
   window.on('closed', () => {
+    cancelUnload()
     entries.clear()
     activeId = null
     win = null
@@ -202,6 +224,8 @@ export function registerBrowserIpc(): void {
   })
   ipcMain.on(BROWSER_IPC.setPanelVisible, (_event, visible: boolean) => {
     panelVisible = Boolean(visible)
+    if (panelVisible) cancelUnload()
+    else scheduleUnload()
     applyVisibility()
   })
   ipcMain.on(BROWSER_IPC.setTheme, (_event, theme: BrowserTheme) => {
