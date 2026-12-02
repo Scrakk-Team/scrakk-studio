@@ -32,8 +32,25 @@ import styles from './SearchPanel.module.css'
 import { t } from '@core/i18n'
 import { api } from '@services/api'
 const ROOT_KEY = 'scrakk-studio:root-path'
+const LIMIT_KEY = 'scrakk-studio:search-max-results'
 const DEBOUNCE_MS = 250
-const MAX_RESULTS = 100
+const DEFAULT_MAX_RESULTS = 100
+const MIN_LIMIT = 1
+const MAX_LIMIT = 1000
+
+function clampLimit(value: number): number {
+  return Math.min(MAX_LIMIT, Math.max(MIN_LIMIT, Math.round(value)))
+}
+
+function readLimit(): number {
+  try {
+    const raw = Number(localStorage.getItem(LIMIT_KEY))
+    if (Number.isFinite(raw)) return clampLimit(raw)
+  } catch {
+    // Sin storage: valor por defecto.
+  }
+  return DEFAULT_MAX_RESULTS
+}
 
 type Mode = 'content' | 'files'
 type FileType = 'all' | 'files' | 'folders'
@@ -128,6 +145,8 @@ export function SearchPanel(): JSX.Element {
   const [include, setInclude] = useState('')
   const [exclude, setExclude] = useState('')
   const [fileType, setFileType] = useState<FileType>('all')
+  const [maxResults, setMaxResults] = useState<number>(readLimit)
+  const [limitDraft, setLimitDraft] = useState<string>(() => String(readLimit()))
   const [showFilters, setShowFilters] = useState(false)
 
   const [matches, setMatches] = useState<GrepMatch[]>([])
@@ -141,6 +160,20 @@ export function SearchPanel(): JSX.Element {
   useEffect(() => {
     setTitle(t('layout.panel.search'))
   }, [setTitle])
+
+  useEffect(() => {
+    setLimitDraft(String(maxResults))
+    try {
+      localStorage.setItem(LIMIT_KEY, String(maxResults))
+    } catch {
+      // Sin storage: el límite sigue valiendo para esta sesión.
+    }
+  }, [maxResults])
+
+  const commitLimit = (): void => {
+    const value = Number(limitDraft)
+    setMaxResults(Number.isFinite(value) && value > 0 ? clampLimit(value) : DEFAULT_MAX_RESULTS)
+  }
 
   useEffect(() => {
     const q = query.trim()
@@ -162,7 +195,7 @@ export function SearchPanel(): JSX.Element {
               q,
               include.trim() || undefined,
               caseSensitive,
-              MAX_RESULTS,
+              maxResults,
               regex
             )
             if (genRef.current !== gen) return
@@ -182,7 +215,7 @@ export function SearchPanel(): JSX.Element {
             setFiles([])
             setError(null)
           } else {
-            const res = await api.fs.searchFiles(root, q, exclude.trim() || undefined, MAX_RESULTS)
+            const res = await api.fs.searchFiles(root, q, exclude.trim() || undefined, maxResults)
             if (genRef.current !== gen) return
             if (!res.success) {
               setFiles([])
@@ -215,7 +248,7 @@ export function SearchPanel(): JSX.Element {
       })()
     }, DEBOUNCE_MS)
     return () => clearTimeout(timer)
-  }, [query, root, mode, caseSensitive, regex, include, exclude, fileType, refreshTick])
+  }, [query, root, mode, caseSensitive, regex, include, exclude, fileType, maxResults, refreshTick])
 
   const refresh = useCallback((): void => {
     setRefreshTick((value) => value + 1)
@@ -228,6 +261,7 @@ export function SearchPanel(): JSX.Element {
     setCaseSensitive(false)
     setRegex(false)
     setFileType('all')
+    setMaxResults(DEFAULT_MAX_RESULTS)
   }, [])
 
   const activeFilters =
@@ -235,7 +269,8 @@ export function SearchPanel(): JSX.Element {
     (exclude.trim() ? 1 : 0) +
     (caseSensitive ? 1 : 0) +
     (regex ? 1 : 0) +
-    (fileType !== 'all' ? 1 : 0)
+    (fileType !== 'all' ? 1 : 0) +
+    (maxResults !== DEFAULT_MAX_RESULTS ? 1 : 0)
 
   const toggleGroup = useCallback((key: string): void => {
     setCollapsed((previous) => {
@@ -456,6 +491,22 @@ export function SearchPanel(): JSX.Element {
                 aria-label={t('layout.busqueda.excluir')}
                 spellCheck={false}
                 onChange={(event) => setExclude(event.target.value)}
+              />
+            </label>
+            <label className={[styles.field, styles.fieldLimit].join(' ')}>
+              <span className={styles.fieldLabel}>{t('layout.busqueda.limite')}</span>
+              <input
+                className={styles.fieldInput}
+                type="number"
+                min={MIN_LIMIT}
+                max={MAX_LIMIT}
+                value={limitDraft}
+                aria-label={t('layout.busqueda.limite')}
+                onChange={(event) => setLimitDraft(event.target.value)}
+                onBlur={commitLimit}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') commitLimit()
+                }}
               />
             </label>
           </div>

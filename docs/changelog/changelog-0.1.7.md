@@ -92,6 +92,10 @@ published are not edited. The file goes per version:
   same shared style.
 
 ### Controls (UI)
+- **The Search panel has a configurable result limit.** A `Limit` field in
+  Filters sets the maximum number of matches/results asked to the backend
+  (1–1000, default 100), is persisted in localStorage, counts as an active
+  filter and is reset by "Clear filters".
 - **The terminal corner resize handle draws the two gaps it controls.** Its
   hover decoration was a diagonal capsule. Hovering it now lights up the dots
   that already live in the two gaps it controls: the column of 3 in the side

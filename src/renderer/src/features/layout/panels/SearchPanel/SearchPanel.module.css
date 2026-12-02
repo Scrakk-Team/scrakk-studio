@@ -252,6 +252,11 @@
   min-width: 0;
 }
 
+/* El límite es un número corto: no compite con Incluir/Excluir por el ancho. */
+.fieldLimit {
+  flex: 0 0 84px;
+}
+
 .fieldLabel {
   color: var(--color-text-muted);
   font-size: 10px;

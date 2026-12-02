@@ -44,6 +44,7 @@
   "layout.busqueda.linea.copiada": "Line copied",
   "layout.busqueda.limpiar": "Clear search",
   "layout.busqueda.limpiar.filtros": "Clear filters",
+  "layout.busqueda.limite": "Limit",
   "layout.busqueda.mayusculas": "Match case",
   "layout.busqueda.modo": "Search mode",
   "layout.busqueda.nombre.de.archivo": "Find files by name…",
