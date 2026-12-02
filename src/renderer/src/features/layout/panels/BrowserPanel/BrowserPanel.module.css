@@ -17,6 +17,11 @@
   flex-shrink: 0;
 }
 
+.favicon {
+  display: block;
+  object-fit: contain;
+}
+
 .toolbar {
   display: flex;
   align-items: center;

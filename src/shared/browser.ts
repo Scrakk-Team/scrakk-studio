@@ -64,6 +64,8 @@ export interface BrowserViewState {
   loading: boolean
   canGoBack: boolean
   canGoForward: boolean
+  /** Favicon que reporta la página (https/data); lo pinta la pestaña. */
+  favicon?: string
 }
 
 /** Tokens que el welcome necesita para seguir el tema activo. */

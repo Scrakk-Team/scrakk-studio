@@ -65,9 +65,14 @@ function wire(id: string, entry: Entry): void {
   wc.on('did-stop-loading', () =>
     patch(id, { loading: false, canGoBack: wc.canGoBack(), canGoForward: wc.canGoForward() })
   )
+  wc.on('page-favicon-updated', (_event, urls) => {
+    const favicon = urls.find((url) => /^(https?|data):/i.test(url))
+    if (favicon) patch(id, { favicon })
+  })
   wc.on('did-navigate', (_event, url) =>
     patch(id, {
       url: parseBrowserUrl(url),
+      favicon: undefined,
       loading: false,
       canGoBack: wc.canGoBack(),
       canGoForward: wc.canGoForward()

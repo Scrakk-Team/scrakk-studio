@@ -7,6 +7,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type ComponentType,
   type JSX
 } from 'react'
 import { api } from '@services/api'
@@ -44,6 +45,20 @@ const STRIP = '__browser-internal__'
 
 function BrowserTabIcon({ size }: { size?: number }): JSX.Element {
   return <ProductIcon id="browser" size={size} aria-hidden="true" />
+}
+
+/** Un componente estable por URL para no remontar el <img> en cada render. */
+const faviconComponents = new Map<string, ComponentType<{ size?: number }>>()
+
+function faviconIcon(url: string): ComponentType<{ size?: number }> {
+  let component = faviconComponents.get(url)
+  if (!component) {
+    component = ({ size }) => (
+      <img className={styles.favicon} src={url} width={size ?? 14} height={size ?? 14} alt="" />
+    )
+    faviconComponents.set(url, component)
+  }
+  return component
 }
 
 function labelOf(title: string, url: string): string {
@@ -226,7 +241,10 @@ export function BrowserPanel(): JSX.Element {
       <div className={styles.tabRow}>
         <TabStrip
           stripId={STRIP}
-          iconFor={() => BrowserTabIcon}
+          iconFor={(tab) => {
+            const favicon = browserTab(tab.id)?.favicon
+            return favicon ? faviconIcon(favicon) : BrowserTabIcon
+          }}
           onActivate={handleActivate}
           onClose={handleClose}
           onAddTab={addTab}

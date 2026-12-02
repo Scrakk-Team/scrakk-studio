@@ -218,9 +218,13 @@ published are not edited. The file goes per version:
   sends a bare `text/html` MIME type (a charset in it makes Chromium render the
   page as a `<pre>` of source code). It is a conventional browser new-tab page:
   the real Scrakk SVG logo (the one used in Settings → About) painted with the
-  theme accent, a wide centred address/search field and a row of shortcut
-  tiles. The renderer pushes the active theme tokens over IPC so the page uses
-  the same colours and radii. `/welcome`, `/search`
+  theme accent and a wide centred address/search field (no hardcoded shortcut
+  tiles). The renderer pushes the active theme tokens over IPC so the page
+  uses the same colours and radii.
+- **Browser tabs show the site's favicon.** The main forwards
+  `page-favicon-updated` to the renderer and the strip paints the reported
+  https/data icon, falling back to the browser glyph until one arrives.
+- **URL bar commands are modular.** `/welcome`, `/search`
   and `/newtab` ship as individual command modules (`definition.ts` +
   `executor.ts` + `index.ts`) auto-discovered by a registry that mirrors the
   tools system; typing `/` in the address bar shows the matches.

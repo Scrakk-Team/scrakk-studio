@@ -31,14 +31,6 @@ const LOGO = `<svg class="logo" viewBox="4.694831207986795 -2.6581372857357195 8
   <circle cx="46.694831207986795" cy="39.34186271426428" r="40" style="fill:var(--accent)" mask="url(#scrakkInner)"/>
 </svg>`
 
-const SHORTCUTS = [
-  ['https://github.com', 'G', 'GitHub'],
-  ['https://developer.mozilla.org', 'M', 'MDN'],
-  ['https://www.npmjs.com', 'N', 'npm'],
-  ['https://www.youtube.com', '▶', 'YouTube'],
-  ['https://es.wikipedia.org', 'W', 'Wikipedia']
-] as const
-
 function html(theme: BrowserTheme): string {
   const vars = [
     `--bg:${safeToken(theme.bg, '#000')}`,
@@ -54,10 +46,6 @@ function html(theme: BrowserTheme): string {
     `--radius-md:${safeToken(theme.radiusMd, '12px')}`
   ].join(';')
 
-  const shortcuts = SHORTCUTS.map(
-    ([href, glyph, label]) => `<a href="${href}"><span class="glyph">${glyph}</span><span class="label">${label}</span></a>`
-  ).join('\n      ')
-
   return `<!doctype html>
 <html lang="es">
 <head>
@@ -72,7 +60,7 @@ function html(theme: BrowserTheme): string {
     margin: 0; padding: 40px 24px;
     display: flex; flex-direction: column;
     align-items: center; justify-content: center;
-    gap: 40px;
+    gap: 32px;
     background: var(--bg); color: var(--text);
     font: 13px/1.5 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
     font-variant-numeric: tabular-nums;
@@ -94,30 +82,6 @@ function html(theme: BrowserTheme): string {
     color: var(--text); font: inherit; font-size: 15px;
   }
   input::placeholder { color: var(--text-muted); }
-  .shortcuts {
-    display: flex; flex-wrap: wrap; justify-content: center;
-    gap: 20px; width: min(640px, 100%);
-  }
-  a {
-    display: flex; flex-direction: column; align-items: center; gap: 8px;
-    width: 84px; padding: 8px 4px;
-    border-radius: var(--radius-md);
-    color: var(--text-secondary); text-decoration: none;
-    transition: background-color 120ms ease-out, color 120ms ease-out;
-  }
-  a:hover { background: var(--hover); color: var(--text); }
-  .glyph {
-    width: 52px; height: 52px;
-    display: grid; place-items: center;
-    border: 1px solid var(--border); border-radius: 50%;
-    background: var(--surface); color: var(--text);
-    font-size: 17px; font-weight: 600;
-  }
-  a:hover .glyph { border-color: var(--border-strong); }
-  .label {
-    max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    font-size: 12px;
-  }
   .hint { margin: 0; font-size: 11px; color: var(--text-muted); }
 </style>
 </head>
@@ -130,9 +94,6 @@ function html(theme: BrowserTheme): string {
     </svg>
     <input name="q" autofocus autocomplete="off" placeholder="Buscar en la web…" aria-label="Buscar">
   </form>
-  <nav class="shortcuts">
-      ${shortcuts}
-  </nav>
   <p class="hint">Intro para buscar · / para comandos</p>
 </body>
 </html>`
