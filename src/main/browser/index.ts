@@ -86,7 +86,11 @@ function wire(id: string, entry: Entry): void {
     patch(id, { loading: false, canGoBack: wc.canGoBack(), canGoForward: wc.canGoForward() })
   )
   wc.on('page-favicon-updated', (_event, urls) => {
-    const favicon = urls.find((url) => /^(https?|data):/i.test(url))
+    // Muchos sitios reportan primero `data:,` (favicon vacío): guardarlo deja
+    // la tab sin icono. Sólo aceptamos URLs reales o datos de imagen.
+    const favicon = urls.find(
+      (url) => /^https?:\/\//i.test(url) || (/^data:image\//i.test(url) && url.length > 64)
+    )
     if (favicon) patch(id, { favicon })
   })
   wc.on('did-navigate', (_event, url) =>

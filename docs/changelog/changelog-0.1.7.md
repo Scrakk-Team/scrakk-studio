@@ -225,6 +225,10 @@ published are not edited. The file goes per version:
   theme accent and a wide centred address/search field (no hardcoded shortcut
   tiles). The renderer pushes the active theme tokens over IPC so the page
   uses the same colours and radii.
+- **Favicons are applied to the tabs as soon as they arrive.** The icon lives
+  in the tab spec (a new `icon` store event repaints the strip), and empty
+  `data:,` favicons are discarded so a real site icon or the browser glyph is
+  always shown.
 - **Browser tabs show the site's favicon.** The main forwards
   `page-favicon-updated` to the renderer and the strip paints the reported
   https/data icon, falling back to the browser glyph until one arrives.

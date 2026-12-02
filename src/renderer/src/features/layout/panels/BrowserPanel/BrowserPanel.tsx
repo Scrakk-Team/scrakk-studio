@@ -104,8 +104,17 @@ export function BrowserPanel(): JSX.Element {
     if (!strip) return
     for (const tab of browserState()) {
       const label = labelOf(tab.title, tab.url)
+      const icon = tab.favicon ? faviconIcon(tab.favicon) : undefined
       if (!strip.tabs.some((t) => t.id === tab.id)) {
-        tabsStore.spawnTab(STRIP, specFor(tab.id, label), { activate: false })
+        tabsStore.spawnTab(
+          STRIP,
+          { ...specFor(tab.id, label), ...(icon ? { icon } : {}) },
+          { activate: false }
+        )
+      } else if (icon) {
+        // El favicon suele llegar DESPUÉS de crear la tab: actualizar el spec
+        // fuerza al TabStrip a repintar (iconFor por sí solo no lo garantiza).
+        tabsStore.setTabIcon(STRIP, tab.id, icon)
       }
       setTabHeader(tabHeaderKey(STRIP, tab.id), { title: label, actions: () => null })
     }

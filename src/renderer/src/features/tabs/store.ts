@@ -13,6 +13,7 @@
  * los ids de sus slots como strips; el provider hidrata los defaults.
  */
 
+import type { ComponentType } from 'react'
 import type { StripId, StripState, TabSpec } from './types'
 
 import { t } from '@core/i18n'
@@ -28,6 +29,7 @@ export type TabsEvent =
   | { type: 'move'; fromStrip: string; toStrip: string; tabId: string; index: number }
   | { type: 'clear'; stripId: string }
   | { type: 'split'; stripId: string; dir: 'row' | 'column' | null }
+  | { type: 'icon'; stripId: string; tabId: string }
 
 type TabsListener = (event: TabsEvent) => void
 
@@ -278,6 +280,23 @@ class TabsStore {
       splitDir: to?.splitDir
     })
     this.emit({ type: 'move', fromStrip: fromStripId, toStrip: toStripId, tabId, index: insertAt })
+    return true
+  }
+
+  /**
+   * Cambia el icono de una tab (p. ej. el favicon que llega después de cargar
+   * la página). Emite para que el TabStrip se repinte.
+   */
+  setTabIcon(
+    stripId: StripId,
+    tabId: string,
+    icon?: ComponentType<{ size?: number }>
+  ): boolean {
+    const strip = this.strips.get(stripId)
+    const tab = strip?.tabs.find((candidate) => candidate.id === tabId)
+    if (!tab || tab.icon === icon) return false
+    tab.icon = icon
+    this.emit({ type: 'icon', stripId, tabId })
     return true
   }
 
