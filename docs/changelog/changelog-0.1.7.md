@@ -216,11 +216,11 @@ published are not edited. The file goes per version:
   page through a privileged `local:` scheme; its real URL is `local:welcome`
   but the address bar hides it and the tab reads "Home". The protocol handler
   sends a bare `text/html` MIME type (a charset in it makes Chromium render the
-  page as a `<pre>` of source code). Its layout follows Scrakk's own visual
-  language — zone headers with a line, `--color-surface-raised` list, flat rows
-  with hover, capsule badges and tabular counters, like Settings, Git and file
-  search — and the renderer pushes the active theme tokens over IPC so the page
-  uses the same colours and radii. `/welcome`, `/search`
+  page as a `<pre>` of source code). It is a conventional browser new-tab page:
+  the real Scrakk SVG logo (the one used in Settings → About) painted with the
+  theme accent, a wide centred address/search field and a row of shortcut
+  tiles. The renderer pushes the active theme tokens over IPC so the page uses
+  the same colours and radii. `/welcome`, `/search`
   and `/newtab` ship as individual command modules (`definition.ts` +
   `executor.ts` + `index.ts`) auto-discovered by a registry that mirrors the
   tools system; typing `/` in the address bar shows the matches.

@@ -4,10 +4,9 @@
 
 /**
  * Página de bienvenida del browser, servida por el esquema `local:`.
- * Vive en el proceso main (sin archivos ni fetch) y usa el mismo lenguaje
- * visual que Ajustes / Git / búsqueda de archivos: cabeceras de zona con línea,
- * superficies elevadas, filas planas y cápsulas, sin sombras ni gradientes.
- * Los colores y radios los inyecta el renderer vía IPC (tema activo).
+ * Página de pestaña nueva convencional: logo centrado, buscador ancho y
+ * accesos directos. Sin tarjetas "de componente": los colores y radios vienen
+ * del tema activo que empuja el renderer por IPC.
  */
 
 import { protocol, session } from 'electron'
@@ -21,6 +20,25 @@ function safeToken(value: string, fallback: string): string {
   return v && /^[#\w().,%\s/-]+$/.test(v) ? v : fallback
 }
 
+/** SVG real de Scrakk (el de Acerca de), pintado con el acento del tema. */
+const LOGO = `<svg class="logo" viewBox="4.694831207986795 -2.6581372857357195 84 84" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Scrakk Studio">
+  <defs>
+    <mask id="scrakkInner" maskUnits="userSpaceOnUse" x="4.694831207986795" y="-2.6581372857357195" width="84" height="84">
+      <rect x="4.694831207986795" y="-2.6581372857357195" width="84" height="84" fill="#ffffff"/>
+      <path d="m58.77 29.93v-5.66c0-3.57-2.73-6.24-6.16-6.24h-25.1c-3.47 0-6.25 2.74-6.25 6.24v9.42h10.45l7.48 11.52 0.98 1.77h-18.91v7.07c0 3.5 2.78 6.25 6.25 6.25h25.1c3.46 0 6.16-2.89 6.16-6.15v-9.19h-10.33l-9.89-15.03h20.22z" fill="#000000" transform="matrix(1 0 0 1 7.194836932407128 0.3418617253274476)"/>
+    </mask>
+  </defs>
+  <circle cx="46.694831207986795" cy="39.34186271426428" r="40" style="fill:var(--accent)" mask="url(#scrakkInner)"/>
+</svg>`
+
+const SHORTCUTS = [
+  ['https://github.com', 'G', 'GitHub'],
+  ['https://developer.mozilla.org', 'M', 'MDN'],
+  ['https://www.npmjs.com', 'N', 'npm'],
+  ['https://www.youtube.com', '▶', 'YouTube'],
+  ['https://es.wikipedia.org', 'W', 'Wikipedia']
+] as const
+
 function html(theme: BrowserTheme): string {
   const vars = [
     `--bg:${safeToken(theme.bg, '#000')}`,
@@ -32,12 +50,13 @@ function html(theme: BrowserTheme): string {
     `--text-secondary:${safeToken(theme.textSecondary, '#b8b8b8')}`,
     `--text-muted:${safeToken(theme.textMuted, '#7a7a7a')}`,
     `--accent:${safeToken(theme.accent, '#fb7d57')}`,
-    `--accent-hover:${safeToken(theme.accent, '#fb7d57')}`,
-    `--on-accent:${safeToken(theme.onAccent, '#fff')}`,
     `--hover:${safeToken(theme.hover, 'rgba(255,255,255,.07)')}`,
-    `--radius-sm:${safeToken(theme.radiusSm, '8px')}`,
     `--radius-md:${safeToken(theme.radiusMd, '12px')}`
   ].join(';')
+
+  const shortcuts = SHORTCUTS.map(
+    ([href, glyph, label]) => `<a href="${href}"><span class="glyph">${glyph}</span><span class="label">${label}</span></a>`
+  ).join('\n      ')
 
   return `<!doctype html>
 <html lang="es">
@@ -50,137 +69,71 @@ function html(theme: BrowserTheme): string {
   * { box-sizing: border-box; }
   html, body { height: 100%; }
   body {
-    margin: 0; padding: 32px;
-    display: flex; align-items: center; justify-content: center;
+    margin: 0; padding: 40px 24px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 40px;
     background: var(--bg); color: var(--text);
     font: 13px/1.5 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
     font-variant-numeric: tabular-nums;
   }
-  .shell {
-    width: min(680px, 100%);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    overflow: hidden;
-  }
-  .head { display: flex; align-items: center; gap: 12px; padding: 16px 16px 12px; }
-  .mark {
-    width: 40px; height: 40px; flex-shrink: 0;
-    display: grid; place-items: center;
-    border-radius: var(--radius-md);
-    background: var(--accent); color: var(--on-accent);
-    font-size: 20px; font-weight: 600;
-  }
-  h1 { margin: 0; font-size: 13px; font-weight: 600; }
-  .sub { margin: 2px 0 0; font-size: 12px; color: var(--text-secondary); }
-  .zone {
-    display: flex; align-items: center; gap: 8px;
-    margin: 12px 0 4px; padding: 0 16px;
-    font-size: 11px; font-weight: 500; color: var(--text-muted);
-  }
-  .zone::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-  .box {
-    display: flex; align-items: center; gap: 8px;
-    margin: 0 16px; padding: 4px 4px 4px 12px;
-    border: 1px solid transparent; border-radius: 10px;
+  .logo { width: 84px; height: 84px; display: block; }
+  .search {
+    display: flex; align-items: center; gap: 12px;
+    width: min(640px, 100%); height: 52px;
+    padding: 0 20px;
+    border: 1px solid var(--border); border-radius: 26px;
     background: var(--raised);
     transition: border-color 120ms ease-out;
   }
-  .box:focus-within { border-color: var(--border-strong); }
+  .search:focus-within { border-color: var(--border-strong); }
   .glass { flex-shrink: 0; color: var(--text-muted); }
   input {
-    flex: 1; min-width: 0; height: 32px;
-    padding: 4px 0; border: none; outline: none; background: transparent;
-    color: var(--text); font: inherit; font-size: 13px;
+    flex: 1; min-width: 0; height: 100%;
+    border: none; outline: none; background: transparent;
+    color: var(--text); font: inherit; font-size: 15px;
   }
   input::placeholder { color: var(--text-muted); }
-  button {
-    height: 34px; padding: 0 14px; flex-shrink: 0;
-    border: none; border-radius: var(--radius-sm);
-    background: var(--accent); color: var(--on-accent);
-    font: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
-    transition: background-color 120ms ease-out;
-  }
-  button:hover { background: var(--accent-hover); }
-  .list {
-    display: flex; flex-direction: column; gap: 1px;
-    margin: 8px 16px 16px; padding: 4px;
-    border-radius: var(--radius-md); background: var(--raised);
+  .shortcuts {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 20px; width: min(640px, 100%);
   }
   a {
-    display: flex; align-items: center; gap: 12px;
-    padding: 8px 10px; border-radius: var(--radius-sm);
-    color: inherit; text-decoration: none;
-    transition: background-color 120ms ease-out;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    width: 84px; padding: 8px 4px;
+    border-radius: var(--radius-md);
+    color: var(--text-secondary); text-decoration: none;
+    transition: background-color 120ms ease-out, color 120ms ease-out;
   }
-  a:hover { background: var(--hover); }
+  a:hover { background: var(--hover); color: var(--text); }
   .glyph {
-    width: 28px; height: 28px; flex-shrink: 0;
+    width: 52px; height: 52px;
     display: grid; place-items: center;
-    border-radius: var(--radius-sm);
-    background: var(--hover); color: var(--accent);
-    font-size: 12px; font-weight: 600;
+    border: 1px solid var(--border); border-radius: 50%;
+    background: var(--surface); color: var(--text);
+    font-size: 17px; font-weight: 600;
   }
-  .name { flex: 1; min-width: 0; font-size: 13px; }
-  .path {
-    max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11px; color: var(--text-muted);
+  a:hover .glyph { border-color: var(--border-strong); }
+  .label {
+    max-width: 84px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 12px;
   }
-  .badge {
-    padding: 1px 6px; border-radius: 9999px;
-    background: var(--hover); color: var(--text-muted);
-    font-size: 10px; font-weight: 500; letter-spacing: .02em;
-  }
-  .foot {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 8px 16px; border-top: 1px solid var(--border);
-    font-size: 10px; color: var(--text-muted);
-  }
-  .foot strong { color: var(--text-secondary); font-weight: 500; }
+  .hint { margin: 0; font-size: 11px; color: var(--text-muted); }
 </style>
 </head>
 <body>
-  <main class="shell">
-    <div class="head">
-      <div class="mark">S</div>
-      <div>
-        <h1>Scrakk Browser</h1>
-        <p class="sub">Nueva pestaña · busca en la web o elige un acceso directo</p>
-      </div>
-    </div>
-
-    <div class="zone">Buscar</div>
-    <form class="box" action="https://duckduckgo.com/" method="get">
-      <svg class="glass" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4"/>
-        <path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-      </svg>
-      <input name="q" autofocus autocomplete="off" placeholder="Buscar en la web…" aria-label="Buscar">
-      <button type="submit">Buscar</button>
-    </form>
-
-    <div class="zone">Accesos directos <span class="badge">3</span></div>
-    <div class="list">
-      <a href="https://github.com">
-        <span class="glyph">G</span><span class="name">GitHub</span>
-        <span class="path">github.com</span><span class="badge">Código</span>
-      </a>
-      <a href="https://developer.mozilla.org">
-        <span class="glyph">M</span><span class="name">MDN Web Docs</span>
-        <span class="path">developer.mozilla.org</span><span class="badge">Docs</span>
-      </a>
-      <a href="https://www.npmjs.com">
-        <span class="glyph">N</span><span class="name">npm</span>
-        <span class="path">npmjs.com</span><span class="badge">Paquetes</span>
-      </a>
-    </div>
-
-    <div class="foot">
-      <span><strong>3</strong> accesos directos</span>
-      <span>Intro para buscar · / para comandos</span>
-    </div>
-  </main>
+  ${LOGO}
+  <form class="search" action="https://duckduckgo.com/" method="get">
+    <svg class="glass" width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4"/>
+      <path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>
+    <input name="q" autofocus autocomplete="off" placeholder="Buscar en la web…" aria-label="Buscar">
+  </form>
+  <nav class="shortcuts">
+      ${shortcuts}
+  </nav>
+  <p class="hint">Intro para buscar · / para comandos</p>
 </body>
 </html>`
 }
