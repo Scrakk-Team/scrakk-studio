@@ -13,7 +13,11 @@ export async function execute(
   _args: Record<string, unknown>,
   _ctx: ToolContext
 ): Promise<ExecutionResult> {
-  const tabs = browserState()
+  // Las pestañas internas (welcome / about:blank) no son páginas reales: no
+  // se las devolvemos al modelo para que no intente navegarlas.
+  const tabs = browserState().filter(
+    (tab) => !/^local:/i.test(tab.url) && tab.url !== 'about:blank'
+  )
   if (tabs.length === 0) {
     return { success: true, content: 'No browser tabs are open.' }
   }

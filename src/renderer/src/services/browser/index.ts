@@ -18,8 +18,15 @@ import {
   type BrowserViewState
 } from '@shared/browser'
 
+/** Pestaña creada en el main que el panel debe materializar en su strip. */
+export interface PendingBrowserTab {
+  id: string
+  url: string
+  activate: boolean
+}
+
 let state: BrowserViewState[] = []
-let pending: string[] = []
+let pending: PendingBrowserTab[] = []
 let lastActiveId: string | null = null
 let installed = false
 let seq = 0
@@ -53,7 +60,7 @@ export function browserActiveId(): string | null {
   return lastActiveId
 }
 
-export function consumePendingBrowserTabs(): string[] {
+export function consumePendingBrowserTabs(): PendingBrowserTab[] {
   const next = pending
   pending = []
   return next
@@ -69,6 +76,19 @@ export function createBrowserTab(url = BROWSER_WELCOME_URL): string {
   const id = `btab-${Date.now().toString(36)}-${++seq}`
   api.browser.create(id, url)
   return id
+}
+
+/**
+ * Abre una URL en una pestaña NUEVA aunque el panel esté oculto: crea la vista
+ * en el main y encola la tab para que el panel la muestre al montarse.
+ */
+export function openBrowserTab(rawUrl: string): PendingBrowserTab {
+  const url = normalizeBrowserUrl(rawUrl)
+  const id = createBrowserTab(url)
+  const tab: PendingBrowserTab = { id, url, activate: true }
+  pending.push(tab)
+  emit()
+  return tab
 }
 
 export function closeBrowserTab(id: string): void {
@@ -132,7 +152,8 @@ export function installBrowserBridge(): () => void {
     emit()
   })
   const offNewTab = api.browser.onNewTabRequest((url) => {
-    pending.push(url)
+    const id = createBrowserTab(normalizeBrowserUrl(url))
+    pending.push({ id, url, activate: true })
     emit()
   })
   const pushTheme = (): void => api.browser.setTheme(collectTheme())

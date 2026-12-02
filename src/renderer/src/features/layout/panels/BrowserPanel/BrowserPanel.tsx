@@ -108,9 +108,12 @@ export function BrowserPanel(): JSX.Element {
       }
       setTabHeader(tabHeaderKey(STRIP, tab.id), { title: label, actions: () => null })
     }
-    for (const url of consumePendingBrowserTabs()) {
-      const id = createBrowserTab(url)
+    for (const { id, url, activate } of consumePendingBrowserTabs()) {
       tabsStore.spawnTab(STRIP, specFor(id, labelOf('', url)), { activate: false })
+      if (activate) {
+        tabsStore.activateTab(STRIP, id)
+        activateBrowserTab(id)
+      }
     }
   }, [])
 

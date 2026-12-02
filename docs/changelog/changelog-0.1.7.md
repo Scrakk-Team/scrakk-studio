@@ -234,6 +234,10 @@ published are not edited. The file goes per version:
   search or stays local. Chromium's canonical `local://welcome/` is
   mapped back to the hidden `local:welcome`, so no tab ever shows a bogus
   `https://local:welcome`.
+- **The AI can open pages with `open_web`.** It creates a real tab in the
+  native browser panel (even when the panel is hidden) and focuses it. The
+  companion `list_browser_tabs` tool now hides the internal welcome/blank tabs,
+  so the model only sees pages it can actually use.
 - **The AI can read web pages with `view_web`.** The orphan tool is now
   registered and delegates to the main process, where `webforai` converts the
   fetched HTML into agent-ready Markdown (main content plus useful links) with
