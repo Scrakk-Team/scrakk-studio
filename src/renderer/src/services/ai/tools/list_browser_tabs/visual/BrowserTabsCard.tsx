@@ -10,17 +10,17 @@
 import type { JSX } from 'react'
 import { ToolShimmerText } from '@services/ai/tool-shell'
 
-import { t } from '@core/i18n'
 interface BrowserTabsCardProps {
   args: Record<string, unknown>
   result?: string
   status?: string
 }
 
-export function BrowserTabsCard({ status }: BrowserTabsCardProps): JSX.Element | null {
+export function BrowserTabsCard({ result, status }: BrowserTabsCardProps): JSX.Element | null {
   // While loading: simple shimmer text.
   if (status === 'pending' || status === 'streaming' || status === 'running') {
     return <ToolShimmerText text="Listing tabs…" />
   }
-  return <span>{t('misc.listed.browser.tabs')}</span>
+  if (!result) return null
+  return <span className="tabsbr-card__result">{result}</span>
 }

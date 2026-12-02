@@ -21,3 +21,10 @@
   color: var(--color-text-secondary);
 }
 
+.tabsbr-card__result {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
