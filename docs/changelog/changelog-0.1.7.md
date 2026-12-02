@@ -234,6 +234,10 @@ published are not edited. The file goes per version:
   search or stays local. Chromium's canonical `local://welcome/` is
   mapped back to the hidden `local:welcome`, so no tab ever shows a bogus
   `https://local:welcome`.
+- **The AI can list real browser tabs.** The previously orphan `list_browser_tabs`
+  tool is registered and now reads the native view state, returning each tab's
+  title, URL, internal id and which one is active. The chat card shows the
+  actual list instead of a generic notice.
 
 ### Explorer (native)
 - **Closing a file tab deselects that file in the native explorer.** The WASM
