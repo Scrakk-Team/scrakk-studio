@@ -169,6 +169,7 @@
   "main.trust.titulo": "Untrusted workspace",
   "main.tu.sesion.expiro.vuelve.a": "Your session has expired. Please log in again.",
   "main.url.invalida": "Invalid URL",
+  "main.web.requiere.js": "This page needs JavaScript to show its content; open it in Scrakk's Browser panel.",
   "main.usuario.invalido": "Invalid user",
   "main.utf.16.be": "UTF-16 BE",
   "main.utf.16.be.con.bom": "UTF-16 BE with BOM",

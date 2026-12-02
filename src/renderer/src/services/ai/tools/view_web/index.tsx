@@ -19,7 +19,7 @@ export const viewWebTool: Tool = {
   meta: {
     name: 'view_web',
     label: 'View web',
-    description: 'Fetch web page content',
+    description: 'Read a web page as agent-ready Markdown',
     type: 'browser',
     dangerLevel: 'low',
     enabledByDefault: true,

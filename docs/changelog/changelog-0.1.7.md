@@ -234,6 +234,11 @@ published are not edited. The file goes per version:
   search or stays local. Chromium's canonical `local://welcome/` is
   mapped back to the hidden `local:welcome`, so no tab ever shows a bogus
   `https://local:welcome`.
+- **The AI can read web pages with `view_web`.** The orphan tool is now
+  registered and delegates to the main process, where `webforai` converts the
+  fetched HTML into agent-ready Markdown (main content plus useful links) with
+  title/author/date metadata. Pages that need JavaScript to render return a
+  clear error instead of empty Markdown. `web_fetch` uses the same backend.
 - **The AI can list real browser tabs.** The previously orphan `list_browser_tabs`
   tool is registered and now reads the native view state, returning each tab's
   title, URL, internal id and which one is active. The chat card shows the

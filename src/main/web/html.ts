@@ -3,77 +3,63 @@
 // Licencia completa en LICENSE (Apache License 2.0).
 
 /**
- * HTML → markdown (versión mínima del `htmd` que usa scrakk-cli).
+ * HTML → Markdown para los tools web del proceso main.
  *
- * No pretende ser perfecto: saca script/style/nav/header/footer, conserva
- * títulos, links, listas y bloques de código, y colapsa el ruido para que el
- * modelo lea contenido útil.
+ * Usa `webforai` (Apache-2.0, TS puro, sin dependencias): extracción reader +
+ * modos de agente con los links útiles, code blocks, tablas y metadatos.
+ * El fetch y la protección SSRF siguen en `fetch.ts`; aquí sólo se convierte.
  */
 
-const DROP_BLOCKS = /<(script|style|noscript|template|svg|head|nav|footer|form|iframe)[\s\S]*?<\/\1>/gi
+import {
+  detectClientShell,
+  htmlToMarkdownWithMetadata,
+  presetExtractors,
+  stripScriptBodies,
+  type PageMetadata
+} from 'webforai'
 
-/**
- * `String.fromCodePoint` lanza `RangeError` con `&#99999999;` y con
- * surrogates, y ese throw abortaba el fetch entero. Una entidad inválida se
- * descarta en vez de tumbar la conversión.
- */
-function safeCodePoint(value: number): string {
-  if (!Number.isFinite(value) || value <= 0 || value > 0x10ffff) return ''
-  if (value >= 0xd800 && value <= 0xdfff) return ''
-  return String.fromCodePoint(value)
+export interface HtmlReadResult {
+  title: string
+  content: string
+  metadata: PageMetadata
+  /** SPA / anti-bot: no hay contenido útil sin un navegador que ejecute JS. */
+  isShell?: boolean
 }
 
-function decodeEntities(text: string): string {
-  return text
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&#(\d+);/g, (_m, code: string) => safeCodePoint(Number(code)))
-    .replace(/&#x([0-9a-f]+);/gi, (_m, code: string) => safeCodePoint(parseInt(code, 16)))
-}
-
-function stripTags(html: string): string {
-  return decodeEntities(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
-}
+/** Un documento grande con megabytes de inline script se poda antes de parsear. */
+const STRIP_SCRIPTS_OVER = 500_000
 
 function extractTitle(html: string): string {
   const match = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)
-  return match ? stripTags(match[1]) : ''
+  if (!match) return ''
+  return match[1]
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/\s+/g, ' ')
+    .trim()
 }
 
-/** Convierte el HTML principal a markdown legible. */
-export function htmlToMarkdown(html: string): { title: string; content: string } {
-  const title = extractTitle(html)
-  let body = html.replace(DROP_BLOCKS, ' ')
-  // Quedarse con el <body> si existe.
-  const bodyMatch = /<body[^>]*>([\s\S]*?)<\/body>/i.exec(body)
-  if (bodyMatch) body = bodyMatch[1]
+/**
+ * Convierte el HTML principal a markdown. Siempre en modo AGENT: el contenido
+ * más los enlaces que un agente necesita para seguir navegando.
+ */
+export function htmlToMarkdown(html: string, url?: string): HtmlReadResult {
+  const shell = detectClientShell(html)
+  if (shell.isShell) {
+    return { title: '', content: '', metadata: {}, isShell: true }
+  }
 
-  body = body
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(p|div|section|article|li|tr|h[1-6])>/gi, '\n')
-    .replace(/<li[^>]*>/gi, '- ')
-    .replace(/<h([1-6])[^>]*>/gi, (_m, level: string) => `${'#'.repeat(Number(level))} `)
-    .replace(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (_m, href: string, text: string) => {
-      const label = stripTags(text)
-      return label ? `[${label}](${href})` : ''
-    })
-    .replace(/<pre[^>]*>/gi, '\n```\n')
-    .replace(/<\/pre>/gi, '\n```\n')
-    .replace(/<code[^>]*>/gi, '`')
-    .replace(/<\/code>/gi, '`')
-    .replace(/<[^>]+>/g, ' ')
+  const source = html.length > STRIP_SCRIPTS_OVER ? stripScriptBodies(html) : html
+  const { markdown, metadata } = htmlToMarkdownWithMetadata(source, {
+    url,
+    extractors: presetExtractors('agent')
+  })
 
-  const content = decodeEntities(body)
-    .split('\n')
-    .map((line) => line.replace(/[ \t]+/g, ' ').trim())
-    .filter((line, index, lines) => line.length > 0 || (index > 0 && lines[index - 1].length > 0))
-    .join('\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim()
-
-  return { title, content }
+  return {
+    title: metadata.title ?? extractTitle(source),
+    content: markdown.trim(),
+    metadata
+  }
 }

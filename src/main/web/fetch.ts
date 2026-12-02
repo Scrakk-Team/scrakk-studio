@@ -156,12 +156,19 @@ export async function fetchUrl(rawUrl: string): Promise<WebFetchResponse> {
 
       let title = ''
       let content: string
+      let author: string | undefined
+      let published: string | undefined
+      let siteName: string | undefined
       if (/text\/markdown|text\/plain/i.test(contentType)) {
         content = text.trim()
       } else {
-        const converted = htmlToMarkdown(text)
+        const converted = htmlToMarkdown(text, current.toString())
+        if (converted.isShell) throw new Error(t('main.web.requiere.js'))
         title = converted.title
         content = converted.content
+        author = converted.metadata?.author
+        published = converted.metadata?.published
+        siteName = converted.metadata?.siteName
       }
 
       let truncated = false
@@ -170,7 +177,17 @@ export async function fetchUrl(rawUrl: string): Promise<WebFetchResponse> {
         truncated = true
       }
 
-      return { ok: true, url: rawUrl, finalUrl: response.url || current.toString(), title, content, truncated }
+      return {
+        ok: true,
+        url: rawUrl,
+        finalUrl: response.url || current.toString(),
+        title,
+        content,
+        truncated,
+        author,
+        published,
+        siteName
+      }
     }
 
     throw new Error(t('main.demasiados.redirects'))

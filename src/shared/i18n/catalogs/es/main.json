@@ -169,6 +169,7 @@
   "main.trust.mensaje": "El proyecto {root} define un language server que ejecuta un comando en esta máquina:\n\n{command}\n\nHabilitalo solo si confiás en este repositorio.",
   "main.trust.titulo": "Workspace no confiable",
   "main.url.invalida": "URL inválida",
+  "main.web.requiere.js": "Esta página necesita JavaScript para mostrar su contenido; ábrela en el panel Browser de Scrakk.",
   "main.usuario.invalido": "Usuario inválido",
   "main.utf.16.be": "UTF-16 BE",
   "main.utf.16.be.con.bom": "UTF-16 BE con BOM",

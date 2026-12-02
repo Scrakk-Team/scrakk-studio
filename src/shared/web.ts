@@ -47,6 +47,10 @@ export type WebFetchResponse =
       content: string
       /** true si se recortó por tamaño. */
       truncated: boolean
+      /** Metadatos de la página (webforai). */
+      author?: string
+      published?: string
+      siteName?: string
     }
   | { ok: false; error: string }
 
