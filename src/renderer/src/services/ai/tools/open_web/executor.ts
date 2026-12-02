@@ -9,9 +9,10 @@ export async function execute(args: Record<string, unknown>, _ctx: ToolContext):
   const url = typeof args.url === 'string' ? args.url.trim() : ''
   if (!url) return { success: false, content: 'Missing URL' }
 
-  const tab = openBrowserTab(url)
+  const focus = typeof args.focus === 'boolean' ? args.focus : true
+  const tab = openBrowserTab(url, focus)
   return {
     success: true,
-    content: `Opened ${tab.url} in a new browser tab (id: ${tab.id}).`
+    content: `Opened ${tab.url} in a new${focus ? ', focused' : ''} browser tab (id: ${tab.id}).`
   }
 }

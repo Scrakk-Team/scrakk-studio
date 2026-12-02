@@ -15,7 +15,11 @@ export const definition: ToolDefinition = {
     parameters: {
       type: 'object',
       properties: {
-        url: { type: 'string', description: 'URL or domain to open in the browser.' }
+        url: { type: 'string', description: 'URL or domain to open in the browser.' },
+        focus: {
+          type: 'boolean',
+          description: 'Whether to focus the new tab. Default: true.'
+        }
       },
       required: ['url']
     }

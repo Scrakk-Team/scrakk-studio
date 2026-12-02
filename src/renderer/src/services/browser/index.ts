@@ -82,10 +82,10 @@ export function createBrowserTab(url = BROWSER_WELCOME_URL): string {
  * Abre una URL en una pestaña NUEVA aunque el panel esté oculto: crea la vista
  * en el main y encola la tab para que el panel la muestre al montarse.
  */
-export function openBrowserTab(rawUrl: string): PendingBrowserTab {
+export function openBrowserTab(rawUrl: string, focus = true): PendingBrowserTab {
   const url = normalizeBrowserUrl(rawUrl)
   const id = createBrowserTab(url)
-  const tab: PendingBrowserTab = { id, url, activate: true }
+  const tab: PendingBrowserTab = { id, url, activate: focus }
   pending.push(tab)
   emit()
   return tab

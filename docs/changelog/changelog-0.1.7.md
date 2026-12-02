@@ -235,8 +235,9 @@ published are not edited. The file goes per version:
   mapped back to the hidden `local:welcome`, so no tab ever shows a bogus
   `https://local:welcome`.
 - **The AI can open pages with `open_web`.** It creates a real tab in the
-  native browser panel (even when the panel is hidden) and focuses it. The
-  companion `list_browser_tabs` tool now hides the internal welcome/blank tabs,
+  native browser panel (even when the panel is hidden); `focus: false` opens it
+  in the background instead of focusing it. The companion `list_browser_tabs`
+  tool now hides the internal welcome/blank tabs,
   so the model only sees pages it can actually use.
 - **The AI can read web pages with `view_web`.** The orphan tool is now
   registered and delegates to the main process, where `webforai` converts the
