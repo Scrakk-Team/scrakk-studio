@@ -225,6 +225,10 @@ published are not edited. The file goes per version:
   theme accent and a wide centred address/search field (no hardcoded shortcut
   tiles). The renderer pushes the active theme tokens over IPC so the page
   uses the same colours and radii.
+- **Favicons arrive through a dedicated IPC channel.** The main sends the URL
+  the moment `page-favicon-updated` fires, so the tab gets the real site icon
+  instead of the fallback browser glyph even if the general state update is
+  delayed.
 - **Favicons are applied to the tabs as soon as they arrive.** The icon lives
   in the tab spec (a new `icon` store event repaints the strip), and empty
   `data:,` favicons are discarded so a real site icon or the browser glyph is

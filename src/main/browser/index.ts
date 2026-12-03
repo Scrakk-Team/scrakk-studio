@@ -91,7 +91,11 @@ function wire(id: string, entry: Entry): void {
     const favicon = urls.find(
       (url) => /^https?:\/\//i.test(url) || (/^data:image\//i.test(url) && url.length > 64)
     )
-    if (favicon) patch(id, { favicon })
+    if (!favicon) return
+    patch(id, { favicon })
+    if (win && !win.isDestroyed()) {
+      win.webContents.send(BROWSER_IPC.favicon, { id, url: favicon })
+    }
   })
   wc.on('did-navigate', (_event, url) =>
     patch(id, {

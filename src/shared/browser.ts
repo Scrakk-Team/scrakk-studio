@@ -24,6 +24,8 @@ export const BROWSER_IPC = {
   setTheme: 'browser:set-theme',
   /** main → renderer: estado de todas las vistas. */
   state: 'browser:state',
+  /** main → renderer: favicon de una vista, nada más llegar. */
+  favicon: 'browser:favicon',
   /** main → renderer: el guest pidió abrir un link en una pestaña nueva. */
   newTabRequest: 'browser:new-tab-request'
 } as const
@@ -107,5 +109,6 @@ export interface BrowserApi {
   setPanelVisible: (visible: boolean) => void
   setTheme: (theme: BrowserTheme) => void
   onState: (callback: (state: BrowserViewState[]) => void) => () => void
+  onFavicon: (callback: (id: string, url: string) => void) => () => void
   onNewTabRequest: (callback: (url: string) => void) => () => void
 }

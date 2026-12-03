@@ -23,6 +23,7 @@ import { usePanelTitle } from '@features/layout'
 import {
   activateBrowserTab,
   browserActiveId,
+  browserFavicon,
   browserGoBack,
   browserGoForward,
   browserReload,
@@ -104,7 +105,8 @@ export function BrowserPanel(): JSX.Element {
     if (!strip) return
     for (const tab of browserState()) {
       const label = labelOf(tab.title, tab.url)
-      const icon = tab.favicon ? faviconIcon(tab.favicon) : undefined
+      const favicon = tab.favicon ?? browserFavicon(tab.id)
+      const icon = favicon ? faviconIcon(favicon) : undefined
       if (!strip.tabs.some((t) => t.id === tab.id)) {
         tabsStore.spawnTab(
           STRIP,
@@ -260,7 +262,7 @@ export function BrowserPanel(): JSX.Element {
         <TabStrip
           stripId={STRIP}
           iconFor={(tab) => {
-            const favicon = browserTab(tab.id)?.favicon
+            const favicon = browserFavicon(tab.id) ?? browserTab(tab.id)?.favicon
             return favicon ? faviconIcon(favicon) : BrowserTabIcon
           }}
           onActivate={handleActivate}

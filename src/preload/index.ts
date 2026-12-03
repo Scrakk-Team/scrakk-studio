@@ -755,6 +755,13 @@ const api: WindowApi = {
       const listener = (_event: IpcRendererEvent, url: string): void => callback(url)
       ipcRenderer.on(BROWSER_IPC.newTabRequest, listener)
       return () => ipcRenderer.removeListener(BROWSER_IPC.newTabRequest, listener)
+    },
+    onFavicon: (callback) => {
+      const listener = (_event: IpcRendererEvent, payload: { id: string; url: string }): void => {
+        callback(payload.id, payload.url)
+      }
+      ipcRenderer.on(BROWSER_IPC.favicon, listener)
+      return () => ipcRenderer.removeListener(BROWSER_IPC.favicon, listener)
     }
   }
 }

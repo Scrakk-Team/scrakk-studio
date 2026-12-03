@@ -26,6 +26,7 @@ export interface PendingBrowserTab {
 }
 
 let state: BrowserViewState[] = []
+const faviconById = new Map<string, string>()
 let pending: PendingBrowserTab[] = []
 let lastActiveId: string | null = null
 let installed = false
@@ -54,6 +55,10 @@ export function browserState(): BrowserViewState[] {
 
 export function browserTab(id: string): BrowserViewState | undefined {
   return state.find((tab) => tab.id === id)
+}
+
+export function browserFavicon(id: string): string | undefined {
+  return faviconById.get(id)
 }
 
 export function browserActiveId(): string | null {
@@ -149,6 +154,13 @@ export function installBrowserBridge(): () => void {
 
   const offState = api.browser.onState((next) => {
     state = next
+    for (const tab of next) {
+      if (tab.favicon) faviconById.set(tab.id, tab.favicon)
+    }
+    emit()
+  })
+  const offFavicon = api.browser.onFavicon((id, url) => {
+    faviconById.set(id, url)
     emit()
   })
   const offNewTab = api.browser.onNewTabRequest((url) => {
@@ -162,6 +174,7 @@ export function installBrowserBridge(): () => void {
 
   return () => {
     offState()
+    offFavicon()
     offNewTab()
     offThemes()
     installed = false
