@@ -17,7 +17,8 @@
  */
 
 import { getEditorFiles } from './editorBus'
-import { getFileSession } from './fileSession'
+import { getFileSession, hasFileSession } from './fileSession'
+import { getProvidedContent } from './providedContent'
 import { writeEncoded, getDocumentEncoding, notifyEncodingListeners } from '@services/encodings'
 import { notifyLspDocumentSaved } from '@services/lsp'
 import { invalidateLspSymbolNames } from './definitionNavigation'
@@ -30,6 +31,10 @@ export interface SaveResult {
 
 /** Guarda UN archivo con SU encoding/EOL registrados. */
 export async function saveFileByPath(path: string): Promise<SaveResult> {
+  if (getProvidedContent(path)?.readOnly) {
+    return { ok: false, error: 'El archivo es de sólo lectura' }
+  }
+  if (!hasFileSession(path)) return { ok: false, error: 'Buffer no disponible' }
   const session = getFileSession(path)
   const revision = session.getRevision()
   const text = session.getText()
@@ -76,6 +81,10 @@ export async function saveActiveFileWith(
 ): Promise<SaveResult> {
   const { activePath } = getEditorFiles()
   if (!activePath) return { ok: false, error: 'Sin archivo activo' }
+  if (getProvidedContent(activePath)?.readOnly) {
+    return { ok: false, error: 'El archivo es de sólo lectura' }
+  }
+  if (!hasFileSession(activePath)) return { ok: false, error: 'Buffer no disponible' }
 
   const session = getFileSession(activePath)
   const revision = session.getRevision()

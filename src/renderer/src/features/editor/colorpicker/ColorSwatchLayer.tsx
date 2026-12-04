@@ -51,6 +51,8 @@ export function ColorSwatchLayer({ filePath, paneId }: ColorSwatchLayerProps): J
 
   // Tokens que publica el motor.
   useEffect(() => {
+    setTokens([])
+    setPicker(null)
     const onTokens = (event: Event): void => {
       const detail = (event as CustomEvent<ColorTokensDetail>).detail
       if (!detail || detail.path !== filePath) return
@@ -72,11 +74,14 @@ export function ColorSwatchLayer({ filePath, paneId }: ColorSwatchLayerProps): J
     return () => window.removeEventListener('pointerdown', onDown, true)
   }, [picker])
 
-  // Escape → cerrar.
+  // Escape → cancelar y restaurar el color original.
   useEffect(() => {
     if (!picker) return
     const onKey = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') setPicker(null)
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        cancel()
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -164,8 +169,8 @@ export function ColorSwatchLayer({ filePath, paneId }: ColorSwatchLayerProps): J
         <div data-color-picker="panel">
           <ColorPickerPanel
             color={picker.color}
-            left={Math.min(picker.x + 8, window.innerWidth - 226 - 8)}
-            top={Math.min(picker.y + 8, window.innerHeight - 336 - 8)}
+            left={Math.max(8, Math.min(picker.x + 8, window.innerWidth - 226 - 8))}
+            top={Math.max(8, Math.min(picker.y + 8, window.innerHeight - 336 - 8))}
             onChange={scheduleWrite}
             onApply={confirm}
             onCancel={cancel}

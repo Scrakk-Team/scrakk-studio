@@ -43,18 +43,21 @@ export async function activeFileText(path: string): Promise<string | null> {
 }
 
 /**
- * Resuelve con el ÁRBOL, dentro del archivo activo (`locals.scm` y `tags.scm`).
- * `null` = el lenguaje no tiene datos o no hay definición para ese nombre.
+ * Resuelve con el ÁRBOL, dentro del archivo dado (o el activo si se omite),
+ * usando `locals.scm` y `tags.scm`. `null` = sin datos o sin definición.
  */
-export async function resolveTreeTarget(position: {
-  line: number
-  col: number
-}): Promise<DefinitionTarget | null> {
-  const { activePath } = getEditorFiles()
-  if (!activePath) return null
-  const syntax = getDynamicSyntax(activePath)
+export async function resolveTreeTarget(
+  position: {
+    line: number
+    col: number
+  },
+  path?: string
+): Promise<DefinitionTarget | null> {
+  const targetPath = path ?? getEditorFiles().activePath
+  if (!targetPath) return null
+  const syntax = getDynamicSyntax(targetPath)
   if (!syntax) return null
-  const text = await activeFileText(activePath)
+  const text = await activeFileText(targetPath)
   if (text === null) return null
   const name = wordAt(text, position.line, position.col)
   if (name.length === 0) return null
@@ -64,14 +67,14 @@ export async function resolveTreeTarget(position: {
       line: position.line,
       column: position.col
     })
-    if (local) return { path: activePath, line: local.line, column: local.column }
+    if (local) return { path: targetPath, line: local.line, column: local.column }
   }
 
   const symbol = resolveSymbolDefinition(syntax.symbols, name, {
     line: position.line,
     column: position.col
   })
-  if (symbol) return { path: activePath, line: symbol.line, column: 0 }
+  if (symbol) return { path: targetPath, line: symbol.line, column: 0 }
   return null
 }
 
@@ -158,18 +161,24 @@ export function invalidateLspSymbolNames(path?: string): void {
   else lspSymbolNames.clear()
 }
 
+/** Convierte una URI `file://` de LSP en ruta local (incluyendo Windows `file:///C:/...`). */
+export function fileUriToPath(uri: string): string {
+  const decoded = decodeURIComponent(uri.replace(/^file:\/\//i, ''))
+  return /^\/[A-Za-z]:\//.test(decoded) ? decoded.slice(1) : decoded
+}
+
 /** Resuelve con el árbol y cae al LSP si el árbol no sabe. */
 export async function resolveDefinitionTarget(
   path: string,
   position: { line: number; col: number }
 ): Promise<DefinitionTarget | null> {
-  const tree = await resolveTreeTarget(position)
+  const tree = await resolveTreeTarget(position, path)
   if (tree) return tree
 
   const locations = await lspGoToDefinition(path, position.line, position.col)
   const first = locations[0]
   if (!first) return null
-  const targetPath = decodeURIComponent(first.uri.replace(/^file:\/\//, ''))
+  const targetPath = fileUriToPath(first.uri)
   return {
     path: targetPath,
     line: first.range?.start?.line ?? 0,
@@ -177,7 +186,7 @@ export async function resolveDefinitionTarget(
   }
 }
 
-/** Lleva al destino: mismo archivo mueve el cursor; otro abre la tab. */
+/** Lleva al destino: mismo archivo mueve el cursor; otro abre la tab y revela la línea. */
 export function goToDefinitionTarget(target: DefinitionTarget): void {
   const { activePath } = getEditorFiles()
   if (activePath && target.path === activePath) {
@@ -186,6 +195,18 @@ export function goToDefinitionTarget(target: DefinitionTarget): void {
   }
   openFileInEditor(target.path, target.path.split(/[/\\]/).pop() ?? target.path)
   activateFile(target.path)
+  let attempts = 0
+  const tryReveal = (): void => {
+    if (revealInnertaPosition(target.path, target.line, target.column, true)) return
+    if (++attempts < 30 && typeof setTimeout === 'function') {
+      setTimeout(tryReveal, 50)
+    }
+  }
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(tryReveal)
+  } else {
+    tryReveal()
+  }
 }
 
 /** Columnas [inicio, fin) de la palabra en (line, col) — para subrayar. */

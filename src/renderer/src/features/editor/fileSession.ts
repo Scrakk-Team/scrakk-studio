@@ -58,6 +58,8 @@ class FileSessionImpl implements FileSession {
   private loading = false
   /** Texto de una sesión que venía de un panel viejo (mover la tab). */
   private carriedText: string | null = null
+  /** Estado dirty de una sesión movida entre paneles (evita perder cambios sin guardar). */
+  private carriedDirty = false
 
   private dirty = false
   private dirtyListeners = new Set<(dirty: boolean) => void>()
@@ -76,8 +78,12 @@ class FileSessionImpl implements FileSession {
     if (this.engine && this.engine !== engine) {
       const previous = this.engine
       const previousPane = this.paneId
+      const wasDirty = this.isDirty()
       const text = previous.fileSessionText(this.path)
-      if (typeof text === 'string') this.carriedText = text
+      if (typeof text === 'string') {
+        this.carriedText = text
+        this.carriedDirty = wasDirty
+      }
       previous.dropFileSession(this.path)
       // Si el panel anterior quedó sin archivos, se libera su módulo (GL +
       // WASM): antes quedaba vivo para siempre y el drag acumulaba motores.
@@ -97,21 +103,35 @@ class FileSessionImpl implements FileSession {
    */
   rekey(newPath: string): void {
     if (newPath === this.path) return
+    const oldPath = this.path
     const engine = this.engine
-    if (engine) {
-      engine.renameSession(this.path, newPath)
-      const text = engine.fileSessionText(this.path)
-      const wasDirty = this.dirty || engine.fileSessionDirty(this.path)
-      engine.dropFileSession(this.path)
-      if (typeof text === 'string') {
-        engine.createFileSession(newPath, text)
-        if (!wasDirty) {
-          engine.markFileSessionClean(newPath, engine.fileSessionRevision(newPath) ?? 0)
-        }
-      }
-    }
     // `path` es readonly para los consumidores; acá lo re-asignamos a propósito.
     ;(this as { path: string }).path = newPath
+    this.lastContentRevision = -1
+    if (engine) {
+      const previousActive = engine.currentFileSessionId()
+      const wasActive = previousActive === oldPath
+      const text = engine.fileSessionText(oldPath)
+      const wasDirty = this.dirty || engine.fileSessionDirty(oldPath) === true
+      engine.dropFileSession(oldPath)
+      if (typeof text === 'string') {
+        void Promise.resolve(engine.createFileSession(newPath, text)).then(() => {
+          if (this.engine !== engine || this.path !== newPath || !engine.hasFileSession(newPath)) return
+          if (wasDirty) {
+            engine.markFileSessionClean(newPath, -1)
+            this.setDirty(true)
+          } else {
+            const revision = engine.fileSessionRevision(newPath) ?? 0
+            engine.markFileSessionClean(newPath, revision)
+            this.setDirty(false)
+          }
+          // Si la tab renombrada no era la activa, devolver el foco a la anterior.
+          if (!wasActive && previousActive && engine.hasFileSession(previousActive)) {
+            engine.activateFileSession(previousActive)
+          }
+        })
+      }
+    }
     this.subscribeEngine()
   }
 
@@ -178,8 +198,10 @@ class FileSessionImpl implements FileSession {
     if (this.loading) return
     this.loading = true
     try {
+      const carriedDirty = this.carriedDirty
       let text: string | null = this.carriedText
       this.carriedText = null
+      this.carriedDirty = false
       if (text === null && provided) {
         text = provided.text
       }
@@ -208,11 +230,21 @@ class FileSessionImpl implements FileSession {
       diag('ensureSession: createFileSession start', this.path)
       await engine.createFileSession(this.path, text ?? '')
       diag('ensureSession: createFileSession done', this.path)
+      if (!this.engine || this.engine !== engine || !engine.hasFileSession(this.path)) {
+        diag('ensureSession: session dropped during load', this.path)
+        return
+      }
       this.applyReadOnly(engine, provided)
-      // Recién cargado = limpio.
-      const revision = engine.fileSessionRevision(this.path) ?? 0
-      engine.markFileSessionClean(this.path, revision)
-      this.setDirty(false)
+      if (carriedDirty) {
+        // Tab movida entre paneles con cambios sin guardar: conservar dirty.
+        engine.markFileSessionClean(this.path, -1)
+        this.setDirty(true)
+      } else {
+        // Recién cargado = limpio.
+        const revision = engine.fileSessionRevision(this.path) ?? 0
+        engine.markFileSessionClean(this.path, revision)
+        this.setDirty(false)
+      }
       diag('ensureSession: done', this.path)
     } catch (err) {
       // Lectura fallida: la sesión queda vacía — ahora con log.
@@ -276,6 +308,7 @@ class FileSessionImpl implements FileSession {
     releasePaneEngineIfEmpty(this.paneId)
     this.engine = null
     this.carriedText = null
+    this.carriedDirty = false
     this.dirtyListeners.clear()
     this.contentListeners.clear()
     sessions.delete(this.path)
