@@ -31,6 +31,13 @@ const SEVERITY_DOT: Record<NotificationSeverity, string> = {
   error: styles.dotError
 }
 
+const SEVERITY_ICON: Record<NotificationSeverity, string> = {
+  info: 'info',
+  success: 'check',
+  warn: 'alert',
+  error: 'x'
+}
+
 function timeAgo(epochMs: number): string {
   const seconds = Math.max(0, Math.floor((Date.now() - epochMs) / 1000))
   if (seconds < 10) return 'ahora'
@@ -45,12 +52,16 @@ function timeAgo(epochMs: number): string {
 function ActiveRow({ notification }: { notification: AppNotification }): JSX.Element {
   return (
     <div className={[styles.row, SEVERITY_DOT[notification.severity]].join(' ')}>
+      <span className={styles.rowIcon} aria-hidden="true">
+        <ProductIcon id={SEVERITY_ICON[notification.severity]} size={13} />
+      </span>
       <div className={styles.rowMain}>
         <span className={styles.rowTitle}>{notification.title}</span>
         {notification.message ? (
           <p className={styles.rowMessage}>{notification.message}</p>
         ) : null}
         <span className={styles.rowMeta}>
+          <span className={styles.activeDot} aria-hidden="true" />
           activa
           {notification.createdAt ? ` · ${timeAgo(notification.createdAt)}` : ''}
         </span>
@@ -70,6 +81,9 @@ function ActiveRow({ notification }: { notification: AppNotification }): JSX.Ele
 function HistoryRow({ entry }: { entry: NotificationHistoryEntry }): JSX.Element {
   return (
     <div className={[styles.row, styles.rowPast, SEVERITY_DOT[entry.severity]].join(' ')}>
+      <span className={styles.rowIcon} aria-hidden="true">
+        <ProductIcon id={SEVERITY_ICON[entry.severity]} size={13} />
+      </span>
       <div className={styles.rowMain}>
         <span className={styles.rowTitle}>{entry.title}</span>
         {entry.message ? <p className={styles.rowMessage}>{entry.message}</p> : null}
@@ -111,7 +125,12 @@ export function NotificationsHistoryPanel(): JSX.Element {
       {/* Cabecera propia (el spec va con hideHeader): el paginador queda
           alineado con el título, igual que en el historial de workspaces. */}
       <div className={styles.header}>
-        <span className={styles.headerTitle}>{t('statusbar.notificaciones')}</span>
+        <div className={styles.headerLeft}>
+          <span className={styles.headerTitle}>{t('statusbar.notificaciones')}</span>
+          {active.length > 0 ? (
+            <span className={styles.headerBadge}>{active.length}</span>
+          ) : null}
+        </div>
         {pageCount > 1 ? (
           <div className={styles.pager}>
             <button
@@ -140,7 +159,12 @@ export function NotificationsHistoryPanel(): JSX.Element {
       </div>
 
       {visible.length === 0 ? (
-        <p className={styles.empty}>{t('features.sin.notificaciones.todavia')}</p>
+        <div className={styles.empty}>
+          <span className={styles.emptyIcon} aria-hidden="true">
+            <ProductIcon id="bell" size={16} />
+          </span>
+          <span>{t('features.sin.notificaciones.todavia')}</span>
+        </div>
       ) : null}
 
       <div className={styles.list}>

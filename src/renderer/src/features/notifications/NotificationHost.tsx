@@ -18,12 +18,12 @@ import styles from './NotificationHost.module.css'
 import { t } from '@core/i18n'
 const CORNERS: NotificationCorner[] = ['tl', 'tr', 'bl', 'br']
 
-function severityIcon(severity: string): string {
+function severityIconId(severity: string): string {
   switch (severity) {
-    case 'success': return '✓'
-    case 'warn': return '⚠'
-    case 'error': return '✕'
-    default: return 'ℹ'
+    case 'success': return 'check'
+    case 'warn': return 'alert'
+    case 'error': return 'x'
+    default: return 'info'
   }
 }
 
@@ -64,7 +64,7 @@ export function NotificationHost(): JSX.Element {
                 >
                   <div className={styles.header}>
                     <span className={styles.severityIcon} aria-hidden="true">
-                      {severityIcon(notification.severity)}
+                      <ProductIcon id={severityIconId(notification.severity)} size={13} />
                     </span>
                     <span className={styles.title}>{notification.title}</span>
                     <button
@@ -73,7 +73,7 @@ export function NotificationHost(): JSX.Element {
                       aria-label={t('features.cerrar.notificacion')}
                       onClick={() => notificationRegistry.dismiss(notification.id)}
                     >
-                      <ProductIcon id="x" size={10} />
+                      <ProductIcon id="x" size={11} />
                     </button>
                   </div>
 
@@ -108,7 +108,12 @@ export function NotificationHost(): JSX.Element {
                         <button
                           key={index}
                           type="button"
-                          className={styles.actionBtn}
+                          className={[
+                            styles.actionBtn,
+                            index === 0 ? styles.actionBtnPrimary : null
+                          ]
+                            .filter(Boolean)
+                            .join(' ')}
                           onClick={() => {
                             action.run()
                             notificationRegistry.dismiss(notification.id)
