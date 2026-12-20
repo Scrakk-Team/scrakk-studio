@@ -1,15 +1,15 @@
 {
   "id": "opencode-ai",
-  "name": "OpenCode AI",
+  "name": "OpenCode Old Web",
   "version": "0.1.0",
   "author": "Scrakk Studio",
-  "description": "Tema OpenCode AI — builtin (contribution themes).",
+  "description": "Tema OpenCode Old Web — builtin (contribution themes).",
   "engine": ">=0.1.0",
   "contributes": {
     "themes": [
       {
         "id": "opencode-ai",
-        "name": "OpenCode AI",
+        "name": "OpenCode Old Web",
         "type": "dark",
         "path": "./theme.json"
       }

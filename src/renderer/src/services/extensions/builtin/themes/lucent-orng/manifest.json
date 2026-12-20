@@ -1,0 +1,18 @@
+{
+  "id": "lucent-orng",
+  "name": "Lucent Orng",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema Lucent Orng — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "lucent-orng",
+        "name": "Lucent Orng",
+        "type": "dark",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

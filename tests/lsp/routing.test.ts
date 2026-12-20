@@ -51,6 +51,16 @@ describe('nearestRoot', () => {
     }
   })
 
+  it('soporta markers con glob (*.tf) — Terraform sin .terraform', async () => {
+    await fs.writeFile(path.join(projectDir!, 'main.tf'), '')
+    const root = await nearestRoot(
+      path.join(projectDir!, 'main.tf'),
+      projectDir!,
+      ['*.tf']
+    )
+    expect(root).toBe(projectDir)
+  })
+
   it('devuelve null si no hay ningún marker', async () => {
     const file = path.join(projectDir!, 'main.rs')
     await fs.writeFile(file, '')
@@ -122,6 +132,46 @@ describe('resolveServers (multi-server)', () => {
     const unknown = path.join(projectDir!, 'file.zzz')
     await fs.writeFile(unknown, '')
     expect(await resolveServers({ a: serverWith('.ts', 'ts') }, projectDir!, unknown, () => undefined)).toEqual([])
+  })
+
+  it('matchea archivos SIN extensión por nombre (Dockerfile)', async () => {
+    const file = path.join(projectDir!, 'Dockerfile')
+    await fs.writeFile(file, '')
+
+    // Las configs normalizan la clave como `.dockerfile` (punto + minúsculas).
+    const matches = await resolveServers(
+      { dockerfile: serverWith('.dockerfile', 'dockerfile') },
+      projectDir!,
+      file,
+      () => undefined
+    )
+    expect(matches.map((m) => m.serverName)).toEqual(['dockerfile'])
+  })
+
+  it('matchea por nombre completo con punto (CMakeLists.txt)', async () => {
+    const file = path.join(projectDir!, 'CMakeLists.txt')
+    await fs.writeFile(file, '')
+
+    const matches = await resolveServers(
+      { cmake: serverWith('.cmakelists.txt', 'cmake') },
+      projectDir!,
+      file,
+      () => undefined
+    )
+    expect(matches.map((m) => m.serverName)).toEqual(['cmake'])
+  })
+
+  it('también acepta la clave sin punto si la config no la normalizó', async () => {
+    const file = path.join(projectDir!, 'Dockerfile')
+    await fs.writeFile(file, '')
+
+    const matches = await resolveServers(
+      { dockerfile: serverWith('dockerfile', 'dockerfile') },
+      projectDir!,
+      file,
+      () => undefined
+    )
+    expect(matches).toHaveLength(1)
   })
 })
 

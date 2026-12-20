@@ -1,0 +1,18 @@
+{
+  "id": "catppuccin-frappe-light",
+  "name": "Catppuccin Frappe Light",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema Catppuccin Frappe Light — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "catppuccin-frappe-light",
+        "name": "Catppuccin Frappe Light",
+        "type": "light",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

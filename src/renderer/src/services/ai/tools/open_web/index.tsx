@@ -7,6 +7,7 @@ import { definition } from './definition'
 import { execute } from './executor'
 import { permissions } from './permissions'
 import { prompt } from './prompt'
+import { OpenWebModal } from './modal'
 
 export const openWebTool: Tool = {
   name: 'open_web',
@@ -21,7 +22,8 @@ export const openWebTool: Tool = {
     dangerLevel: 'safe',
     enabledByDefault: true,
     icon: 'globe',
-    headerArgKey: 'url'
+    headerArgKey: 'url',
+    modal: OpenWebModal
   },
   execute
 }

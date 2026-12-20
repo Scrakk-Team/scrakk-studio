@@ -17,6 +17,7 @@ import {
   resolveManagedCommand,
   managedBinDir,
   managedNpmDir,
+  managedPythonDir,
   safeArchivePath
 } from '../../src/main/lsp/install'
 import { scanWorkspaceExtensions } from '../../src/main/lsp/manager'
@@ -65,6 +66,11 @@ describe('buildInstallCommand', () => {
     expect(buildInstallCommand({ kind: 'dotnet', package: 'csharp-ls' }).args).toEqual(['tool', 'install', '-g', 'csharp-ls'])
   })
 
+  it('python y eclipse no se arman como argv (los maneja install)', () => {
+    expect(buildInstallCommand({ kind: 'python', package: 'cmake-language-server' }).cmd).toBe('install')
+    expect(buildInstallCommand({ kind: 'eclipse', product: 'jdtls' }).cmd).toBe('install')
+  })
+
   it('custom pasa el argv tal cual', () => {
     const cmd = buildInstallCommand({ kind: 'custom', cmd: ['pip', 'install', 'python-lsp-server'] })
     expect(cmd.cmd).toBe('pip')
@@ -84,12 +90,56 @@ describe('downloadsDisabled (opt-out global)', () => {
 })
 
 describe('resolveManagedCommand', () => {
-  it('encuentra binarios en ~/.scrakk/lsp/bin y npm/bin', async () => {
+  it('encuentra binarios ejecutables en ~/.scrakk/lsp/bin y npm/bin', async () => {
     await fs.mkdir(managedBinDir(), { recursive: true })
-    await fs.writeFile(path.join(managedBinDir(), 'myserver'), '#!/bin/sh\n')
+    const bin = path.join(managedBinDir(), 'myserver')
+    await fs.writeFile(bin, '#!/bin/sh\n')
+    if (process.platform !== 'win32') await fs.chmod(bin, 0o755)
 
-    expect(await resolveManagedCommand('myserver')).toBe(path.join(managedBinDir(), 'myserver'))
+    expect(await resolveManagedCommand('myserver')).toBe(bin)
     expect(await resolveManagedCommand('nope')).toBeNull()
+  })
+
+  it('encuentra binarios del venv gestionado de Python', async () => {
+    const dir = process.platform === 'win32' ? 'Scripts' : 'bin'
+    const bin = path.join(managedPythonDir(), dir, process.platform === 'win32' ? 'fake.exe' : 'fake')
+    await fs.mkdir(path.dirname(bin), { recursive: true })
+    await fs.writeFile(bin, '')
+    if (process.platform !== 'win32') await fs.chmod(bin, 0o755)
+
+    expect(await resolveManagedCommand('fake')).toBe(bin)
+  })
+
+  it('ignora un archivo que existe pero no es ejecutable', async () => {
+    if (process.platform === 'win32') return
+    await fs.mkdir(managedBinDir(), { recursive: true })
+    const bin = path.join(managedBinDir(), 'noexec')
+    await fs.writeFile(bin, '#!/bin/sh\n')
+    await fs.chmod(bin, 0o644)
+
+    expect(await resolveManagedCommand('noexec')).toBeNull()
+  })
+})
+
+describe('withManagedTypeScript', () => {
+  it('inyecta tsserver.path solo para npm gestionado con typescript al lado', async () => {
+    const check = async (): Promise<typeof import('../../src/main/lsp/install')> =>
+      await import('../../src/main/lsp/install')
+    const { withManagedTypeScript, managedNpmDir } = await check()
+
+    const outside = withManagedTypeScript({ command: '/usr/bin/tsls', extensions: {} })
+    expect(outside.initializationOptions).toBeUndefined()
+
+    const tsLib = path.join(managedNpmDir(), 'node_modules', 'typescript', 'lib')
+    await fs.mkdir(tsLib, { recursive: true })
+    await fs.writeFile(path.join(tsLib, 'tsserver.js'), '')
+
+    const inside = withManagedTypeScript({
+      command: path.join(managedNpmDir(), 'node_modules', '.bin', 'typescript-language-server'),
+      extensions: {}
+    })
+    expect(inside.initializationOptions).toEqual({ tsserver: { path: tsLib } })
+    expect(inside.env?.TSSERVER_PATH).toBe(tsLib)
   })
 })
 
@@ -158,6 +208,15 @@ describe('scanWorkspaceExtensions (gate de instalación)', () => {
     // node_modules NO se escanea → .mockts ausente; .py presente.
     expect(found!.has('.py')).toBe(true)
     expect(found!.has('.mockts')).toBe(false)
+  })
+
+  it('detecta nombres completos (Dockerfile, CMakeLists.txt)', async () => {
+    await fs.writeFile(path.join(projectDir!, 'Dockerfile'), '')
+    await fs.writeFile(path.join(projectDir!, 'CMakeLists.txt'), '')
+
+    const found = await scanWorkspaceExtensions(projectDir!)
+    expect(found!.has('.dockerfile')).toBe(true)
+    expect(found!.has('.cmakelists.txt')).toBe(true)
   })
 })
 

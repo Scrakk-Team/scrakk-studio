@@ -84,7 +84,7 @@ describe('parseLspServerConfig', () => {
 
   it('defaults de timeouts vía helpers del contrato compartido', () => {
     const bare = parseLspServerConfig({ command: 'x' }, 'x')!
-    expect(startupTimeoutMs(bare)).toBe(15_000)
+    expect(startupTimeoutMs(bare)).toBe(45_000)
     expect(shutdownTimeoutMs(bare)).toBe(5_000)
     expect(maxRestarts(bare)).toBe(3)
   })

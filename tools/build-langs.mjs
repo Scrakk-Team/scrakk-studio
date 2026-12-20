@@ -25,7 +25,7 @@
  */
 
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -76,7 +76,11 @@ function readLanguages() {
   return out
 }
 
-const registry = JSON.parse(readFileSync(join(ENGINE, 'deps', 'languages.json'), 'utf8'))
+// `--pack-only` recompone el manifiesto desde `langs/<id>/manifest.json`; no
+// necesita el checkout del motor ni su catálogo de repos.
+const registry = PACK_ONLY
+  ? { languages: [] }
+  : JSON.parse(readFileSync(join(ENGINE, 'deps', 'languages.json'), 'utf8'))
 const repoByName = new Map(registry.languages.map((l) => [l.name, l.repoName]))
 
 /**
@@ -125,6 +129,13 @@ function writePackManifest() {
       id: decl.id,
       aliases: decl.aliases ?? [decl.id],
       extensions: decl.extensions ?? [],
+      // Asociaciones que NO son extensión (Dockerfile, CMakeLists.txt,
+      // lich.toml). Antes el pack las perdía y esos archivos no se pintaban
+      // por el parser dinámico aunque `languages.ts` sí los conociera.
+      ...(decl.filenames?.length ? { filenames: decl.filenames } : {}),
+      ...(decl.filenamePatterns?.length ? { filenamePatterns: decl.filenamePatterns } : {}),
+      ...(decl.firstLine ? { firstLine: decl.firstLine } : {}),
+      ...(decl.configuration ? { configuration: decl.configuration } : {}),
       grammars: [
         {
           kind: 'treeSitter',
@@ -143,6 +154,8 @@ function writePackManifest() {
     version: '1.0.0',
     author: 'scrakk-grammar',
     description: 'Gramáticas tree-sitter, una por lenguaje, cargadas on-demand.',
+    // El pack NO se lista como extensión instalable: es la línea base del IDE.
+    hidden: true,
     contributes: { languages }
   }
   writeFileSync(join(OUT, 'manifest.json'), `${JSON.stringify(pack, null, 2)}\n`)
@@ -159,6 +172,21 @@ console.log(`${targets.length} lenguajes → ${OUT}\n`)
 let ok = 0
 let fail = 0
 for (const target of targets) {
+  // Lenguajes PREBUILT (p. ej. `lich`): su fuente no está en
+  // `$ENGINE/deps/languages`, pero su carpeta ya está en `langs/<id>/`.
+  // No se recompilan: se conservan tal cual.
+  const sourceDir = join(LANGS_SRC, target.dir)
+  if (!existsSync(sourceDir)) {
+    if (existsSync(join(OUT, target.id, 'manifest.json'))) {
+      ok += 1
+      console.log(`  KEEP  ${target.id} (prebuilt, sin fuente en el motor)`)
+      continue
+    }
+    fail += 1
+    console.log(`  FALLO ${target.id}: no existe ${sourceDir}`)
+    continue
+  }
+
   const args = [
     join(ROOT, 'tools', 'grammar.mjs'),
     join(LANGS_SRC, target.dir),

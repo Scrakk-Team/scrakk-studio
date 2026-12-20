@@ -5,11 +5,9 @@
 /**
  * ToggleSwitch — interruptor con role="switch", USADO POR TODA LA APP.
  *
- * Track (--radius-sm) + thumb (--radius-xs): ambos radios vienen del tema
- * activo (incluidos los temas `rect`), así el switch cambia con el resto del
- * chrome y todos los switches de Scrakk mantienen el mismo estilo.
- * Encendido = acento de la app; apagado = superficie con borde.
- * Accesible por teclado (es un <button> nativo) y con foco visible.
+ * Track compacto con relieve (degradado + anillo de 0.5px) y thumb que se
+ * ensancha al apuntar, al estilo del switch de OpenCode. Encendido = acento
+ * de la app. Accesible por teclado (es un <button> nativo) y con foco visible.
  */
 
 import type { JSX } from 'react'

@@ -16,6 +16,9 @@
           ".docker",
           ".containerfile"
         ],
+        "filenames": [
+          "Dockerfile"
+        ],
         "grammars": [
           {
             "kind": "treeSitter",

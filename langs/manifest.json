@@ -100,6 +100,9 @@
           ".cmake",
           ".cmakelists.txt"
         ],
+        "filenames": [
+          "CMakeLists.txt"
+        ],
         "grammars": [
           {
             "kind": "treeSitter",
@@ -212,6 +215,9 @@
           ".dockerfile",
           ".docker",
           ".containerfile"
+        ],
+        "filenames": [
+          "Dockerfile"
         ],
         "grammars": [
           {
@@ -496,6 +502,37 @@
             ],
             "abi": "tree-sitter-abi-14",
             "sha256": "8104ba60875f47f9cda8248af7c550d9c27f72bf4e65a17d6b90ad336d22fda3"
+          }
+        ]
+      },
+      {
+        "id": "lich",
+        "aliases": [
+          "Lich",
+          "lich"
+        ],
+        "extensions": [
+          ".lich"
+        ],
+        "filenames": [
+          "lich.toml"
+        ],
+        "grammars": [
+          {
+            "kind": "treeSitter",
+            "parser": "lich/grammars/lich.wasm",
+            "queries": [
+              "lich/queries/highlights.scm",
+              "lich/queries/injections.scm",
+              "lich/queries/locals.scm",
+              "lich/queries/tags.scm",
+              "lich/queries/folds.scm",
+              "lich/queries/indents.scm",
+              "lich/queries/textobjects.scm",
+              "lich/queries/rainbows.scm"
+            ],
+            "abi": "tree-sitter-abi-15",
+            "sha256": "a425989d446a629839e0d4f1a57ee779414bc25733e31eda458063050e9adea9"
           }
         ]
       },

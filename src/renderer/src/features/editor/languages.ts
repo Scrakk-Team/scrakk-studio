@@ -27,6 +27,11 @@
  *
  * Los alias (`json5`, `scss`, `xhtml`…) apuntan al id del motor que más se le
  * acerca: es la gramática disponible, no una promesa de soporte exacto.
+ *
+ * EXCEPCIÓN: un lenguaje del PACK (`langs/<id>/`, see `tools/build-langs.mjs`)
+ * puede usar un id que el motor no compila (p. ej. `lich`). En ese caso el
+ * engine queda en `plaintext` y el color lo aporta el parser tree-sitter
+ * dinámico del main, que carga el `.wasm` y las queries del pack.
  */
 
 export interface LanguageDefinition {
@@ -220,6 +225,15 @@ export const SUPPORTED_LANGUAGES: LanguageDefinition[] = [
     id: 'vue',
     name: 'Vue',
     extensions: ['vue']
+  },
+  {
+    // Lich es un lenguaje del PACK (`langs/lich`), no compilado en el motor:
+    // el engine cae a `plaintext` y lo pinta el parser tree-sitter dinámico
+    // del main con el wasm + queries de `langs/lich`.
+    id: 'lich',
+    name: 'Lich',
+    extensions: ['lich'],
+    filenames: ['lich.toml']
   }
 ]
 

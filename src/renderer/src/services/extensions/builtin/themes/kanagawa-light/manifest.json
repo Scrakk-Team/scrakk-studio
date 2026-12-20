@@ -1,0 +1,18 @@
+{
+  "id": "kanagawa-light",
+  "name": "Kanagawa Light",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema Kanagawa Light — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "kanagawa-light",
+        "name": "Kanagawa Light",
+        "type": "light",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

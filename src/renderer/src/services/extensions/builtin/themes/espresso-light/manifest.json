@@ -1,0 +1,18 @@
+{
+  "id": "espresso-light",
+  "name": "Espresso Light",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema Espresso Light — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "espresso-light",
+        "name": "Espresso Light",
+        "type": "light",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

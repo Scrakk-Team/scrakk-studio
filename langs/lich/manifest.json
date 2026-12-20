@@ -1,0 +1,42 @@
+{
+  "id": "scrakk.grammar.lich",
+  "name": "Lich (tree-sitter)",
+  "version": "0.3.0",
+  "author": "Equipo de Lich",
+  "description": "Gramática tree-sitter oficial del lenguaje Lich: resaltado, símbolos, plegado, sangría y objetos de texto.",
+  "contributes": {
+    "languages": [
+      {
+        "id": "lich",
+        "aliases": [
+          "Lich",
+          "lich"
+        ],
+        "extensions": [
+          ".lich"
+        ],
+        "filenames": [
+          "lich.toml"
+        ],
+        "grammars": [
+          {
+            "kind": "treeSitter",
+            "parser": "grammars/lich.wasm",
+            "queries": [
+              "queries/highlights.scm",
+              "queries/injections.scm",
+              "queries/locals.scm",
+              "queries/tags.scm",
+              "queries/folds.scm",
+              "queries/indents.scm",
+              "queries/textobjects.scm",
+              "queries/rainbows.scm"
+            ],
+            "abi": "tree-sitter-abi-15",
+            "sha256": "a425989d446a629839e0d4f1a57ee779414bc25733e31eda458063050e9adea9"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -80,7 +80,13 @@ export function SettingsModal({ open, onClose, initialSection }: SettingsModalPr
     (SETTINGS_SECTIONS.find((section) => section.id === active) ?? SETTINGS_SECTIONS[0]).component
 
   return (
-    <Modal open={open} onClose={onClose} title={t('settings.ajustes')} size="xl">
+    <Modal
+      open={open}
+      onClose={onClose}
+      onBack={onClose}
+      title={t('settings.ajustes')}
+      size="xl"
+    >
       <div className={styles.body}>
         <nav className={styles.nav} aria-label={t('settings.secciones.de.ajustes')}>
           {topSections.map((section) => {

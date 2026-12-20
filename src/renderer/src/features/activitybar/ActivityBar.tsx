@@ -139,6 +139,7 @@ export function ActivityBar({ side }: { side: ActivityBarSide }): JSX.Element | 
       ].filter(Boolean).join(' ')}
       data-side={side}
       data-chrome-bar="activitybar"
+      data-depth-surface="activitybar"
       aria-label={side === 'left' ? t('activitybar.barra.lateral.izquierda') : t('activitybar.barra.lateral.derecha')}
     >
       <ActivityBarItems

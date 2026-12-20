@@ -1,0 +1,18 @@
+{
+  "id": "cyberdream",
+  "name": "Cyberdream",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema Cyberdream — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "cyberdream",
+        "name": "Cyberdream",
+        "type": "dark",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

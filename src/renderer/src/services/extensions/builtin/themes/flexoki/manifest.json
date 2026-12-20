@@ -1,0 +1,18 @@
+{
+  "id": "flexoki",
+  "name": "Flexoki",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema Flexoki — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "flexoki",
+        "name": "Flexoki",
+        "type": "dark",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

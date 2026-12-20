@@ -47,7 +47,11 @@ function extractTitle(html: string): string {
  */
 export function htmlToMarkdown(html: string, url?: string): HtmlReadResult {
   const shell = detectClientShell(html)
-  if (shell.isShell) {
+  // `empty-body` sólo significa que el fragmento tiene <50 caracteres
+  // visibles; no es un shell de SPA. Un fragmento corto o una página mínima
+  // igual se convierte. Sólo los motivos fuertes (spa-shell, noscript-only,
+  // anti-bot-challenge) cortan antes de parsear.
+  if (shell.isShell && shell.reason !== 'empty-body') {
     return { title: '', content: '', metadata: {}, isShell: true }
   }
 
@@ -56,10 +60,15 @@ export function htmlToMarkdown(html: string, url?: string): HtmlReadResult {
     url,
     extractors: presetExtractors('agent')
   })
+  const content = markdown.trim()
+  // Un `empty-body` que además no produjo nada útil sí es una página vacía.
+  if (shell.isShell && !content) {
+    return { title: '', content: '', metadata: {}, isShell: true }
+  }
 
   return {
     title: metadata.title ?? extractTitle(source),
-    content: markdown.trim(),
+    content,
     metadata
   }
 }

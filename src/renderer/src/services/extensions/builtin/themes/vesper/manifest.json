@@ -1,0 +1,18 @@
+{
+  "id": "vesper",
+  "name": "Vesper",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema Vesper — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "vesper",
+        "name": "Vesper",
+        "type": "dark",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

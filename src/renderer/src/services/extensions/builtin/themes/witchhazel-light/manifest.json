@@ -1,0 +1,18 @@
+{
+  "id": "witchhazel-light",
+  "name": "Witch Hazel Light",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema Witch Hazel Light — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "witchhazel-light",
+        "name": "Witch Hazel Light",
+        "type": "light",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

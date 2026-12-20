@@ -21,11 +21,11 @@
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-width: 170px;
-  width: 200px;
+  gap: 1px;
+  min-width: 180px;
+  width: 208px;
   flex-shrink: 0;
-  padding: var(--space-2);
+  padding: 6px;
   border: none;
   border-radius: var(--radius-md);
   /* Superficie elevada del tema (surfaceRaised → --color-surface-raised):
@@ -47,7 +47,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 10px;
+  height: 30px;
+  padding: 0 10px;
   border: none;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -57,19 +58,17 @@
   font-family: inherit;
   text-align: left;
   cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
+  /* Sin animación: el hover del nav es inmediato. */
 }
 
 .navItem:hover {
-  background: var(--color-hover);
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
   color: var(--color-text);
 }
 
 .navItemActive {
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
-  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-text);
 }
 
 /* Grupo padre/hijo del nav (Servidores → Resaltado). */
@@ -83,19 +82,18 @@
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: 6px 10px 6px 4px;
+  height: 30px;
+  padding: 0 10px 0 2px;
   border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
   font-size: var(--text-xs);
   font-weight: 500;
   font-family: inherit;
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
+  /* Sin animación: el hover del nav es inmediato. */
 }
 
 .navParent:hover {
-  background: var(--color-hover);
+  background: color-mix(in srgb, var(--color-text) 6%, transparent);
   color: var(--color-text);
 }
 

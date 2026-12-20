@@ -1,0 +1,284 @@
+/*
+ * Copyright 2026 Scrakk Studio
+ * SPDX-License-Identifier: Apache-2.0
+ * Licencia completa en LICENSE (Apache License 2.0).
+ */
+
+/* Interfaz — tarjeta de filas separadas por hairlines (estilo OpenCode). */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.headerText h3 {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.headerText p {
+  margin: 2px 0 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-normal);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: 8px var(--space-3);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.row:hover {
+  background: var(--color-hover);
+}
+
+/* Hairline entre filas de la misma tarjeta (nunca arriba de la primera). */
+.card > .row + .row,
+.card > .row + .group,
+.card > .group + .row,
+.group + .row,
+.children > .row + .row {
+  border-top: 1px solid color-mix(in srgb, var(--color-border) 45%, transparent);
+}
+
+.rowMain {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 0;
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowTitle {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+.rowHint {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.rowControl {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-shrink: 0;
+}
+
+/* Selector fantasma (sin fondo ni borde, normal y en hover): sólo cambia el
+   color del texto. Alinea con el trigger compacto de OpenCode en tamaño. */
+.pickerBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 128px;
+  max-width: 220px;
+  height: 28px;
+  padding: 0 6px 0 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: var(--text-xs);
+  text-align: left;
+  cursor: default;
+  transition: color 85ms ease-out;
+}
+
+.pickerBtn:hover:not(:disabled) {
+  background: transparent;
+  color: var(--color-text);
+}
+
+.pickerBtn:focus-visible {
+  outline: none;
+  color: var(--color-text);
+}
+
+.pickerBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pickerValue {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pickerCaret {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+/* Slider de ancho de tabs. */
+.sliderWrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.widthSlider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 120px;
+  height: 18px;
+  margin: 0;
+  background: transparent;
+  cursor: ew-resize;
+}
+
+.widthSlider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: var(--radius-capsule);
+  background: var(--color-hover);
+}
+
+.widthSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.widthSlider:hover::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+.widthSlider::-moz-range-track {
+  height: 4px;
+  border-radius: var(--radius-capsule);
+  background: var(--color-hover);
+}
+
+.widthSlider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.widthSlider:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.widthValue {
+  min-width: 44px;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--color-hover);
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* ── Grupo desplegable ─────────────────────────────────────────────────── */
+
+.group {
+  display: flex;
+  flex-direction: column;
+}
+
+.expandBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.expandBtn:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.chevron,
+.chevronOpen {
+  display: inline-flex;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.chevronOpen {
+  transform: rotate(90deg);
+}
+
+/* Sub-opciones colgadas del padre con una guía vertical. */
+.children {
+  display: flex;
+  flex-direction: column;
+  margin-left: 20px;
+  padding-left: var(--space-2);
+  border-left: 1px solid color-mix(in srgb, var(--color-border) 45%, transparent);
+}
+
+.children > .row {
+  padding-left: var(--space-2);
+}
+
+/* Ejemplo en vivo: mini-barra de tabs con el ancho aplicado. */
+.exampleBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+
+.exampleLabel {
+  color: var(--color-text-muted);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.exampleStrip {
+  border: 1px solid color-mix(in srgb, var(--color-border) 45%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  overflow: hidden;
+}

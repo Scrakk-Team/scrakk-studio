@@ -18,7 +18,6 @@
  */
 
 import * as fs from 'fs/promises'
-import { accessSync } from 'node:fs'
 import * as path from 'path'
 import type {
   FileDiagnostics,
@@ -37,12 +36,18 @@ import { LspClient } from './client'
 import {
   BUILTIN_SERVERS,
   discoverBuiltinServers,
-  builtinAvailability,
-  commandResolves,
   requirementStatuses,
+  resolveServerExecutable,
   serverCanInstall
 } from './builtinServers'
-import { downloadsDisabled, install, installRequirement, resolveManagedCommand, managedNpmDir, type InstallRecipe } from './install'
+import {
+  canInstallRequirement,
+  downloadsDisabled,
+  install,
+  installRequirement,
+  withManagedTypeScript,
+  type InstallRecipe
+} from './install'
 import { loadConfiguredServers } from './config'
 import { ensureWorkspaceTrusted } from '../trust'
 import { resolveServers } from './routing'
@@ -125,6 +130,10 @@ export async function scanWorkspaceExtensions(root: string): Promise<Set<string>
       }
       const ext = path.extname(entry.name).toLowerCase()
       if (ext) found.add(ext)
+      // Archivos sin extensión (Dockerfile) y nombres compuestos
+      // (CMakeLists.txt): sus servers declaran el NOMBRE como clave. Sin esto
+      // el gate de auto-instalación nunca los veía.
+      found.add(`.${entry.name.toLowerCase()}`)
     }
   }
   return found
@@ -275,8 +284,15 @@ export class LspManager {
     // y se puede volver a encender), pero `startClient` se niega a levantarlo:
     // el gate vive ahí, que es el único camino por el que un server arranca.
 
-    // Disponibilidad real de binarios para status()/botón Instalar.
-    const availability = await builtinAvailability(root, Object.keys(merged))
+    // Disponibilidad real para TODOS los servers del root (builtin, user,
+    // project y dinámicos). Antes solo se calculaba para los builtin, así que
+    // un server propio en .scrakk/lsp.json aparecía siempre como "no instalado".
+    const availability: Record<string, boolean> = {}
+    for (const [name, config] of Object.entries(merged)) {
+      availability[name] =
+        config.transport === 'socket' ||
+        (await resolveServerExecutable(config.command, root)) !== null
+    }
     this.availabilityByRoot.set(root, availability)
 
     this.serversByRoot.set(root, merged)
@@ -469,7 +485,7 @@ export class LspManager {
     // Server instalado en nuestro dir gestionado de npm: inyectar dónde vive
     // el SDK de TypeScript (tsserver), que el server NO encuentra solo porque
     // busca desde el workspace del usuario.
-    const augmented = this.augmentManagedTypeScript(resolved)
+    const augmented = withManagedTypeScript(resolved)
 
     const client = new LspClient(serverName, lifecycleId, augmented, root, {
       onDiagnostics: (payload) => {
@@ -487,6 +503,10 @@ export class LspManager {
       await client.start()
       this.clients.set(key, client)
       this.lastErrorByKey.delete(key)
+      // Arrancó: el binario existe aunque no estuviera en el PATH original.
+      const availability = this.availabilityByRoot.get(root) ?? {}
+      availability[serverName] = true
+      this.availabilityByRoot.set(root, availability)
       this.armRestartMonitor(serverName, key)
       // Arrancó sin documentos abiertos: si nadie lo usa, se apagará solo.
       this.armIdleTimer(key)
@@ -510,16 +530,49 @@ export class LspManager {
     root: string
   ): Promise<LspServerConfig | null> {
     if (config.transport === 'socket') return config
-    if (await commandResolves(config.command)) return config
-
-    const managed = await resolveManagedCommand(config.command)
-    if (managed) return { ...config, command: managed }
+    // PATH → proyecto (node_modules/.bin) → dirs gestionados. Devuelve la ruta
+    // ABSOLUTA, así el spawn no depende de que el PATH del main la incluya.
+    const resolved = await resolveServerExecutable(config.command, root)
+    if (resolved) return resolved === config.command ? config : { ...config, command: resolved }
 
     const def =
       BUILTIN_SERVERS.find((candidate) => candidate.id === serverName) ??
       this.allDynamicDefs().find((candidate) => candidate.id === serverName)
     const recipe = def?.install
-    if (!recipe || downloadsDisabled()) return null
+
+    // Servers cuyo binario ES un requisito instalable (dart → SDK de Dart):
+    // sin esto, abrir un .dart solo mostraba "binario no encontrado" aunque el
+    // SDK se pudiera instalar desde Ajustes.
+    if (!recipe) {
+      const requirement = (def as { requires?: Array<{ id: string; command: string }> } | undefined)
+        ?.requires?.find(
+          (req) => req.command === config.command && canInstallRequirement(req.id)
+        )
+      if (requirement && !downloadsDisabled()) {
+        try {
+          await withTimeout(installRequirement(requirement.id), INSTALL_TIMEOUT_MS)
+          const after = await resolveServerExecutable(config.command, root)
+          if (after) return { ...config, command: after }
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error)
+          console.warn(`[lsp] requisito «${requirement.id}» de ${serverName} falló:`, error)
+          this.lastErrorByKey.set(this.clientKey(serverName, root), message)
+          return null
+        }
+      }
+      this.lastErrorByKey.set(
+        this.clientKey(serverName, root),
+        `binario no encontrado: ${config.command}`
+      )
+      return null
+    }
+    if (downloadsDisabled()) {
+      this.lastErrorByKey.set(
+        this.clientKey(serverName, root),
+        `binario no encontrado: ${config.command} (descargas deshabilitadas)`
+      )
+      return null
+    }
 
     // Una receta `custom` ejecuta argv arbitrario en el main. Solo se acepta
     // para servers integrados (revisados en el repo); una extensión no puede
@@ -532,6 +585,10 @@ export class LspManager {
     }
 
     if (!(await this.workspaceMatchesExtensions(root, config.extensions))) {
+      this.lastErrorByKey.set(
+        this.clientKey(serverName, root),
+        `binario no encontrado: ${config.command} (el workspace no usa estas extensiones)`
+      )
       return null
     }
 
@@ -596,12 +653,26 @@ export class LspManager {
     const matches = await this.ensureServersForFile(filePath)
     const opened: LspClient[] = []
     for (const { serverName, languageId, root } of matches) {
-      const client = this.clients.get(this.clientKey(serverName, root))
+      const key = this.clientKey(serverName, root)
+      const client = this.clients.get(key)
       if (!client) continue
-      if (!client.hasDocument(filePath)) {
-        await client.ensureFileOpen(filePath, languageId)
+      try {
+        if (!client.hasDocument(filePath)) {
+          await client.ensureFileOpen(filePath, languageId)
+        }
+      } catch (error) {
+        // El server murió entre el start y el didOpen. Un solo server roto no
+        // debe tumbar el pedido entero (ni el IPC): se descarta y sigue.
+        this.clients.delete(key)
+        this.lastErrorByKey.set(key, error instanceof Error ? error.message : String(error))
+        this.emitEvent({
+          serverName,
+          state: 'failed',
+          error: error instanceof Error ? error.message : String(error)
+        })
+        continue
       }
-      this.trackDoc(this.clientKey(serverName, root), filePath, languageId)
+      this.trackDoc(key, filePath, languageId)
       opened.push(client)
     }
     return opened
@@ -681,7 +752,13 @@ export class LspManager {
       const key = this.clientKey(serverName, root)
       const client = this.clients.get(key)
       if (!client) continue
-      await client.notifyFileChange(filePath, content, languageId)
+      try {
+        await client.notifyFileChange(filePath, content, languageId)
+      } catch {
+        // Server caído: el próximo archivo lo relanza; no romper el guardado.
+        this.clients.delete(key)
+        continue
+      }
       this.trackDoc(key, filePath, languageId)
       this.markPending(key, client.lifecycleId, filePath)
     }
@@ -690,7 +767,12 @@ export class LspManager {
   async notifyFileClosed(filePath: string): Promise<void> {
     this.untrackDocEverywhere(filePath)
     for (const [key, client] of this.clients) {
-      await client.notifyFileClosed(filePath)
+      try {
+        await client.notifyFileClosed(filePath)
+      } catch {
+        this.clients.delete(key)
+        continue
+      }
       // Sin documentos abiertos, el server entra en cuenta regresiva: si nadie
       // lo usa en IDLE_SHUTDOWN_MS, se apaga solo (y el próximo archivo de ese
       // lenguaje lo vuelve a levantar, lazy).
@@ -795,7 +877,13 @@ export class LspManager {
   async readDiagnostics(paths: string[]): Promise<FileDiagnostics[]> {
     const results: FileDiagnostics[] = []
     for (const filePath of paths) {
-      const opened = await this.ensureFileOpen(filePath)
+      let opened: LspClient[] = []
+      try {
+        opened = await this.ensureFileOpen(filePath)
+      } catch {
+        // Sin server disponible: se devuelve sin diagnósticos para ese archivo.
+        opened = []
+      }
       const absolute = path.resolve(filePath)
 
       const deadline = Date.now() + READ_DIAGNOSTICS_SETTLE_MS
@@ -949,6 +1037,10 @@ export class LspManager {
     stderrTail?: string,
     exitCode?: number | null
   ): Promise<void> {
+    // Un cierre por shutdown (cambio de workspace, quit) NO es un crash: sin
+    // esto, cada cambio de carpeta sumaba "muertes súbitas" y a la tercera el
+    // server quedaba bloqueado para siempre (autoStartBlocked).
+    if (this.shuttingDown) return
     const clientKey = this.clientKey(serverName, root)
     this.clients.delete(clientKey)
 
@@ -1021,31 +1113,6 @@ export class LspManager {
     ).unref?.()
   }
 
-  /**
-   * Si el comando corre desde nuestro dir gestionado de npm y el paquete
-   * `typescript` está instalado al lado, inyecta tsserver.path (init options
-   * + env TSSERVER_PATH) — typescript-language-server no encuentra el SDK
-   * del workspace del usuario.
-   */
-  private augmentManagedTypeScript(config: LspServerConfig): LspServerConfig {
-    if (!config.command.includes('lsp/npm')) return config
-
-    const tsLib = path.join(managedNpmDir(), 'node_modules', 'typescript', 'lib')
-    try {
-      // tsserver.js vive en <tsLib>/tsserver.js
-      accessSync(path.join(tsLib, 'tsserver.js'))
-    } catch {
-      return config
-    }
-
-    const initializationOptions = {
-      ...((config.initializationOptions as Record<string, unknown>) ?? {}),
-      tsserver: { path: tsLib }
-    }
-    const env = { ...(config.env ?? {}), TSSERVER_PATH: tsLib }
-    return { ...config, initializationOptions, env }
-  }
-
   /** Reinicia todas las instancias `name@*` (shutdown + arranque lazy). */
   async restartServer(serverName: string): Promise<{ ok: boolean; error?: string }> {
     // Restart MANUAL: limpia el circuit breaker.
@@ -1085,14 +1152,48 @@ export class LspManager {
     const root = this.roots.find((r) => this.serversByRoot.get(r)?.[serverName])
     if (!root) return { ok: false, get error() { return t('main.server.no.registrado') } }
     const config = this.serversByRoot.get(root)![serverName]
-    if (await commandResolves(config.command)) return { ok: true }
+    // Ya está (PATH, proyecto o gestionado): no hay nada que instalar.
+    const resolved = await resolveServerExecutable(config.command, root)
+    if (resolved) {
+      ;(this.serversByRoot.get(root) ?? {})[serverName] = { ...config, command: resolved }
+      const availability = this.availabilityByRoot.get(root) ?? {}
+      availability[serverName] = true
+      this.availabilityByRoot.set(root, availability)
+      return { ok: true }
+    }
 
     if (downloadsDisabled()) return { ok: false, get error() { return t('main.descargas.deshabilitadas.scrakk.disable.lsp') } }
 
     const def =
       BUILTIN_SERVERS.find((candidate) => candidate.id === serverName) ??
       this.allDynamicDefs().find((candidate) => candidate.id === serverName)
-    if (!def?.install) return { ok: false, get error() { return t('main.sin.receta.de.instalacion') } }
+
+    // Servers cuyo binario ES el requisito (dart → SDK de Dart): no tienen
+    // receta propia, pero el requisito sí se puede instalar.
+    if (!def?.install) {
+      const builtinDef = BUILTIN_SERVERS.find((candidate) => candidate.id === serverName)
+      const requirement = builtinDef?.requires?.find(
+        (req) => req.command === config.command && canInstallRequirement(req.id)
+      )
+      if (requirement) {
+        const emit = (progress: Omit<LspInstallProgressPayload, 'serverName'>): void =>
+          this.emitInstallProgress?.({ serverName, ...progress })
+        try {
+          await withTimeout(installRequirement(requirement.id, emit), INSTALL_TIMEOUT_MS)
+          const after = await resolveServerExecutable(config.command, root)
+          if (!after) return { ok: false, error: `${requirement.label}: no quedó instalado` }
+          ;(this.serversByRoot.get(root) ?? {})[serverName] = { ...config, command: after }
+          const availability = this.availabilityByRoot.get(root) ?? {}
+          availability[serverName] = true
+          this.availabilityByRoot.set(root, availability)
+          await this.startClient(serverName, root, { manual: true })
+          return { ok: true }
+        } catch (error) {
+          return { ok: false, error: error instanceof Error ? error.message : String(error) }
+        }
+      }
+      return { ok: false, get error() { return t('main.sin.receta.de.instalacion') } }
+    }
 
     // Progreso: la instalación es larga (hasta 300 s). El callback del
     // instalador no conoce el server; aquí se le pega la clave para que la UI
@@ -1102,8 +1203,17 @@ export class LspManager {
 
     try {
       const installed = await withTimeout(install(def.install as InstallRecipe, config, emit), INSTALL_TIMEOUT_MS)
-      ;(this.serversByRoot.get(root) ?? {})[serverName] = installed
-      // Disponibilidad REAL actualizada → el badge deja de decir "No instalado".
+      // El instalador devuelve la ruta gestionada; se verifica que EXISTA antes
+      // de pintar "disponible" (un npm que sale 0 pero no deja el bin dejaba
+      // el badge en verde y el arranque fallando).
+      const installedPath = await resolveServerExecutable(installed.command, root)
+      if (!installedPath) {
+        return { ok: false, error: `${serverName}: la instalación terminó sin dejar el binario` }
+      }
+      ;(this.serversByRoot.get(root) ?? {})[serverName] = {
+        ...installed,
+        command: installedPath
+      }
       const availability = this.availabilityByRoot.get(root) ?? {}
       availability[serverName] = true
       this.availabilityByRoot.set(root, availability)
@@ -1153,8 +1263,15 @@ export class LspManager {
     this.idleTimers.clear()
     const clients = [...this.clients.values()]
     this.clients.clear()
+    // Purgar TODO el estado por cliente: si no, reabrir la misma carpeta
+    // heredaba openDocs viejos y el circuit breaker de crashes.
     this.pendingByClient.clear()
+    this.openDocs.clear()
     this.monitored.clear()
+    this.restartBudget.clear()
+    this.suddenDeaths.clear()
+    this.autoStartBlocked.clear()
+    this.restarting.clear()
     await Promise.all(clients.map((client) => client.shutdown()))
     this.shuttingDown = false
   }

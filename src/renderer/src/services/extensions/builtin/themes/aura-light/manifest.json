@@ -1,0 +1,18 @@
+{
+  "id": "aura-light",
+  "name": "Aura Light",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema Aura Light — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "aura-light",
+        "name": "Aura Light",
+        "type": "light",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

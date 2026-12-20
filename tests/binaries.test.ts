@@ -68,6 +68,16 @@ describe('augmentedPath', () => {
     expect(dirs).not.toContain(join(home, '.nvm', 'versions', 'node', 'v9.11.2', 'bin'))
   })
 
+  it('incluye los toolchains de usuario (~/.cargo/bin, ~/go/bin)', () => {
+    const home = tempDir()
+    mkdirSync(join(home, '.cargo', 'bin'), { recursive: true })
+    mkdirSync(join(home, 'go', 'bin'), { recursive: true })
+
+    const result = augmentedPath('/usr/bin', {}, home, 'linux')
+    expect(result).toContain(join(home, '.cargo', 'bin'))
+    expect(result).toContain(join(home, 'go', 'bin'))
+  })
+
   it('reconoce el layout de fnm (`<v>/installation/bin`)', () => {
     const home = tempDir()
     const bin = join(home, '.local', 'share', 'fnm', 'node-versions', 'v22.4.0', 'installation', 'bin')
@@ -106,6 +116,16 @@ describe('resolveExecutable', () => {
     expect(resolveExecutable(script)).toBe(script)
     expect(resolveExecutable(plain)).toBeNull()
     expect(isExecutableFile(script)).toBe(true)
+  })
+
+  posixOnly('expande ~/ en una ruta de config', () => {
+    const home = tempDir()
+    const bin = join(home, 'bin', 'mi-server')
+    mkdirSync(join(home, 'bin'), { recursive: true })
+    writeFileSync(bin, '#!/bin/sh\n')
+    chmodSync(bin, 0o755)
+
+    expect(resolveExecutable('~/bin/mi-server', {}, 'linux', home)).toBe(bin)
   })
 
   posixOnly('sigue un symlink del PATH (como hace el propio shell)', () => {

@@ -715,3 +715,35 @@ The last probe installs the real Gleam VSIX, verifies the translated manifest,
 tokenizes the REAL GRAMMAR, checks the engine channel round-trip in the compiled
 WASM, opens the file through an extension and measures the editor's pixels to
 confirm there is **token color** (not just gray text).
+
+## Adding a builtin language to the pack
+
+The builtin languages are the `langs/` pack. A language is one folder; the IDE
+registers the whole pack as the hidden `scrakk.langs` extension and loads each
+parser on demand.
+
+1. **Put the language in its folder**: `langs/<id>/` with `manifest.json`
+   (one `contributes.languages` entry), `grammar.json` (provenance: source,
+   ABI, per-query license + sha256), `grammars/<id>.wasm` and `queries/*.scm`.
+   Keep the wasm's real sha256 in the manifest: it is verified before loading.
+2. **Declare it in the IDE registry**:
+   `src/renderer/src/features/editor/languages.ts` — `{ id, name, extensions,
+   filenames? }`. That file feeds extension association and
+   `detectLanguageFromPath`; its id does not have to be compiled in the engine.
+   For a pack id the engine falls back to `plaintext` and the dynamic
+   tree-sitter parser paints the file.
+3. **Recompose the pack manifest**: `node tools/build-langs.mjs --pack-only`.
+   It reads `langs/<id>/manifest.json` for every language in `languages.ts` and
+   rewrites `langs/manifest.json` (parser/query paths prefixed with `<id>/`).
+   It needs neither the engine checkout nor `emcc`.
+4. **Refresh `langs/index.json`** with the same entry shape (id, aliases,
+   extensions, `grammars/<id>.wasm`, queries, abi, sha256). `tools/grammar.mjs`
+   updates it automatically when it compiles a language; a prebuilt folder is
+   added once by hand.
+5. **Test it**: a `tests/langs-<id>.test.ts` that checks the pack manifest, the
+   index, the wasm sha256, `detectLanguageFromPath` and, most importantly,
+   tokenizes a real snippet with the real parser and asserts the scopes
+   (`tests/langs-lich.test.ts` is the reference).
+
+A full `node tools/build-langs.mjs` skips (KEEP) folders whose source is not in
+`$ENGINE/deps/languages`, so prebuilt languages survive a rebuild of the rest.

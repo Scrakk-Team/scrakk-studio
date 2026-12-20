@@ -74,6 +74,7 @@ function SlotSection({ slot, className, card, style, sectionRef }: SlotSectionPr
       className={className}
       style={style}
       data-panel-chrome={card ? '' : undefined}
+      data-depth-surface={card ? 'panel' : undefined}
     >
       <SplitView slot={slot as 'left' | 'center' | 'right' | 'bottom'} />
     </section>
@@ -260,7 +261,11 @@ export function PanelLayout(): JSX.Element {
       {hasCenterColumn ? (
         <div className={styles.centerColumn}>
           {hasCenter ? (
-            <main className={cardClass(styles.center, 'center')} data-panel-chrome="">
+            <main
+              className={cardClass(styles.center, 'center')}
+              data-panel-chrome=""
+              data-depth-surface="panel"
+            >
               <SlotSection slot="center" className={styles.centerInner} />
             </main>
           ) : null}

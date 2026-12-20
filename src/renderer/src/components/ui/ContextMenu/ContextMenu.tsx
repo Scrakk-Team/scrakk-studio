@@ -101,6 +101,7 @@ export function ContextMenu({ items, x, y, onClose, placement = 'below' }: Conte
     <div
       ref={menuRef}
       className={styles.menu}
+      data-context-menu=""
       style={{
         left: position.left,
         top: position.top,
@@ -121,11 +122,12 @@ export function ContextMenu({ items, x, y, onClose, placement = 'below' }: Conte
             }}
             onMouseLeave={() => item.onLeave?.()}
           >
-            {item.separatorBefore ? <div className={styles.separator} /> : null}
+            {item.separatorBefore ? <div className={styles.separator} data-context-menu-separator="" /> : null}
             <button
               type="button"
               role="menuitem"
               aria-haspopup={hasSub || undefined}
+              data-context-menu-item=""
               className={[styles.item, item.danger ? styles.danger : null, item.disabled ? styles.disabled : null]
                 .filter(Boolean)
                 .join(' ')}
@@ -150,16 +152,23 @@ export function ContextMenu({ items, x, y, onClose, placement = 'below' }: Conte
                 <span className={styles.label}>{item.label}</span>
               )}
               {hasSub ? <span className={styles.caret}>›</span> : null}
-              {!hasSub && item.shortcut ? <span className={styles.shortcut}>{item.shortcut}</span> : null}
+              {!hasSub && item.shortcut ? (
+                <span className={styles.shortcut} data-context-menu-shortcut="">
+                  {item.shortcut}
+                </span>
+              ) : null}
             </button>
             {hasSub && openSub === index ? (
-              <div className={styles.submenu} role="menu">
+              <div className={styles.submenu} role="menu" data-context-menu="">
                 {item.submenu!.map((sub, si) => (
                   <div key={si}>
-                    {sub.separatorBefore ? <div className={styles.separator} /> : null}
+                    {sub.separatorBefore ? (
+                      <div className={styles.separator} data-context-menu-separator="" />
+                    ) : null}
                     <button
                       type="button"
                       role="menuitem"
+                      data-context-menu-item=""
                       className={[styles.item, sub.danger ? styles.danger : null, sub.disabled ? styles.disabled : null]
                         .filter(Boolean)
                         .join(' ')}
@@ -172,7 +181,11 @@ export function ContextMenu({ items, x, y, onClose, placement = 'below' }: Conte
                       {sub.checked ? <span className={styles.check}>✓</span> : null}
                       {sub.icon ? <span className={styles.icon}>{sub.icon}</span> : null}
                       <span className={styles.label}>{sub.label}</span>
-                      {sub.shortcut ? <span className={styles.shortcut}>{sub.shortcut}</span> : null}
+                      {sub.shortcut ? (
+                        <span className={styles.shortcut} data-context-menu-shortcut="">
+                          {sub.shortcut}
+                        </span>
+                      ) : null}
                     </button>
                   </div>
                 ))}

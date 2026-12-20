@@ -15,6 +15,7 @@
  */
 
 import { spawn } from 'child_process'
+import { existsSync } from 'node:fs'
 import * as fs from 'fs/promises'
 import * as os from 'os'
 import * as path from 'path'
@@ -22,7 +23,7 @@ import { gunzipSync } from 'node:zlib'
 import { unzipSync } from 'fflate'
 import type { LspInstallProgressPayload, LspServerConfig } from '@shared/lsp'
 import { scrakkHome } from '../scrakkFolder'
-import { resolveExecutable, spawnInvocation } from '../binaries'
+import { isExecutableFile, resolveExecutable, spawnInvocation } from '../binaries'
 import { childEnv } from '../env'
 import { t } from '@shared/i18n'
 
@@ -46,6 +47,10 @@ export type InstallRecipe =
   /** Producto de HashiCorp (releases.hashicorp.com): el índice JSON del
    *  producto da la última versión y el archivo exacto para el OS/arch. */
   | { kind: 'hashicorp'; product: string; binaryPath?: string }
+  /** Paquete de Python en un venv gestionado (pip no global, sin PEP 668). */
+  | { kind: 'python'; package: string }
+  /** Distribución de Eclipse descargada de download.eclipse.org (jdtls). */
+  | { kind: 'eclipse'; product: 'jdtls'; binaryPath?: string }
   | { kind: 'custom'; cmd: string[] }
 
 export function downloadsDisabled(): boolean {
@@ -64,6 +69,18 @@ export function managedNpmDir(): string {
 /** Gem home gestionado (gem install con GEM_HOME). */
 export function managedGemDir(): string {
   return path.join(scrakkHome(), 'lsp', 'gem')
+}
+
+/** Venv gestionado para servers de Python (pip sin tocar el sistema). */
+export function managedPythonDir(): string {
+  return path.join(scrakkHome(), 'lsp', 'python')
+}
+
+/** Venv gestionado: bin (POSIX) o Scripts (Windows). */
+export function managedPythonBinDir(): string {
+  return process.platform === 'win32'
+    ? path.join(managedPythonDir(), 'Scripts')
+    : path.join(managedPythonDir(), 'bin')
 }
 
 /** Toolchains gestionados por la app: ~/.scrakk/toolchains/<id>. */
@@ -256,23 +273,66 @@ async function ensureManagedPackageJson(dir: string): Promise<void> {
   }
 }
 
+/**
+ * Serializa las instalaciones npm.
+ *
+ * Todos los servers npm comparten `~/.scrakk/lsp/npm`. Dos `npm install`
+ * concurrentes (dos archivos abiertos a la vez, dos roots) escriben el mismo
+ * `node_modules` y lo dejan corrupto — el clásico "se instaló y no arranca".
+ */
+let npmInstallChain: Promise<unknown> = Promise.resolve()
+
+function withNpmInstallLock<T>(task: () => Promise<T>): Promise<T> {
+  const run = npmInstallChain.then(task, task)
+  npmInstallChain = run.then(
+    () => undefined,
+    () => undefined
+  )
+  return run
+}
+
+/**
+ * Si el server corre desde nuestro npm gestionado y `typescript` está al lado,
+ * inyecta `tsserver.path` (y `TSSERVER_PATH`): typescript-language-server
+ * busca TS en el WORKSPACE del usuario, no en su propio `node_modules`, así
+ * que sin esto moría con "Could not find a valid TypeScript installation".
+ */
+export function withManagedTypeScript(config: LspServerConfig): LspServerConfig {
+  if (!/[\\/]lsp[\\/]npm[\\/]/.test(config.command)) return config
+  const tsLib = path.join(managedNpmDir(), 'node_modules', 'typescript', 'lib')
+  if (!existsSync(path.join(tsLib, 'tsserver.js'))) return config
+  const initializationOptions = {
+    ...((config.initializationOptions as Record<string, unknown>) ?? {}),
+    tsserver: { path: tsLib }
+  }
+  const env = { ...(config.env ?? {}), TSSERVER_PATH: tsLib }
+  return { ...config, initializationOptions, env }
+}
+
+/** En Windows los shims de npm/gem son `command.cmd` / `command.exe`. */
+function windowsVariants(base: string): string[] {
+  if (process.platform !== 'win32') return [base]
+  return [base, `${base}.cmd`, `${base}.exe`, `${base}.bat`]
+}
+
 /** ¿El comando vive en los dirs gestionados? Devuelve la ruta absoluta. */
 export async function resolveManagedCommand(command: string): Promise<string | null> {
   if (path.isAbsolute(command)) return null
-  const candidates = [
+  const bases = [
     path.join(managedBinDir(), command),
     path.join(managedNpmDir(), 'node_modules', '.bin', command),
     // gem install con GEM_HOME gestionado deja los bins en <gem>/bin.
     path.join(managedGemDir(), 'bin', command),
     // dotnet tool install -g deja los bins en ~/.dotnet/tools.
-    path.join(os.homedir(), '.dotnet', 'tools', command)
+    path.join(os.homedir(), '.dotnet', 'tools', command),
+    // Servers de Python instalados en el venv gestionado.
+    path.join(managedPythonBinDir(), command)
   ]
-  for (const candidate of candidates) {
-    try {
-      await fs.access(candidate)
-      return candidate
-    } catch {
-      // siguiente candidato
+  for (const base of bases) {
+    for (const candidate of windowsVariants(base)) {
+      // `access` no alcanza: un symlink roto o un archivo sin +x "existía" y el
+      // spawn fallaba con ENOENT/EACCES. Tiene que ser un ejecutable real.
+      if (isExecutableFile(candidate)) return candidate
     }
   }
   return null
@@ -328,6 +388,10 @@ export function buildInstallCommand(recipe: InstallRecipe): {
     case 'hashicorp':
       // Igual: la descarga la maneja install() (índice JSON del producto).
       return { cmd: 'curl', args: [`https://releases.hashicorp.com/${recipe.product}/index.json`] }
+    case 'python':
+    case 'eclipse':
+      // También las maneja install(): venv/pip y la distribución de Eclipse.
+      return { cmd: 'install', args: [] }
   }
 }
 
@@ -459,6 +523,64 @@ async function fetchHashicorpAsset(
   return { url: build.url, version: latest, filename: build.filename }
 }
 
+/**
+ * Última distribución de Eclipse jdtls.
+ *
+ * El índice de milestones es una página con enlaces `/jdtls/milestones/<x.y.z>`;
+ * dentro de cada versión, `latest.txt` dice el nombre exacto del tar.gz (lleva
+ * timestamp). Antes no había instalador y Java quedaba en "no instalado".
+ */
+let cachedJavaMajor: number | null | undefined
+async function javaMajorVersion(): Promise<number | null> {
+  if (cachedJavaMajor !== undefined) return cachedJavaMajor
+  const java = resolveExecutable('java')
+  if (!java) {
+    cachedJavaMajor = null
+    return null
+  }
+  const { stdout, stderr } = await run(java, ['-version'])
+  const match = /version "(\d+)/.exec(stdout + stderr)
+  cachedJavaMajor = match ? Number(match[1]) : null
+  return cachedJavaMajor
+}
+
+/**
+ * jdtls 1.62+ exige Java 25 (verificado: 1.62 muere con el error de OSGi
+ * "Require-Capability: osgi.ee ... version=25"; 1.61 arranca con Java 21).
+ * Si la máquina no tiene 25, se elige la última distribución < 1.62.
+ */
+const JDTLS_JAVA25_FROM = '1.62.0'
+
+async function fetchEclipseJdtls(onProgress?: InstallProgress): Promise<{
+  url: string
+  filename: string
+  version: string
+}> {
+  const base = 'https://download.eclipse.org/jdtls/milestones'
+  onProgress?.({ stage: 'resolving', message: 'download.eclipse.org/jdtls' })
+  const listing = await fetch(`${base}/`)
+  if (!listing.ok) throw new Error(`download.eclipse.org ${listing.status}`)
+  const html = await listing.text()
+  const all = [...new Set(
+    [...html.matchAll(/\/jdtls\/milestones\/(\d+\.\d+\.\d+)/g)].map((match) => match[1])
+  )].sort(compareVersions)
+  if (all.length === 0) throw new Error('jdtls: el índice no trae versiones')
+
+  const javaMajor = await javaMajorVersion()
+  const compatible =
+    javaMajor !== null && javaMajor < 25
+      ? all.filter((version) => compareVersions(version, JDTLS_JAVA25_FROM) < 0)
+      : all
+  const latest = (compatible.length > 0 ? compatible : all).at(-1)!
+  onProgress?.({ stage: 'resolving', message: `jdtls ${latest} (Java ${javaMajor ?? '?'})` })
+
+  const txt = await fetch(`${base}/${latest}/latest.txt`)
+  if (!txt.ok) throw new Error(`jdtls ${latest}: latest.txt ${txt.status}`)
+  const filename = (await txt.text()).trim().split(/\s+/)[0]
+  if (!filename) throw new Error(`jdtls ${latest}: latest.txt vacío`)
+  return { url: `${base}/${latest}/${filename}`, filename, version: latest }
+}
+
 /** Tope de descarga: un release de LSP legítimo no pasa de unos cientos de MB. */
 const MAX_DOWNLOAD_BYTES = 512 * 1024 * 1024
 /** Tope del árbol descomprimido (anti zip-bomb). */
@@ -517,6 +639,12 @@ async function extractTree(
       if (!out) throw new Error(`zip: entrada insegura (${name.slice(0, 120)})`)
       await fs.mkdir(path.dirname(out), { recursive: true })
       await fs.writeFile(out, Buffer.from(data))
+      // fflate no conserva el bit de ejecución: sin esto, los árboles con
+      // scripts (`language_server.sh` de ElixirLS) quedaban sin +x y el server
+      // no arrancaba. Se repone para scripts y binarios.
+      if (process.platform !== 'win32' && (name.endsWith('.sh') || /(^|\/)bin\//.test(name))) {
+        await fs.chmod(out, 0o755)
+      }
     }
     return
   }
@@ -670,15 +798,33 @@ export async function install(
     case 'npm':
     case 'gem':
     case 'dotnet': {
-      const { cmd, args, env } = buildInstallCommand(recipe)
-      onProgress?.({ stage: 'installing', message: `${cmd} install` })
-      const { code, stderr } = await run(resolveCommand(cmd), args, env, (line) =>
-        onProgress?.({ stage: 'installing', message: line })
-      )
-      if (code !== 0) throw new Error(`${cmd} exit ${code}: ${stderr.slice(0, 500)}`)
-      const managed = await resolveManagedCommand(config.command)
-      onProgress?.({ stage: 'done' })
-      return managed ? { ...config, command: managed } : config
+      const perform = async (): Promise<LspServerConfig> => {
+        const { cmd, args, env } = buildInstallCommand(recipe)
+        onProgress?.({ stage: 'installing', message: `${cmd} install` })
+        const { code, stderr } = await run(resolveCommand(cmd), args, env, (line) =>
+          onProgress?.({ stage: 'installing', message: line })
+        )
+        if (code !== 0) {
+          const hint = /mkmf\.rb can't find header files|Failed to build gem native extension/i.test(
+            stderr
+          )
+            ? ' · instala los headers de Ruby (ruby-dev / ruby-devel)'
+            : ''
+          throw new Error(`${cmd} exit ${code}: ${stderr.slice(0, 500)}${hint}`)
+        }
+        const managed = await resolveManagedCommand(config.command)
+        // npm puede salir 0 y no dejar el bin (paquete sin bin, nombre distinto,
+        // install podado). Antes se devolvía el config original y el arranque
+        // fallaba después como "binario no encontrado".
+        if (!managed) {
+          throw new Error(
+            `${cmd} terminó pero no dejó «${config.command}» en los directorios gestionados`
+          )
+        }
+        onProgress?.({ stage: 'done' })
+        return { ...config, command: managed }
+      }
+      return recipe.kind === 'npm' ? withNpmInstallLock(perform) : perform()
     }
 
     case 'go': {
@@ -747,6 +893,70 @@ export async function install(
         const binary = path.join(destDir, recipe.binaryPath ?? config.command)
         if (process.platform !== 'win32') await fs.chmod(binary, 0o755)
         onProgress?.({ stage: 'done' })
+        return { ...config, command: binary }
+      } finally {
+        await fs.rm(tmpDir, { recursive: true, force: true }).catch(() => {})
+      }
+    }
+
+    case 'python': {
+      // Venv gestionado: `pip install` ahí NO choca con PEP 668 (el sistema
+      // bloquea instalar paquetes globales en distros modernas).
+      const venv = managedPythonDir()
+      const binDir = managedPythonBinDir()
+      const pip = path.join(binDir, process.platform === 'win32' ? 'pip.exe' : 'pip')
+      const python = resolveCommand('python3')
+
+      const pipExists = await fs.access(pip).then(
+        () => true,
+        () => false
+      )
+      if (!pipExists) {
+        onProgress?.({ stage: 'installing', message: 'python3 -m venv' })
+        const created = await run(python, ['-m', 'venv', venv], undefined, (line) =>
+          onProgress?.({ stage: 'installing', message: line })
+        )
+        if (created.code !== 0) {
+          throw new Error(`python3 -m venv exit ${created.code}: ${created.stderr.slice(0, 500)}`)
+        }
+      }
+
+      onProgress?.({ stage: 'installing', message: `pip install ${recipe.package}` })
+      const { code, stderr } = await run(
+        pip,
+        [
+          'install',
+          '--disable-pip-version-check',
+          '--no-input',
+          ...recipe.package.split(/\s+/).filter(Boolean)
+        ],
+        undefined,
+        (line) => onProgress?.({ stage: 'installing', message: line })
+      )
+      if (code !== 0) throw new Error(`pip exit ${code}: ${stderr.slice(0, 500)}`)
+      const managed = await resolveManagedCommand(config.command)
+      if (!managed) {
+        throw new Error(
+          `pip terminó pero no dejó «${config.command}» en ${binDir}`
+        )
+      }
+      onProgress?.({ stage: 'done' })
+      return { ...config, command: managed }
+    }
+
+    case 'eclipse': {
+      const asset = await fetchEclipseJdtls(onProgress)
+      const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'scrakk-jdtls-'))
+      const archivePath = path.join(tmpDir, asset.filename)
+      try {
+        await downloadTo(asset.url, archivePath, onProgress)
+        const destDir = path.join(scrakkHome(), 'lsp', 'jdtls')
+        await fs.rm(destDir, { recursive: true, force: true })
+        await fs.mkdir(destDir, { recursive: true })
+        await extractTree(archivePath, destDir, onProgress)
+        const binary = path.join(destDir, recipe.binaryPath ?? 'bin/jdtls')
+        if (process.platform !== 'win32') await fs.chmod(binary, 0o755)
+        onProgress?.({ stage: 'done', message: asset.version })
         return { ...config, command: binary }
       } finally {
         await fs.rm(tmpDir, { recursive: true, force: true }).catch(() => {})

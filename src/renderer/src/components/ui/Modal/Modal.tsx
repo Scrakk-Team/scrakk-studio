@@ -8,12 +8,17 @@ import { IconButton } from '../IconButton/IconButton'
 import styles from './Modal.module.css'
 
 import { t } from '@core/i18n'
-/** Tamaños del panel: md (default) y xl para settings/paneles grandes. */
-export type ModalSize = 'sm' | 'md' | 'xl'
+/**
+ * Tamaños del panel: md (default), xl para paneles grandes y full para vistas
+ * que ocupan toda la ventana (ajustes).
+ */
+export type ModalSize = 'sm' | 'md' | 'xl' | 'full'
 
 interface ModalProps {
   open: boolean
   onClose: () => void
+  /** Si se pasa, el header muestra una flecha para volver a la app. */
+  onBack?: () => void
   title: string
   children: ReactNode
   size?: ModalSize
@@ -28,7 +33,14 @@ const FOCUSABLE_SELECTOR =
  * Al abrir, el foco entra al panel y queda atrapado (Tab cicla adentro);
  * al cerrar, el foco vuelve al elemento que lo abrió.
  */
-export function Modal({ open, onClose, title, children, size = 'md' }: ModalProps): JSX.Element | null {
+export function Modal({
+  open,
+  onClose,
+  onBack,
+  title,
+  children,
+  size = 'md'
+}: ModalProps): JSX.Element | null {
   const panelRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
@@ -69,9 +81,14 @@ export function Modal({ open, onClose, title, children, size = 'md' }: ModalProp
 
   if (!open) return null
 
+  const sizeClass =
+    size === 'xl' ? styles.panelXl : size === 'full' ? styles.panelFull : null
+
   return (
     <div
-      className={styles.overlay}
+      className={[styles.overlay, size === 'full' ? styles.overlayFull : null]
+        .filter(Boolean)
+        .join(' ')}
       onPointerDown={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
@@ -82,12 +99,18 @@ export function Modal({ open, onClose, title, children, size = 'md' }: ModalProp
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className={[styles.panel, size === 'xl' ? styles.panelXl : null]
-          .filter(Boolean)
-          .join(' ')}
+        data-depth-surface="overlay"
+        className={[styles.panel, sizeClass].filter(Boolean).join(' ')}
       >
         <header className={styles.header}>
-          <h2 className={styles.title}>{title}</h2>
+          <div className={styles.headerLeft}>
+            {onBack ? (
+              <IconButton label={t('common.volver.a.la.app')} size="sm" onClick={onBack}>
+                <ProductIcon id="arrow-left" size={14} />
+              </IconButton>
+            ) : null}
+            <h2 className={styles.title}>{title}</h2>
+          </div>
           <IconButton label={t('common.cerrar')} size="sm" onClick={onClose}>
             <ProductIcon id="close" size={14} />
           </IconButton>

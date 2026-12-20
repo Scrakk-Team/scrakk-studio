@@ -145,6 +145,7 @@ export const ChatInput = memo(function ChatInput({
       ref={formRef}
       className={styles.form}
       data-locked={locked ? '' : undefined}
+      data-depth-surface="input"
       onSubmit={handleSubmit}
     >
       {suggestions.length > 0 ? (

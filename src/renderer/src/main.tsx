@@ -27,6 +27,7 @@ import { installAudioUnlock } from '@services/audio'
 import { bootEvents, registerEventCommands } from '@services/events'
 import { installProjectThemeService } from '@services/projectTheme'
 import { installCompactChrome } from '@services/compactChrome'
+import { installDepthUI } from '@services/depthUI'
 import { installExplorerSelectionBridge } from '@features/explorer/selectInExplorer'
 import { installScrollbarHover } from '@services/scrollbarHover'
 import { installBrowserBridge } from '@services/browser'
@@ -98,6 +99,8 @@ bootEvents()
 installProjectThemeService()
 // Modo compacto (experimental): publica el estado en <html> para el CSS global.
 installCompactChrome()
+// Interfaz con profundidad (experimental): idem, `data-depth-ui` en <html>.
+installDepthUI()
 // Puente para revelar/seleccionar archivos en el explorer nativo.
 installExplorerSelectionBridge()
 // Scrollbar universal: revelar el pulgar del contenedor bajo el puntero.

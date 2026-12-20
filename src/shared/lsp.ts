@@ -101,7 +101,14 @@ export interface LspServerConfig {
   maxRestarts?: number
 }
 
-export const DEFAULT_STARTUP_TIMEOUT_MS = 15_000
+/**
+ * Handshake `initialize`. 45 s (antes 15): servers pesados como jdtls,
+ * kotlin-language-server o elixir-ls pueden tardar más de 15 s en frío y se
+ * reportaban como "falló la inicialización" cuando solo estaban arrancando.
+ * Los fallos reales (binario ausente / proceso muerto) ahora cortan al
+ * instante por el fast-fail del cliente, así que el timeout largo no molesta.
+ */
+export const DEFAULT_STARTUP_TIMEOUT_MS = 45_000
 export const DEFAULT_SHUTDOWN_TIMEOUT_MS = 5_000
 export const DEFAULT_REQUEST_TIMEOUT_MS = 30_000
 export const DEFAULT_DRAIN_TIMEOUT_MS = 500

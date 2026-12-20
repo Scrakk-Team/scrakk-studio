@@ -1,0 +1,18 @@
+{
+  "id": "vercel-light",
+  "name": "Vercel Light",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema Vercel Light — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "vercel-light",
+        "name": "Vercel Light",
+        "type": "light",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

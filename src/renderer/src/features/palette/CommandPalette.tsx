@@ -118,7 +118,12 @@ export function CommandPalette(): JSX.Element | null {
         if (event.target === event.currentTarget) setOpen(false)
       }}
     >
-      <div className={styles.panel} role="dialog" aria-label={t('palette.paleta.de.comandos')}>
+      <div
+        className={styles.panel}
+        role="dialog"
+        aria-label={t('palette.paleta.de.comandos')}
+        data-depth-surface="floating"
+      >
         <input
           ref={inputRef}
           className={styles.input}

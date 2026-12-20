@@ -1,0 +1,18 @@
+{
+  "id": "amoled",
+  "name": "AMOLED",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema AMOLED — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "amoled",
+        "name": "AMOLED",
+        "type": "dark",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

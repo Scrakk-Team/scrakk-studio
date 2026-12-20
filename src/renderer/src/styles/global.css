@@ -152,6 +152,233 @@ html[data-compact-chrome][data-extra-borders] [data-chrome-bar='activitybar'][da
   border-left: 1px solid var(--panel-header-border, var(--color-border));
 }
 
+/* ── Interfaz con profundidad (experimental) ──────────────────────────────
+   Réplica del sistema de elevación de OpenCode Desktop (packages/ui): cada
+   nivel es una pila de sombras con un anillo de 0.5px (el borde fino), un
+   borde superior de luz y sombras difusas hacia abajo. Los alfas son los del
+   tema v2 de OpenCode; el tema claro/oscuro de Scrakk elige la pila.
+   El servicio services/depthUI pone `data-depth-ui` en <html> y cada
+   superficie declara su nivel con `data-depth-surface="input|raised|floating|overlay"`. */
+html[data-depth-ui] {
+  --depth-alpha-dark-0: rgb(0 0 0 / 0%);
+  --depth-alpha-dark-4: rgb(0 0 0 / 4%);
+  --depth-alpha-dark-8: rgb(0 0 0 / 8%);
+  --depth-alpha-dark-10: rgb(0 0 0 / 10%);
+  --depth-alpha-dark-12: rgb(0 0 0 / 12%);
+  --depth-alpha-dark-14: rgb(0 0 0 / 14%);
+  --depth-alpha-dark-16: rgb(0 0 0 / 16%);
+  --depth-alpha-dark-30: rgb(0 0 0 / 30%);
+  --depth-alpha-dark-40: rgb(0 0 0 / 40%);
+  --depth-alpha-light-6: rgb(255 255 255 / 6%);
+  --depth-alpha-light-10: rgb(255 255 255 / 10%);
+  --depth-alpha-light-16: rgb(255 255 255 / 16%);
+  --depth-alpha-light-20: rgb(255 255 255 / 20%);
+  /* Menús: hover y separador (OpenCode: overlay-hover / border-muted). */
+  --depth-hover: var(--depth-alpha-light-6);
+  --depth-border-muted: rgb(255 255 255 / 8%);
+
+  /* Oscuro (default de la app). */
+  --depth-elevation-raised:
+    0 -0.5px 0 0 var(--depth-alpha-light-6),
+    0 0 0 0.5px var(--depth-alpha-light-16),
+    0 1px 2px 0 var(--depth-alpha-dark-30),
+    0 2px 4px 0 var(--depth-alpha-dark-30);
+  --depth-elevation-floating:
+    0 -0.5px 0 0 var(--depth-alpha-light-6),
+    0 0 0 0.5px var(--depth-alpha-light-16),
+    0 4px 12px 0 var(--depth-alpha-dark-16),
+    0 12px 24px 0 var(--depth-alpha-dark-8);
+  --depth-elevation-overlay:
+    0 -0.5px 0 0 var(--depth-alpha-light-6),
+    0 0 0 0.5px var(--depth-alpha-light-16),
+    0 8px 24px 0 var(--depth-alpha-dark-16),
+    0 24px 48px 0 var(--depth-alpha-dark-8);
+  --depth-elevation-input:
+    0 -0.5px 0 0 var(--depth-alpha-light-6),
+    0 0 0 0.5px var(--depth-alpha-light-16),
+    0 1px 2px 0 var(--depth-alpha-dark-0);
+  /* Botones (OpenCode: v2-elevation-button-neutral + bg-button-neutral). */
+  --depth-elevation-button:
+    0 -0.5px 0 0 var(--depth-alpha-light-10),
+    0 0 0 0.5px var(--depth-alpha-light-20),
+    0 1px 2px 0 var(--depth-alpha-dark-40);
+  --depth-button-bg: rgb(255 255 255 / 6%);
+}
+
+/* Claro: sin highlight superior; anillo y sombras en negro. */
+html[data-depth-ui][data-theme='light'] {
+  --depth-hover: rgb(0 0 0 / 4%);
+  --depth-border-muted: rgb(0 0 0 / 10%);
+  --depth-elevation-raised:
+    0 0 0 0 var(--depth-alpha-dark-0),
+    0 0 0 0.5px var(--depth-alpha-dark-12),
+    0 1px 2px -1px var(--depth-alpha-dark-8),
+    0 2px 4px 0 var(--depth-alpha-dark-4);
+  --depth-elevation-floating:
+    0 0 0 0 var(--depth-alpha-dark-0),
+    0 0 0 0.5px var(--depth-alpha-dark-12),
+    0 4px 8px 0 var(--depth-alpha-dark-8),
+    0 8px 16px 0 var(--depth-alpha-dark-4);
+  --depth-elevation-overlay:
+    0 0 0 0 var(--depth-alpha-dark-0),
+    0 0 0 0.5px var(--depth-alpha-dark-12),
+    0 8px 16px 0 var(--depth-alpha-dark-8),
+    0 16px 32px 0 var(--depth-alpha-dark-4);
+  --depth-elevation-input:
+    0 0 0 0 var(--depth-alpha-dark-0),
+    0 0 0 0.5px var(--depth-alpha-dark-14),
+    0 1px 1.5px 0 var(--depth-alpha-dark-10);
+  --depth-elevation-button:
+    0 0 0 0 var(--depth-alpha-dark-0),
+    0 0 0 0.5px var(--depth-alpha-dark-14),
+    0 1px 1.5px 0 var(--depth-alpha-dark-10);
+  --depth-button-bg: var(--color-surface);
+}
+
+/* Superficies: cada componente declara su nivel de elevación.
+   Los INPUTS replican exactamente el text-input-v2 de OpenCode: sin border,
+   un outline transparente de 1px hacia adentro y la elevación en box-shadow.
+   El relleno usa `--color-surface` (la superficie de campo del tema, el
+   equivalente al bg-base de OpenCode). Al enfocar NO se dibuja ningún borde:
+   el outline queda transparente y la elevación se mantiene. */
+html[data-depth-ui] [data-depth-surface='input'] {
+  border: 0;
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  background: var(--color-surface);
+  box-shadow: var(--depth-elevation-input);
+  transition:
+    background-color 85ms ease-out,
+    box-shadow 85ms ease-out;
+}
+
+/* Botones (acciones de notificaciones): réplica del button-v2 "neutral" de
+   OpenCode. Sólo con la profundidad activa. */
+html[data-depth-ui] [data-depth-surface='button'] {
+  border: 0;
+  background-color: var(--depth-button-bg);
+  color: var(--color-text);
+  box-shadow: var(--depth-elevation-button);
+  transition:
+    background-color 85ms ease-out,
+    color 85ms ease-out,
+    box-shadow 85ms ease-out;
+}
+
+html[data-depth-ui] [data-depth-surface='button']:hover:not(:disabled) {
+  background-color: var(--depth-hover);
+  color: var(--color-text);
+}
+
+html[data-depth-ui] [data-depth-surface='button']:active:not(:disabled) {
+  background-color: color-mix(in srgb, var(--color-text) 10%, transparent);
+}
+
+html[data-depth-ui] [data-depth-surface='raised'] {
+  box-shadow: var(--depth-elevation-raised);
+}
+html[data-depth-ui] [data-depth-surface='floating'] {
+  box-shadow: var(--depth-elevation-floating);
+}
+html[data-depth-ui] [data-depth-surface='overlay'] {
+  box-shadow: var(--depth-elevation-overlay);
+}
+
+/* Modales, popovers, paneles y activity bars.
+
+   IMPORTANTE (réplica exacta): OpenCode NO deja el `border` del componente.
+   Un borde transparente de 1px sigue agrandando el border-box y desplaza el
+   anillo 0.5px hacia afuera, así que el canto se ve más grueso que el de
+   OpenCode. Acá se quita el borde por completo (`border: 0`) y el único canto
+   es el anillo hairline de la elevación, igual que en `dialog.css` /
+   `menu.css` / `settings-v2.css`. */
+html[data-depth-ui] [data-depth-surface='overlay'],
+html[data-depth-ui] [data-depth-surface='floating'] {
+  border: 0;
+  background-clip: border-box;
+}
+
+/* Diálogos: OpenCode usa radio 12 en el contenedor del dialog. */
+html[data-depth-ui] [data-depth-surface='overlay'] {
+  border-radius: 12px;
+}
+
+/* Paneles del layout (izquierdo / central / derecho): sólo con su sub-opción. */
+html[data-depth-ui][data-depth-ui-panels] [data-depth-surface='panel'] {
+  border: 0;
+  background-clip: border-box;
+  box-shadow: var(--depth-elevation-raised);
+}
+
+/* Activity bars: sólo con su sub-opción. El borde que mira al panel se
+   adelgaza a 0.5px con el MISMO tono que usa OpenCode para sus bordes finos
+   (border-muted ≈ 8%), no el 16% del anillo; la sombra cae hacia el panel. */
+html[data-depth-ui][data-depth-ui-activitybar] [data-depth-surface='activitybar'] {
+  border-top: 0;
+  border-bottom: 0;
+  border-color: var(--depth-border-muted);
+}
+
+html[data-depth-ui][data-depth-ui-activitybar] [data-depth-surface='activitybar'][data-side='left'] {
+  border-right-width: 0.5px;
+  box-shadow:
+    1px 0 2px 0 var(--depth-alpha-dark-16),
+    2px 0 6px 0 var(--depth-alpha-dark-8);
+}
+
+html[data-depth-ui][data-depth-ui-activitybar] [data-depth-surface='activitybar'][data-side='right'] {
+  border-left-width: 0.5px;
+  box-shadow:
+    -1px 0 2px 0 var(--depth-alpha-dark-16),
+    -2px 0 6px 0 var(--depth-alpha-dark-8);
+}
+
+/* ── Menús contextuales (réplica de menu-v2 de OpenCode) ──────────────────
+   Sin borde: el canto es el anillo de 0.5px de elevation-floating. Padding de
+   2px, radio 6px, items de 28px con 12px de sangría y separador que cruza el
+   padding del menú. Sólo con la profundidad activa. */
+html[data-depth-ui] [data-context-menu] {
+  padding: 2px;
+  min-width: 160px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--color-surface-raised);
+  box-shadow: var(--depth-elevation-floating);
+  font-size: var(--text-sm);
+}
+
+html[data-depth-ui] [data-context-menu-item] {
+  /* altura automática: los items con sublabel son de dos líneas y con 28px
+     fijos el texto quedaba apretado. */
+  height: auto;
+  min-height: 28px;
+  gap: 8px;
+  padding: 5px 12px;
+  padding-inline-end: 6px;
+  border-radius: 4px;
+  line-height: 1.3;
+}
+
+html[data-depth-ui] [data-context-menu-item]:hover:not(:disabled) {
+  background: var(--depth-hover);
+}
+
+html[data-depth-ui] [data-context-menu] [data-context-menu-separator] {
+  height: 1px;
+  width: calc(100% + 4px);
+  margin: 2px -2px;
+  background: var(--depth-border-muted);
+  opacity: 1;
+}
+
+html[data-depth-ui] [data-context-menu] [data-context-menu-shortcut] {
+  padding-left: 0;
+  margin-left: auto;
+  opacity: 1;
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+
 /* ── Esquinera: puntos en los gaps reales ────────────────────────────────
    Al hacer hover/foco en la esquinera de la terminal se encienden los puntos
    YA EXISTENTES de los handles que gobierna: la columna del gap lateral (|)

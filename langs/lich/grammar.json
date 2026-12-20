@@ -1,0 +1,68 @@
+{
+  "language": "lich",
+  "symbol": "lich",
+  "source": "https://github.com/lich-lang/lich/tree/main/editors/tree-sitter-lich",
+  "abi": 15,
+  "builtAt": "2026-12-06T08:29:34Z",
+  "generatedBy": "tools/build_grammar.lich",
+  "queries": [{
+  "file": "queries/highlights.scm",
+  "category": "highlights",
+  "source": "upstream",
+  "origin": "repo",
+  "license": "MIT",
+  "sha256": "5cae6e2ee398c8c2f55fde9db3b2a9a5c31545efe970a9e8572a01940d27422b"
+},{
+  "file": "queries/injections.scm",
+  "category": "injections",
+  "source": "upstream",
+  "origin": "repo",
+  "license": "MIT",
+  "sha256": "f5bd4397f25f0662d8e2829e0cd72afb90cbeefd6c162541d91baeadeb765e65"
+},{
+  "file": "queries/locals.scm",
+  "category": "locals",
+  "source": "upstream",
+  "origin": "repo",
+  "license": "MIT",
+  "sha256": "d0ecbb45836de4aa8deb3e6b4eff185088178b14235b40f97ceb596abea651ff"
+},{
+  "file": "queries/tags.scm",
+  "category": "tags",
+  "source": "upstream",
+  "origin": "repo",
+  "license": "MIT",
+  "sha256": "4394269fea7bfc5973cbb9af8bd8b233fafec15ee5a3e3bfd6d96e20683c8248"
+},{
+  "file": "queries/folds.scm",
+  "category": "folds",
+  "source": "upstream",
+  "origin": "repo",
+  "license": "MIT",
+  "sha256": "c61550800cc8b1114015824918f1574cd97f4e5f7f60093de0ef28b979ada7d6"
+},{
+  "file": "queries/indents.scm",
+  "category": "indents",
+  "source": "upstream",
+  "origin": "repo",
+  "license": "MIT",
+  "sha256": "372a3efaae2aca1806b866bbb5827756f590a0fd64964ae7908a9975fd1e2895"
+},{
+  "file": "queries/textobjects.scm",
+  "category": "textobjects",
+  "source": "upstream",
+  "origin": "repo",
+  "license": "MIT",
+  "sha256": "6368a48506566c19b7b839e25b60bfbb1ae52018f14e8d97c1be3a7e08714a82"
+},{
+  "file": "queries/rainbows.scm",
+  "category": "rainbows",
+  "source": "upstream",
+  "origin": "repo",
+  "license": "MIT",
+  "sha256": "760fbd1a543779b5d78c95152ec6140d26592f85ac51d771efc0e9f969531e72"
+}
+  ],
+  "missingCategories": [],
+  "inherits": []
+}

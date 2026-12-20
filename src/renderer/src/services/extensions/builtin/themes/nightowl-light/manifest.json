@@ -1,0 +1,18 @@
+{
+  "id": "nightowl-light",
+  "name": "Night Owl Light",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema Night Owl Light — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "nightowl-light",
+        "name": "Night Owl Light",
+        "type": "light",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

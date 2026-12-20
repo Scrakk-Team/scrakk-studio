@@ -21,6 +21,32 @@ export interface ServerMatch {
   languageId: string
 }
 
+/** ¿El directorio contiene el marker? Soporta globs simples (`*.tf`). */
+async function hasMarker(dir: string, marker: string): Promise<boolean> {
+  if (!marker.includes('*')) {
+    try {
+      await fs.access(path.join(dir, marker))
+      return true
+    } catch {
+      return false
+    }
+  }
+  const pattern = new RegExp(
+    '^' +
+      marker
+        .split('*')
+        .map((part) => part.replace(/[.+^$\{\}()|[\]\\]/g, '\\$&'))
+        .join('.*') +
+      '$'
+  )
+  try {
+    const entries = await fs.readdir(dir)
+    return entries.some((entry) => pattern.test(entry))
+  } catch {
+    return false
+  }
+}
+
 /**
  * Camina desde el directorio del archivo hacia `stop` (inclusive) buscando
  * cualquiera de los markers. Devuelve el primer directorio que contenga uno.
@@ -39,12 +65,7 @@ export async function nearestRoot(
 
   while (true) {
     for (const marker of markers) {
-      try {
-        await fs.access(path.join(dir, marker))
-        return dir
-      } catch {
-        // marker no presente en este nivel
-      }
+      if (await hasMarker(dir, marker)) return dir
     }
     if (dir === stopAbs) return null
     const parent = path.dirname(dir)
@@ -67,12 +88,30 @@ export async function resolveServers(
   rootMarkersFor: RootMarkersResolver
 ): Promise<ServerMatch[]> {
   const ext = path.extname(filePath).toLowerCase()
-  if (!ext) return []
+  const base = path.basename(filePath).toLowerCase()
+  /**
+   * Las extensiones se normalizan con punto y minúsculas (`Dockerfile` →
+   * `.dockerfile`, `CMakeLists.txt` → `.cmakelists.txt`). Para archivos SIN
+   * extensión (`Dockerfile`) `extname` es `''` y antes se salía sin mirar
+   * ningún server: Dockerfile y CMake nunca arrancaban. Se prueban también el
+   * nombre completo y su forma con punto.
+   */
+  const keys = new Set<string>()
+  if (ext) keys.add(ext)
+  if (base) {
+    keys.add(base)
+    keys.add(`.${base}`)
+  }
+  if (keys.size === 0) return []
 
   const matched: ServerMatch[] = []
   for (const serverName of Object.keys(servers).sort()) {
     const config = servers[serverName]
-    const languageId = config.extensions?.[ext]
+    let languageId: string | undefined
+    for (const key of keys) {
+      languageId = config.extensions?.[key]
+      if (languageId) break
+    }
     if (!languageId) continue
 
     const markers = rootMarkersFor(serverName)

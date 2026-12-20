@@ -1,0 +1,18 @@
+{
+  "id": "orng",
+  "name": "Orng",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema Orng — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "orng",
+        "name": "Orng",
+        "type": "dark",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

@@ -66,7 +66,9 @@ export function flushLayoutPersist(): void {
 // drageables ([data-drag-header]).
 {
   const g = globalThis as unknown as { __boreal_layout_booted__?: boolean }
-  if (!g.__boreal_layout_booted__) {
+  // En Electron/renderer siempre hay window. En tests de Node (imports de
+  // servicios que tocan este módulo) no hay DOM que bootear.
+  if (typeof window !== 'undefined' && !g.__boreal_layout_booted__) {
     bootLayoutStrips()
     installLayoutDropResolver()
     installDragHeaderDetection()

@@ -108,6 +108,7 @@ export function NotificationHost(): JSX.Element {
                         <button
                           key={index}
                           type="button"
+                          data-depth-surface="button"
                           className={[
                             styles.actionBtn,
                             index === 0 ? styles.actionBtnPrimary : null

@@ -121,6 +121,9 @@ export function extraBinDirs(
     const programFiles = env['ProgramFiles'] ?? t('main.c.program.files')
     return [
       path.join(appData, 'npm'),
+      path.join(home, '.cargo', 'bin'),
+      path.join(home, 'go', 'bin'),
+      path.join(home, '.deno', 'bin'),
       path.join(home, '.scrakk', 'toolchains', 'go', 'go', 'bin'),
       path.join(home, '.scrakk', 'toolchains', 'dart', 'bin'),
       path.join(home, '.scrakk', 'lsp', 'bin'),
@@ -135,6 +138,13 @@ export function extraBinDirs(
 
   return [
     path.join(home, '.local', 'bin'),
+    // Toolchains que instalan los propios usuarios: rust-analyzer vive en
+    // ~/.cargo/bin (rustup) y gopls en ~/go/bin (go install). Sin estos, la
+    // app lanzada desde el menú los daba por "no instalados".
+    path.join(home, '.cargo', 'bin'),
+    path.join(home, 'go', 'bin'),
+    path.join(home, '.deno', 'bin'),
+    path.join(home, 'bin'),
     path.join(home, '.npm-global', 'bin'),
     // Toolchains que descarga la propia app (gopls → Go).
     path.join(home, '.scrakk', 'toolchains', 'go', 'go', 'bin'),
@@ -223,6 +233,11 @@ export function resolveExecutable(
   if (!command) return null
   const separator = platform === 'win32' ? ';' : ':'
 
+  // `~/bin/server` en una config del usuario: el shell lo expande, spawn no.
+  if (command === '~' || command.startsWith('~/')) {
+    command = path.join(home, command.slice(1).replace(/^[\\/]/, ''))
+  }
+
   if (command.includes('/') || command.includes('\\')) {
     return isExecutableFile(command, platform) ? path.resolve(command) : null
   }
@@ -241,6 +256,63 @@ export function resolveExecutable(
     }
   }
   return null
+}
+
+/**
+ * Directorios `node_modules/.bin` del proyecto y de sus padres.
+ *
+ * Los language servers suelen venir como devDependency del repo
+ * (`node_modules/.bin/typescript-language-server`). Ese binario NO está en el
+ * PATH: la app lo detectaba como disponible en Ajustes (que sí miraba el
+ * proyecto) y después fallaba al arrancar con "binario no encontrado". Se
+ * recorren también los padres para monorepos (paquete dentro de un workspace).
+ */
+export function projectBinDirs(
+  root: string,
+  platform: NodeJS.Platform = process.platform
+): string[] {
+  const out: string[] = []
+  let current = path.resolve(root)
+  for (let depth = 0; depth < 6; depth++) {
+    out.push(path.join(current, 'node_modules', '.bin'))
+    const parent = path.dirname(current)
+    if (parent === current) break
+    current = parent
+  }
+  void platform
+  return out
+}
+
+/** Busca `command` en una lista de directorios (con las extensiones de Windows). */
+export function resolveCommandInDirs(
+  command: string,
+  dirs: readonly string[],
+  platform: NodeJS.Platform = process.platform
+): string | null {
+  if (!command) return null
+  const extensions = platform === 'win32' ? WINDOWS_EXEC_EXTENSIONS : ['']
+  for (const dir of dirs) {
+    for (const extension of extensions) {
+      const candidate = path.join(dir, command + extension)
+      if (isExecutableFile(candidate, platform)) return candidate
+    }
+  }
+  return null
+}
+
+/**
+ * Resuelve un binario del proyecto (node_modules/.bin) sin depender del PATH.
+ * Devuelve la ruta absoluta o null.
+ */
+export function resolveProjectExecutable(
+  command: string,
+  root: string,
+  platform: NodeJS.Platform = process.platform
+): string | null {
+  if (!command || path.isAbsolute(command) || command.includes('/') || command.includes('\\')) {
+    return null
+  }
+  return resolveCommandInDirs(command, projectBinDirs(root, platform), platform)
 }
 
 /** ¿Es un archivo ejecutable? (en POSIX hay que mirar el bit; en Windows no) */

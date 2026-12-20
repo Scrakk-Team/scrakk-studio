@@ -422,6 +422,30 @@
       "sha256": "8104ba60875f47f9cda8248af7c550d9c27f72bf4e65a17d6b90ad336d22fda3"
     },
     {
+      "id": "lich",
+      "name": "Lich",
+      "aliases": [
+        "Lich",
+        "lich"
+      ],
+      "extensions": [
+        ".lich"
+      ],
+      "parser": "grammars/lich.wasm",
+      "queries": [
+        "queries/highlights.scm",
+        "queries/injections.scm",
+        "queries/locals.scm",
+        "queries/tags.scm",
+        "queries/folds.scm",
+        "queries/indents.scm",
+        "queries/textobjects.scm",
+        "queries/rainbows.scm"
+      ],
+      "abi": "tree-sitter-abi-15",
+      "sha256": "a425989d446a629839e0d4f1a57ee779414bc25733e31eda458063050e9adea9"
+    },
+    {
       "id": "lua",
       "name": "lua",
       "aliases": [

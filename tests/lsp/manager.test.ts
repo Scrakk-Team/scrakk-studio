@@ -61,6 +61,26 @@ describe('LspManager (integración end-to-end)', () => {
     expect(servers).toContain('alpha')
   }, 20_000)
 
+  it('reabrir el mismo workspace vuelve a arrancar (shutdown no bloquea)', async () => {
+    await writeJsonLayer(projectConfigPath(projectDir!, 'lsp.json'), {
+      alpha: mockServerConfig('alpha')
+    })
+
+    const { manager } = await makeManager()
+    const file = path.join(projectDir!, 'reopen.mockts')
+    await fs.writeFile(file, 'one\n')
+    await manager.notifyFileChanged(file, 'one\n')
+    await waitFor(() => manager.status().find((s) => s.name === 'alpha')?.state === 'ready')
+
+    // Cerrar y reabrir la MISMA carpeta: el estado por cliente debe purgarse.
+    await manager.setWorkspace(projectDir!)
+    await manager.notifyFileChanged(file, 'two\n')
+    await waitFor(() => manager.status().find((s) => s.name === 'alpha')?.state === 'ready')
+
+    expect(manager.status().find((s) => s.name === 'alpha')?.state).toBe('ready')
+    await manager.shutdownAll()
+  }, 30_000)
+
   it('arranque lazy: el server solo corre cuando se toca un archivo que le matchea', async () => {
     await writeJsonLayer(projectConfigPath(projectDir!, 'lsp.json'), {
       alpha: mockServerConfig('alpha')

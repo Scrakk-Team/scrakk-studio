@@ -466,6 +466,7 @@ const filteredFriends = friends
   return (
     <div
       className={styles.wrap}
+      data-depth-surface="input"
       data-drop-active={resourceDrop.active || tabSink.active ? '' : undefined}
       ref={tabSink.ref}
       onDragOver={resourceDrop.onDragOver}

@@ -1958,6 +1958,7 @@ async function main() {
         version: '1.0.0',
         author: 'scrakk-grammar',
         description: 'Gramáticas tree-sitter, una por lenguaje, cargadas on-demand.',
+        hidden: true,
         contributes: { languages: [] }
       }
       try {
@@ -1969,6 +1970,12 @@ async function main() {
         id: language,
         aliases: langDecl.aliases?.length ? langDecl.aliases : [language],
         extensions: langDecl.extensions ?? [],
+        ...(langDecl.filenames?.length ? { filenames: langDecl.filenames } : {}),
+        ...(langDecl.filenamePatterns?.length
+          ? { filenamePatterns: langDecl.filenamePatterns }
+          : {}),
+        ...(langDecl.firstLine ? { firstLine: langDecl.firstLine } : {}),
+        ...(langDecl.configuration ? { configuration: langDecl.configuration } : {}),
         grammars: [
           {
             kind: 'treeSitter',

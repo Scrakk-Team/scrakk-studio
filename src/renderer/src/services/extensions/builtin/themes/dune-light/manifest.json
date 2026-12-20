@@ -1,0 +1,18 @@
+{
+  "id": "dune-light",
+  "name": "Dune Light",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema Dune Light — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "dune-light",
+        "name": "Dune Light",
+        "type": "light",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

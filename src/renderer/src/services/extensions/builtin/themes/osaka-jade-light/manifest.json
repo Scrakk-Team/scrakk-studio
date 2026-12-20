@@ -1,0 +1,18 @@
+{
+  "id": "osaka-jade-light",
+  "name": "Osaka Jade Light",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema Osaka Jade Light — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "osaka-jade-light",
+        "name": "Osaka Jade Light",
+        "type": "light",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

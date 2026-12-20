@@ -1,0 +1,18 @@
+{
+  "id": "aura",
+  "name": "Aura",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema Aura — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "aura",
+        "name": "Aura",
+        "type": "dark",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

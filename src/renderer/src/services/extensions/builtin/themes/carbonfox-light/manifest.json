@@ -1,0 +1,18 @@
+{
+  "id": "carbonfox-light",
+  "name": "Carbonfox Light",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema Carbonfox Light — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "carbonfox-light",
+        "name": "Carbonfox Light",
+        "type": "light",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

@@ -310,3 +310,202 @@ published are not edited. The file goes per version:
   (`--panel-header-border`, derived from the theme's `--color-border`), so the
   divider, the extra borders and the header lines are exactly the same color,
   and it is fully localised.
+
+### Settings (interface & depth)
+- **Depth mode is now a structural replica of OpenCode's elevation.** Besides
+  the exact `v2-elevation-*` shadow stacks, depth surfaces drop their component
+  border entirely (`border: 0`) instead of keeping a transparent 1px one — a
+  transparent border still grows the border box and pushes the 0.5px hairline
+  out, which made every edge look thicker than OpenCode's. Dialogs also take
+  OpenCode's 12px container radius. Inputs use the theme's field surface
+  (`--color-surface`) with no border and an inset transparent outline.
+- **Appearance options moved out of Experimental.** Project theme, compact
+  chrome, extra borders, native tabs, activity bar mode/side, tab width, centred
+  tab labels and the depth interface now live in **Appearance → Interface**.
+  Experimental keeps only behaviour switches (skip files on expand-all, hide
+  panels when opening from the OS). The row list is a card with hairline
+  separators, like OpenCode's settings panel, and the live `TabStrip` preview
+  moved with the tab options.
+- **"Depth interface" is a real preference with its own API.**
+  `services/depthUI` exposes `isDepthUIEnabled` / `setDepthUIEnabled` /
+  `subscribeToDepthUI` plus an `installDepthUI()` at boot; it persists the choice
+  and publishes `data-depth-ui` on `<html>`. Components opt in with
+  `data-depth-surface="input|raised|floating|overlay|panel|activitybar"`. The
+  elevation tokens mirror OpenCode's `v2-elevation-*` (0.5px hairline ring, top
+  highlight, soft drop shadows) with dark/light stacks, and the group expands to
+  two sub-options: **Main panels** (left/center/right) and **Activity bars**,
+  each with its own persisted flag (`data-depth-ui-panels` /
+  `data-depth-ui-activitybar`). Activity bars keep the edge that faces the
+  panels: it thins to a 0.5px hairline (instead of disappearing) and the shadow
+  falls towards the panel, so the bar reads as lifted rather than clipped.
+- **Switches follow OpenCode's compact switch.** The track is 26×17 with a
+  gradient fill and a 0.5px hairline instead of a flat border, the thumb is
+  13×13 and **widens on hover** (the original detail), checked uses the accent
+  with a dark gradient, and the cursor stays as the arrow. It is a touch wider
+  and taller than OpenCode's 24×16 so it reads as Scrakk.
+- **Selects are ghost controls.** The settings pickers lost their fill, border
+  and accent focus ring: they are transparent in rest and hover and only change
+  the text colour, at OpenCode's 28px/6px trigger size.
+- **The left nav reacts instantly.** Section hover no longer animates; the
+  background and text colour change in the same frame.
+
+### Chat (composer)
+- **The AI chat input matches OpenCode's input in depth mode.** The field has no
+  border, an inset 1px transparent outline and the `elevation-input` box-shadow
+  (hairline ring + top highlight + neutral shadow), filled with the theme's field
+  surface (`--color-surface`, the equivalent of OpenCode's `bg-base`) rather than
+  the panel background. Clicking it draws no border at all: the inset outline
+  stays transparent, so focus is only the caret and the elevation stays. The
+  social panel composer gets the same treatment.
+
+### Menus (UI)
+- **Context menus replicate OpenCode's `menu-v2` in depth mode.** Surface with
+  no border: 6px radius, 2px padding, `min-width: 160px`, `elevation-floating`,
+  12px item insets, `4px` item radius, hover with the `light-6` overlay and a
+  separator that crosses the menu padding. Items keep an automatic height so
+  rows with a second line (permission modes, model pickers, the narrow-panel
+  grouped selector) no longer look cramped.
+- **Submenus separate from their parent.** They open 8px away instead of 2px, so
+  the two panels stop reading as one stacked on the other (visible in the
+  titlebar hamburger menu).
+- **Menus use the arrow cursor.** Context-menu options no longer switch the
+  pointer to the hand, matching the native-menu feel.
+- **Notification action buttons use OpenCode's button elevation.** In depth
+  mode they take the `v2-elevation-button-neutral` stack (10% top highlight,
+  20% hairline ring, 40% short shadow), a translucent neutral fill and the
+  overlay hover/pressed states — the same treatment OpenCode gives the action
+  buttons inside its toasts. Outside depth mode they keep their flat look.
+- **The command palette joins the effect.** Its panel declares
+  `data-depth-surface="floating"`, so it now lifts with the same elevation as
+  menus instead of staying flat while every other overlay gets depth.
+- **Softer drop shadows for menus and dialogs.** The floating/overlay stacks now
+  use 16% and 8% black instead of 30% and a wider blur, so menus and modals lift
+  off the surface without the heavy band the previous stack produced. The
+  0.5px hairline and the top highlight are unchanged.
+
+### Themes
+- **The old OpenCode theme is now "OpenCode Old Web".** Its palette, fonts and
+  square corners are untouched; only the display name changed in the theme and
+  its manifest, so the saved `opencode-ai` selection still resolves.
+- **New "OpenCode Desktop" theme with OpenCode's exact desktop palette.** It
+  mirrors the `oc-2` dark theme: `bg` `#161616` (`bg-base`), `surface` `#242424`
+  (`layer-01`), `surface-raised` `#2e2e2e` (`layer-02`), text `#fafafa`/`#aeaeae`/
+  `#808080` (grey-100/500/600), borders at `light-10`/`light-20`, accent
+  `blue-600` (`#3b5cf6`) with `blue-500`/`blue-700` hover/active, states from
+  red/green/yellow/blue, diffs tinted with purple/orange, and OpenCode's radii
+  (panel 12, md 8, sm/input 6, xs 4). It is flat like the desktop app: the bars
+  share `bg` and draw their border from the theme. Terminal ANSI and syntax
+  colours follow the same `oc-2` overrides.
+- **Twenty-six OpenCode themes that Scrakk was missing, in their light and dark
+  variants:** Alabaster, AMOLED, Aura, Carbonfox, Catppuccin Frappe, Catppuccin
+  Macchiato, Cobalt2, Cyberdream, Dune, E-Ink, Espresso, Flexoki, Kanagawa,
+  Lucent Orange, Mercury, Modus, Night Owl, Orange, Osaka Jade, Oxocarbon,
+  Poimandres, Shades of Purple, Vercel, Vesper, Witch Hazel and Zenburn. Each
+  theme uses its own neutral/ink/primary palette and syntax overrides, with
+  surfaces derived by mixing neutral and ink and a flat chrome like OpenCode.
+  The families Scrakk already had (Ayu, Catppuccin Mocha, Dracula, Everforest,
+  GitHub, Gruvbox, Material, Matrix, Monokai, Nord, One Dark Pro, Palenight,
+  Rosé Pine, Sakura, Solarized, Synthwave, Tokyonight, VS Code) were left
+  untouched.
+
+### Languages (builtin pack)
+- **New builtin language: Lich (`.lich`, `lich.toml`).** Its tree-sitter
+  grammar, wasm (ABI 15, sha256 verified) and the eight query categories
+  (highlights, injections, locals, tags, folds, indents, textobjects, rainbows)
+  now live in `langs/lich/` and are declared in both the pack manifest and
+  `langs/index.json`. Lich is not compiled into the engine: it falls back to
+  `plaintext` and the dynamic tree-sitter parser in main paints it. A real
+  tokenizer test (`tests/langs-lich.test.ts`) parses Lich code and asserts the
+  scopes (`fn` → `keyword.function`, the name → `function`, `int` →
+  `type.builtin`, the parameter → `variable.parameter`).
+- **The pack tools understand prebuilt languages.** `tools/build-langs.mjs
+  --pack-only` recomposes `langs/manifest.json` without the engine checkout, and
+  a full build keeps (`KEEP`) languages whose source is not under
+  `$ENGINE/deps/languages` instead of failing them. The pack manifest is
+  regenerated with `hidden: true` preserved. The procedure is documented in
+  `docs/editor/languages.md`.
+
+### Language servers (LSP)
+- **One binary resolution for detection, install and startup.** The manager used
+  to look only at `PATH` and the app-managed folders, while Settings also looked
+  at the project's `node_modules/.bin`. A server installed as a devDependency
+  therefore showed as installed but failed to start with "binario no encontrado".
+  All three paths now use `resolveServerExecutable`: absolute path → augmented
+  `PATH` → `node_modules/.bin` of the project and its parents → managed
+  directories. Custom servers from `.scrakk/lsp.json` also get a real
+  availability value (they always reported "not installed").
+- **"Installed" means executable.** Absolute paths and managed binaries are
+  checked with the executable bit (not just `access`), so a file without `+x` or
+  a broken symlink no longer counts as installed and fails later at spawn.
+  Windows `npm`/`gem` shims (`.cmd`, `.exe`) resolve correctly, and `~/` in a
+  configured command is expanded.
+- **User toolchains join the PATH.** `~/.cargo/bin`, `~/go/bin`, `~/.deno/bin`
+  and `~/bin` are part of the augmented path, so a `rust-analyzer` installed by
+  rustup or a `gopls` installed with `go install` is found when the app is
+  launched from the desktop menu.
+- **Broken rustup shims are detected and bypassed.** `~/.cargo/bin/rust-analyzer`
+  can exist without the rustup component and dies with "Unknown binary". The
+  binary is probed with `--version` (cached); if it fails, the standalone
+  release is installed into the managed folder and used instead.
+- **Startup fails fast with the real reason.** A missing binary or a server that
+  exits during the handshake used to wait the whole startup timeout and report
+  "timeout". The client now races the `initialize` request against the child's
+  `error`/`exit`, reports the stderr tail immediately, kills the orphan process,
+  and the startup timeout is 45 s (was 15 s) so heavy servers are not mistaken
+  for failures.
+- **Handshake fixes.** `workspace/configuration` returns one result per requested
+  section, and `semanticTokens` advertises `formats: ['relative']` (the empty
+  array was invalid and some servers rejected the whole `initialize`).
+- **Routing by filename.** `Dockerfile` and `CMakeLists.txt` are matched by name
+  (their keys are not extensions); Terraform root markers support globs
+  (`*.tf`) so a project without `.terraform` still gets a server.
+- **Install recipes fixed.** Asset patterns for rust-analyzer, clangd,
+  lua-language-server, zls and marksman are chosen by OS/arch instead of being
+  hardcoded to Linux x64; Kotlin uses the full release tree (the old recipe
+  copied only the launcher and lost `lib/*.jar`); ElixirLS and ESLint are now
+  installable; zip trees restore the executable bit for `*.sh` and `bin/*`
+  (fflate drops it, so ElixirLS's launcher could not run); Dart uses
+  `--protocol=lsp` (the previous `lsp4raw` flag made the server exit) with its
+  initialization options; Rust and Kotlin declare their `cargo`/`java`
+  requirements.
+- **Java and CMake are installable now.** `jdtls` is downloaded from
+  download.eclipse.org: the app reads the milestones index, picks the newest
+  release, and if the machine has Java 21 (not 25) it selects the last 1.61.x
+  distribution — 1.62+ refuses to start with `osgi.ee ... version=25` — then
+  extracts the tree and launches `bin/jdtls` with a `-data` directory per user.
+  `cmake-language-server` is installed through `pip` inside a managed venv
+  (`~/.scrakk/lsp/python`), which avoids PEP 668, pinning `pygls<2` because 2/3
+  removed the API that package still uses. Server args now expand
+  `${workspaceRoot}`, `${home}` and `${scrakkHome}`. Servers whose binary IS an
+  installable prerequisite (Dart) now auto-install it on first file open instead
+  of failing with "binario no encontrado".
+- **Installs are serialized and verified.** Concurrent npm installs sharing
+  `~/.scrakk/lsp/npm` are queued (they used to corrupt the same `node_modules`),
+  and an npm exit 0 without the expected binary is reported as an install error
+  instead of a later "not installed". `installNow` re-resolves the binary before
+  marking the server available.
+- **Workspace switches no longer poison the crash breaker.** A shutdown is not a
+  crash, and per-client state (open documents, restart budget, sudden deaths,
+  auto-start blocks) is purged on `shutdownAll`, so reopening the same folder
+  starts its servers again.
+- **TypeScript is pinned to 5.x in the shared npm dir.** TypeScript 6/7 changed
+  the JS API: `typescript-language-server` failed with "Could not find a valid
+  TypeScript installation" and `svelte-language-server` crashed reading
+  `typescript.sys.newLine`. The tsserver injection now lives in
+  `withManagedTypeScript` (shared by the manager and the tests) so the server
+  gets a valid `tsserver.path` even when TypeScript is not in the user's
+  workspace.
+- **Ruby's missing headers are explained.** When `gem install ruby-lsp` cannot
+  build `prism` because the system lacks `ruby-dev`/`ruby-devel`, the error
+  now says so instead of only the mkmf trace.
+- **Regression coverage:** 153 LSP tests pass by default, plus opt-in real
+  end-to-end runs: `rust-analyzer` against a Cargo project and a real npm
+  install + CSS server handshake (`SCRAKK_TEST_LSP_INSTALL=1`), CMake through
+  the managed venv and jdtls from Eclipse, and a full matrix that installs and
+  starts every builtin server that has a recipe
+  (`SCRAKK_TEST_LSP_MATRIX=1`). Last full run: **24 servers PASS** end-to-end
+  (TypeScript, ESLint, Biome, Python, Rust, Go, C/C++, Java/jdtls, Kotlin, Bash,
+  Lua, CSS, HTML, JSON, YAML, Markdown, Zig, Dart, Prisma, Terraform,
+  Dockerfile, CMake, Vue, Svelte). Only Ruby (missing `ruby-dev` headers) and
+  Elixir (no Erlang/Elixir toolchain) were skipped, both for system
+  prerequisites the app cannot install; their install path is otherwise wired.

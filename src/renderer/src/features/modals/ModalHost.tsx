@@ -77,14 +77,18 @@ function CustomBody({ id, spec }: { id: string; spec: CustomModalSpec }): JSX.El
     if (target) {
       return createPortal(
         <div className={styles.plainScoped} role="dialog" aria-label={spec.title}>
-          <div className={styles.plainPanel}>{rendered}</div>
+          <div className={styles.plainPanel} data-depth-surface="overlay">
+            {rendered}
+          </div>
         </div>,
         target
       )
     }
     return (
       <div className={styles.plainHost} role="dialog" aria-label={spec.title}>
-        <div className={styles.plainPanel}>{rendered}</div>
+        <div className={styles.plainPanel} data-depth-surface="overlay">
+          {rendered}
+        </div>
       </div>
     )
   }
@@ -145,6 +149,7 @@ function AnchoredPanel({ id, spec }: { id: string; spec: AnchoredModalSpec }): J
   return (
     <div
       data-anchored-id={id}
+      data-depth-surface="floating"
       role="dialog"
       aria-label={spec.title}
       className={styles.anchored}

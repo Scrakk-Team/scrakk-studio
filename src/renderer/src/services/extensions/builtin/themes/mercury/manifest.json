@@ -1,0 +1,18 @@
+{
+  "id": "mercury",
+  "name": "Mercury",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema Mercury — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "mercury",
+        "name": "Mercury",
+        "type": "dark",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

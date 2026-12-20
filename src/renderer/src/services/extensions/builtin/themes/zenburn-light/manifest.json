@@ -1,0 +1,18 @@
+{
+  "id": "zenburn-light",
+  "name": "Zenburn Light",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema Zenburn Light — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "zenburn-light",
+        "name": "Zenburn Light",
+        "type": "light",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

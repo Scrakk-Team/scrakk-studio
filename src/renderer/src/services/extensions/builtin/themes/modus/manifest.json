@@ -1,0 +1,18 @@
+{
+  "id": "modus",
+  "name": "Modus",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema Modus — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "modus",
+        "name": "Modus",
+        "type": "dark",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

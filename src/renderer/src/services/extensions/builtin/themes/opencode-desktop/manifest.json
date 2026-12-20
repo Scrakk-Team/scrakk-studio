@@ -1,0 +1,18 @@
+{
+  "id": "opencode-desktop",
+  "name": "OpenCode Desktop",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema OpenCode Desktop — builtin con la paleta oc-2 exacta del escritorio de OpenCode.",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "opencode-desktop",
+        "name": "OpenCode Desktop",
+        "type": "dark",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

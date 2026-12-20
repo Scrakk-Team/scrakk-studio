@@ -1,0 +1,18 @@
+{
+  "id": "espresso",
+  "name": "Espresso",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema Espresso — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "espresso",
+        "name": "Espresso",
+        "type": "dark",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

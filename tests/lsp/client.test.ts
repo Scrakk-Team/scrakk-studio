@@ -132,6 +132,51 @@ describe('LspClient (E2E contra mock real)', () => {
     await client.shutdown()
   }, 15_000)
 
+  it('un binario inexistente falla al instante, no por timeout', async () => {
+    const client = new LspClient(
+      'missing-binary',
+      1,
+      {
+        command: path.join(projectDir!, 'no-existe-ls'),
+        args: [],
+        extensions: { '.x': 'x' },
+        // Si el fast-fail no funciona, esto tardaría 5 s.
+        startupTimeout: 5_000
+      },
+      projectDir!,
+      { onDiagnostics: () => {}, onState: () => {}, onProcessExit: () => {} }
+    )
+
+    const started = Date.now()
+    await expect(client.start()).rejects.toThrow()
+    const elapsed = Date.now() - started
+    expect(elapsed).toBeLessThan(3_000)
+  }, 10_000)
+
+  it('un server que muere al arrancar reporta su stderr, no un timeout', async () => {
+    const script = path.join(projectDir!, 'dies.mjs')
+    await fs.writeFile(
+      script,
+      "process.stderr.write('boom: falta config\n'); process.exit(7)\n"
+    )
+    const client = new LspClient(
+      'dies',
+      1,
+      {
+        command: process.execPath,
+        args: [script],
+        extensions: { '.x': 'x' },
+        startupTimeout: 5_000
+      },
+      projectDir!,
+      { onDiagnostics: () => {}, onState: () => {}, onProcessExit: () => {} }
+    )
+
+    const started = Date.now()
+    await expect(client.start()).rejects.toThrow(/boom|process exited/)
+    expect(Date.now() - started).toBeLessThan(3_000)
+  }, 10_000)
+
   it('shutdown ordenado termina el proceso hijo', async () => {
     let exited = false
     const client = new LspClient('exitcheck', 1, {

@@ -1,5 +1,5 @@
 {
-  "name": "OpenCode AI",
+  "name": "OpenCode Old Web",
   "type": "dark",
   "radius": "rect",
   "colors": {
@@ -72,27 +72,16 @@
   },
   "tokenColors": [
     {
-      "scope": [
-        "comment",
-        "comment.line",
-        "comment.block"
-      ],
+      "scope": ["comment", "comment.line", "comment.block"],
       "foreground": "#808080",
       "fontStyle": "italic"
     },
     {
-      "scope": [
-        "string",
-        "string.quoted",
-        "string.template"
-      ],
+      "scope": ["string", "string.quoted", "string.template"],
       "foreground": "#7fd88f"
     },
     {
-      "scope": [
-        "constant.numeric",
-        "number"
-      ],
+      "scope": ["constant.numeric", "number"],
       "foreground": "#f5a742"
     },
     {
@@ -105,64 +94,35 @@
       "foreground": "#4fd6be"
     },
     {
-      "scope": [
-        "keyword",
-        "keyword.control",
-        "keyword.other"
-      ],
+      "scope": ["keyword", "keyword.control", "keyword.other"],
       "foreground": "#9d7cd8"
     },
     {
-      "scope": [
-        "keyword.operator",
-        "operator"
-      ],
+      "scope": ["keyword.operator", "operator"],
       "foreground": "#56b6c2"
     },
     {
-      "scope": [
-        "entity.name.function",
-        "support.function",
-        "function.name"
-      ],
+      "scope": ["entity.name.function", "support.function", "function.name"],
       "foreground": "#fab283"
     },
     {
-      "scope": [
-        "support.type",
-        "entity.name.type",
-        "storage.type",
-        "storage.modifier"
-      ],
+      "scope": ["support.type", "entity.name.type", "storage.type", "storage.modifier"],
       "foreground": "#e5c07b"
     },
     {
-      "scope": [
-        "entity.name.class",
-        "meta.class",
-        "type.name"
-      ],
+      "scope": ["entity.name.class", "meta.class", "type.name"],
       "foreground": "#ffc09f"
     },
     {
-      "scope": [
-        "entity.name.tag",
-        "tag"
-      ],
+      "scope": ["entity.name.tag", "tag"],
       "foreground": "#b8db87"
     },
     {
-      "scope": [
-        "entity.other.attribute-name",
-        "attribute"
-      ],
+      "scope": ["entity.other.attribute-name", "attribute"],
       "foreground": "#8f8f8f"
     },
     {
-      "scope": [
-        "variable",
-        "variable.other"
-      ],
+      "scope": ["variable", "variable.other"],
       "foreground": "#e06c75"
     },
     {
@@ -178,11 +138,7 @@
       "foreground": "#5c9cf5"
     },
     {
-      "scope": [
-        "punctuation",
-        "punctuation.definition",
-        "punctuation.separator"
-      ],
+      "scope": ["punctuation", "punctuation.definition", "punctuation.separator"],
       "foreground": "#828bb8"
     },
     {

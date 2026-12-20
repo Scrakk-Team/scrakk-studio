@@ -1,0 +1,18 @@
+{
+  "id": "osaka-jade",
+  "name": "Osaka Jade",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema Osaka Jade — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "osaka-jade",
+        "name": "Osaka Jade",
+        "type": "dark",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

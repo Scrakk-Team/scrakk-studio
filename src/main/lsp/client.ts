@@ -17,10 +17,12 @@
 import { spawn, type ChildProcess } from 'child_process'
 import * as net from 'net'
 import * as fs from 'fs/promises'
+import * as os from 'os'
 import * as path from 'path'
 import { pathToFileURL, fileURLToPath } from 'url'
 import { spawnInvocation } from '../binaries'
 import { childEnv } from '../env'
+import { scrakkHome } from '../scrakkFolder'
 import {
   createMessageConnection,
   StreamMessageReader,
@@ -211,6 +213,13 @@ export class LspClient {
   private stderrTail = ''
   /** El proceso hijo ya murió: bloquea writes sobre streams destruidos. */
   private processDead = false
+  /**
+   * Rechazo temprano del arranque. Sin esto, un binario que no existe o un
+   * server que muere al instante dejaba el `initialize` colgado hasta el
+   * timeout (15 s) y el usuario veía "timeout" en vez del error real.
+   */
+  private startFailure: Promise<never> | null = null
+  private rejectStart: ((error: Error) => void) | null = null
   private callbacks: LspClientCallbacks
   private disposed = false
 
@@ -251,6 +260,9 @@ export class LspClient {
   // ── Arranque ──────────────────────────────────────────────────────────────
 
   async start(): Promise<void> {
+    // Se arma ANTES del spawn: 'error'/'exit' del hijo rechazan acá y el
+    // handshake se corta al instante con la causa real.
+    const failure = this.armStartFailure()
     const connection =
       this.config.transport === 'socket' ? await this.connectSocket() : await this.spawnStdio()
 
@@ -286,7 +298,13 @@ export class LspClient {
       this.callbacks.onProgress?.({ serverName: this.serverName, token, phase, title: v.title, message: v.message, percentage: v.percentage })
       if (phase === 'end') this.progressTokens.delete(token)
     })
-    connection.onRequest('workspace/configuration', () => [this.config.settings ?? {}])
+    // Un resultado POR SECCIÓN pedida (el server indexa por posición). Devolver
+    // siempre 1 elemento rompía a los servers que piden varias secciones.
+    connection.onRequest('workspace/configuration', (params) => {
+      const items = (params as { items?: unknown[] } | undefined)?.items
+      const count = Array.isArray(items) ? items.length : 1
+      return Array.from({ length: Math.max(1, count) }, () => this.config.settings ?? {})
+    })
     connection.onRequest('client/registerCapability', () => null)
     connection.onRequest('client/unregisterCapability', () => null)
     connection.onRequest('workspace/workspaceFolders', () => [
@@ -307,8 +325,10 @@ export class LspClient {
 
     connection.listen()
 
-    // Handshake initialize con timeout (default CLI: 15 s).
-    const initResult = await this.withTimeout(
+    // Handshake initialize con timeout, pero cortado por la muerte del
+    // proceso si ocurre antes. El catch del timeout evita un unhandled si gana
+    // el fast-fail (la promesa del timeout sigue viva).
+    const initPromise = this.withTimeout(
       connection.sendRequest<unknown>('initialize', {
         processId: process.pid,
         rootUri: pathToFileURL(this.workspaceRoot).href,
@@ -355,7 +375,14 @@ export class LspClient {
               contextSupport: true
             },
             signatureHelp: { signatureInformation: { documentationFormat: ['plaintext', 'markdown'] } },
-            semanticTokens: { requests: { range: true, full: { delta: true } }, tokenTypes: [], tokenModifiers: [], formats: [] },
+            semanticTokens: {
+              requests: { range: true, full: { delta: false } },
+              tokenTypes: [],
+              tokenModifiers: [],
+              // `formats: []` es inválido en la spec; algunos servers rechazan
+              // el initialize entero por eso.
+              formats: ['relative']
+            },
             inlayHint: { resolveSupport: { properties: ['tooltip', 'textEdits'] } },
             codeAction: { codeActionLiteralSupport: { codeActionKind: { valueSet: ['quickfix', 'refactor', 'source'] } }, dataSupport: true },
             callHierarchy: {},
@@ -368,6 +395,17 @@ export class LspClient {
       effectiveStartupTimeout(this.config),
       `initialize(${this.serverName})`
     )
+    initPromise.catch(() => {})
+
+    let initResult: unknown
+    try {
+      initResult = await Promise.race([initPromise, failure])
+    } catch (error) {
+      // El server quedó vivo pero nunca respondió (o murió): no dejar el
+      // proceso huérfano consumiendo memoria.
+      this.child?.kill()
+      throw error
+    }
 
     // Negotiation: textDocumentSync number 2 | { change: 2 } → incremental.
     const sync = (initResult as { capabilities?: { textDocumentSync?: unknown } })?.capabilities
@@ -390,13 +428,42 @@ export class LspClient {
       })
     }
 
+    // Ya está sano: la muerte posterior la maneja onProcessExit, no el arranque.
+    this.rejectStart = null
     this.setState('ready')
+  }
+
+  /** Promesa que rechaza si el proceso muere durante el arranque. */
+  private armStartFailure(): Promise<never> {
+    if (!this.startFailure) {
+      this.startFailure = new Promise<never>((_, reject) => {
+        this.rejectStart = reject
+      })
+      // Si el arranque termina bien nadie la espera: no debe ser unhandled.
+      this.startFailure.catch(() => {})
+    }
+    return this.startFailure
+  }
+
+  private failStart(error: Error): void {
+    this.rejectStart?.(error)
+  }
+
+  /** `${workspaceRoot}`, `${home}` y `${scrakkHome}` en args de config. */
+  private expandArg(value: string): string {
+    return value
+      .replace(/\$\{workspaceRoot\}/g, this.workspaceRoot)
+      .replace(/\$\{home\}/g, os.homedir())
+      .replace(/\$\{scrakkHome\}/g, scrakkHome())
   }
 
   private async spawnStdio(): Promise<MessageConnection> {
     // Un server instalado por npm es un shim `.cmd` en Windows: sin `shell` el
     // spawn falla con EINVAL (ver `spawnInvocation`).
-    const invocation = spawnInvocation(this.config.command, this.config.args ?? [])
+    const invocation = spawnInvocation(
+      this.expandArg(this.config.command),
+      (this.config.args ?? []).map((arg) => this.expandArg(arg))
+    )
     const child = spawn(invocation.file, invocation.args, {
       cwd: this.workspaceRoot,
       // Los secretos del main no viajan al language server.
@@ -416,16 +483,22 @@ export class LspClient {
 
     child.on('exit', (code) => {
       this.processDead = true
+      const wasReady = this.state === 'ready'
       if (!this.disposed && this.state !== 'stopped') {
         const tail = this.stderrTail.trim()
         const detail = tail.length > 0 ? `process exited (${code}): ${tail}` : `process exited with code ${code}`
         this.setState('crashed', detail)
+        // Si todavía no había llegado a 'ready', el handshake nunca va a
+        // completarse: se rechaza con el stderr real en vez de esperar 45 s.
+        if (!wasReady) this.failStart(new Error(detail))
       }
       this.callbacks.onProcessExit(code ?? -1, this.stderrTail.trim())
     })
 
     child.on('error', (error) => {
-      this.setState('failed', `spawn failed: ${String(error)}`)
+      const detail = `spawn failed: ${String(error)}`
+      this.setState('failed', detail)
+      this.failStart(new Error(detail))
     })
 
     if (!child.stdout || !child.stdin) {

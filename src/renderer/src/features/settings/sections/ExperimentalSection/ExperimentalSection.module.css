@@ -1,3 +1,9 @@
+/*
+ * Copyright 2026 Scrakk Studio
+ * SPDX-License-Identifier: Apache-2.0
+ * Licencia completa en LICENSE (Apache License 2.0).
+ */
+
 .section {
   display: flex;
   flex-direction: column;
@@ -55,35 +61,6 @@
   scrollbar-gutter: stable;
 }
 
-/* Buscador sticky arriba de la lista, idéntico al de Servidores LSP. */
-.searchWrap {
-  position: sticky;
-  top: calc(-1 * var(--space-1));
-  z-index: 1;
-  display: flex;
-  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) 0;
-  padding: var(--space-1) var(--space-1) var(--space-2);
-  background: var(--color-surface-raised);
-}
-
-.searchInput {
-  flex: 1;
-  min-width: 0;
-  height: 40px;
-  padding: 0 var(--space-3);
-  border: none;
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: inherit;
-  font-size: var(--text-sm);
-  outline: none;
-}
-
-.searchInput::placeholder {
-  color: var(--color-text-muted);
-}
-
 /* Filas planas sobre la superficie: sin borde ni card propia; sólo el hover. */
 .row {
   display: flex;
@@ -101,12 +78,6 @@
   background: var(--color-hover);
 }
 
-/* El atributo `hidden` debe ganar al display:flex de la fila. */
-.row[hidden],
-.exampleBox[hidden] {
-  display: none;
-}
-
 .rowText {
   display: flex;
   flex-direction: column;
@@ -122,157 +93,4 @@
 .rowHint {
   font-size: var(--text-xs);
   color: var(--color-text-muted);
-}
-
-/* Fila con control de ancho (slider de resorte + valor en px). */
-.rowControl {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex-shrink: 0;
-}
-
-/* Mismo input/selector que el buscador de temas de Apariencia: 40px,
-   fondo del surface, sin borde, radio del tema y texto completo. */
-.pickerBtn {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-  max-width: 260px;
-  width: 100%;
-  height: 40px;
-  padding: 0 var(--space-3);
-  border: none;
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: inherit;
-  font-size: var(--text-sm);
-  font-weight: 400;
-  text-align: left;
-  cursor: pointer;
-}
-
-.pickerBtn:hover:not(:disabled) {
-  background: var(--color-hover);
-  color: var(--color-text);
-}
-
-.pickerBtn:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.pickerValue {
-  min-width: 0;
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--color-text);
-}
-
-.pickerCaret {
-  flex-shrink: 0;
-  color: var(--color-text-muted);
-}
-
-/* Slider de resorte: track delgado con radio del tema + thumb de acento. */
-.sliderWrap {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.widthSlider {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 130px;
-  height: 18px;
-  margin: 0;
-  background: transparent;
-  cursor: ew-resize;
-}
-
-/* Track (WebKit) */
-.widthSlider::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: var(--radius-capsule);
-  background: var(--color-hover);
-}
-
-.widthSlider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 14px;
-  height: 14px;
-  margin-top: -5px;
-  border: 2px solid var(--color-surface);
-  border-radius: 50%;
-  background: var(--color-accent);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-  transition: transform var(--duration-fast) var(--ease-out);
-}
-
-.widthSlider:hover::-webkit-slider-thumb {
-  transform: scale(1.15);
-}
-
-/* Track (Firefox) */
-.widthSlider::-moz-range-track {
-  height: 4px;
-  border-radius: var(--radius-capsule);
-  background: var(--color-hover);
-}
-
-.widthSlider::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--color-surface);
-  border-radius: 50%;
-  background: var(--color-accent);
-}
-
-.widthSlider:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.widthValue {
-  min-width: 44px;
-  padding: 2px 6px;
-  border-radius: var(--radius-xs);
-  background: var(--color-hover);
-  color: var(--color-text-secondary);
-  font-family: var(--font-mono, monospace);
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-
-/* Ejemplo en vivo: mini-barra de tabs con el ancho aplicado. */
-.exampleBox {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: var(--space-1);
-  padding: var(--space-3);
-  border: none;
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-}
-
-.exampleLabel {
-  color: var(--color-text-muted);
-  font-size: 10px;
-  font-weight: 500;
-}
-
-/* El TabStrip real trae su propio fondo/borde; acá sólo lo enmarcamos. */
-.exampleStrip {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-raised);
-  overflow: hidden;
 }

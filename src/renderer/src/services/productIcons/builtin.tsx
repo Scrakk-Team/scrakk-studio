@@ -16,6 +16,7 @@ import type { ComponentType, CSSProperties, JSX } from 'react'
 import {
   ArrowClockwiseIcon,
   ArrowDownloadIcon,
+  ArrowLeftIcon,
   ArrowReplyIcon,
   ArrowRightIcon,
   ArrowUpIcon,
@@ -196,6 +197,7 @@ export const BUILTIN_PRODUCT_ICONS: BuiltinProductIconEntry[] = [
   { id: 'refresh', component: ArrowClockwiseIcon, synonyms: ['sync', 'reload'] },
   { id: 'download', component: ArrowDownloadIcon },
   { id: 'arrow-up', component: ArrowUpIcon },
+  { id: 'arrow-left', component: ArrowLeftIcon, synonyms: ['back'] },
   { id: 'record-stop', component: RecordStopIcon, synonyms: ['stop'] },
   { id: 'collapse-all', component: SubtractSquareMultipleIcon },
   { id: 'expand-all', component: AddSquareMultipleIcon },

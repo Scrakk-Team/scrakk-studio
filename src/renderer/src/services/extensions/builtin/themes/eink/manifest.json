@@ -1,0 +1,18 @@
+{
+  "id": "eink",
+  "name": "E-Ink",
+  "version": "0.1.0",
+  "author": "Scrakk Studio",
+  "description": "Tema E-Ink — builtin (portado de OpenCode Desktop).",
+  "engine": ">=0.1.0",
+  "contributes": {
+    "themes": [
+      {
+        "id": "eink",
+        "name": "E-Ink",
+        "type": "dark",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}
