@@ -398,6 +398,8 @@ export class InnertaEngine implements EditorEngine {
    * no se re-empuja el tema ni se re-tokeniza el archivo (eso era el lag).
    */
   private preparedSessions = new Set<string>()
+  /** Token monótono para abortar cargas en streaming obsoletas. */
+  private streamToken = 0
   /** Esperas por "módulo listo" (la primera activación puede llegar antes). */
   private sessionReadyWaiters: Array<() => void> = []
   /** Canvas persistente entre remounts (tabs Welcome ↔ archivos). */
@@ -481,12 +483,7 @@ export class InnertaEngine implements EditorEngine {
     // solo reanudar render + bounds. Sin doble init ni doble rAF.
     if (this.ready && this.module) {
       canvas.style.display = ''
-      this.onResize = (): void => applyBounds()
-      window.addEventListener('resize', this.onResize)
-      if (typeof ResizeObserver !== 'undefined') {
-        this.resizeObserver = new ResizeObserver(this.onResize)
-        this.resizeObserver.observe(host)
-      }
+      this.attachResizeListeners(host, applyBounds)
       applyBounds()
       if (this.raf === 0) {
         const loop = (): void => {
@@ -502,16 +499,9 @@ export class InnertaEngine implements EditorEngine {
       return
     }
 
-    const onResize = (): void => applyBounds()
-    this.onResize = onResize
-    window.addEventListener('resize', onResize)
-
     // El host puede cambiar de tamaño sin resize de ventana (split, sidebar,
     // activity bar…): observa el layout real del host.
-    if (typeof ResizeObserver !== 'undefined') {
-      this.resizeObserver = new ResizeObserver(onResize)
-      this.resizeObserver.observe(host)
-    }
+    this.attachResizeListeners(host, applyBounds)
 
     // ══ PRIMERA carga / módulo aún cargando ═══════════════════════════════
     // Sin promesa viva: se instancia el módulo UNA sola vez por engine.
@@ -561,13 +551,7 @@ export class InnertaEngine implements EditorEngine {
           // puede llegar MUCHO después del primer attach (StrictMode), así que
           // el RO se arma aquí al quedar ready (un solo armado). El fast path
           // de un re-attach posterior lo re-crea si el host cambió.
-          this.onResize = (): void => applyBounds()
-          window.addEventListener('resize', this.onResize)
-          if (typeof ResizeObserver !== 'undefined') {
-            this.resizeObserver?.disconnect()
-            this.resizeObserver = new ResizeObserver(this.onResize)
-            this.resizeObserver.observe(this.host)
-          }
+          this.attachResizeListeners(this.host, applyBounds)
 
           // Theme de Scrakk → Innerta (colores base + tokenColors).
           applyInnertaTheme(module)
@@ -880,11 +864,22 @@ export class InnertaEngine implements EditorEngine {
   async createFileSession(id: string, content: string, cleanRevision?: number): Promise<void> {
     const module = this.module
     if (!module?.createSession) return
+    const token = ++this.streamToken
     module.createSession(id)
     this.fileSessions.add(id)
     module.activateSession?.(id)
     // openFile setea contenido + lenguaje + breadcrumb en la sesión ACTIVA.
-    await this.feedStreamedContent(module, content)
+    const completed = await this.feedStreamedContent(module, id, content, token)
+    if (!completed) {
+      // Otra sesión se activó o el motor se destruyó en medio del streaming:
+      // descartar la sesión a medio cargar para que se recargue limpia luego.
+      if (this.module === module && this.fileSessions.has(id) && this.currentPath !== id) {
+        module.destroySession?.(id)
+        this.fileSessions.delete(id)
+        this.preparedSessions.delete(id)
+      }
+      return
+    }
     // Setear el lenguaje ANTES de activar rutas de highlight: el motor lo
     // necesita para su gramática embebida y el puente para la de extensión.
     const languageId = detectLanguageFromPath(id)
@@ -900,14 +895,26 @@ export class InnertaEngine implements EditorEngine {
    * Alimenta el buffer del motor por chunks con un frame entre chunk y chunk.
    * El motor pinta el contenido según llega (paint progresivo + highlight del
    * viewport primero), en vez de congelarse con TODO el texto en un bloque.
+   * Devuelve `false` si la carga fue abortada por cambio de sesión o destroy.
    */
-  private async feedStreamedContent(module: InnertaModule, content: string): Promise<void> {
+  private async feedStreamedContent(
+    module: InnertaModule,
+    id: string,
+    content: string,
+    token: number
+  ): Promise<boolean> {
+    const isCurrent = (): boolean =>
+      this.module === module && this.streamToken === token && this.fileSessions.has(id)
     diag('feed: begin', { length: content.length })
     module.beginContent()
     // ~16 frames como mucho en archivos de decenas de MB; uno o dos en chicos.
     const chunkChars = Math.max(256 * 1024, Math.ceil(content.length / 16))
     let lastLoggedStep = 0
     for (let offset = 0; offset < content.length;) {
+      if (!isCurrent()) {
+        diag('feed: aborted', { id, offset })
+        return false
+      }
       let end = Math.min(offset + chunkChars, content.length)
       // No partir un surrogate pair (el string JS es UTF-16).
       if (end < content.length) {
@@ -921,11 +928,18 @@ export class InnertaEngine implements EditorEngine {
         lastLoggedStep = step
         diag('feed: progress', { offset, total: content.length })
       }
-      // Ceder el hilo: el motor pinta lo que haya y el paint loop respira.
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+      // Ceder el hilo solo si quedan más chunks por inyectar.
+      if (offset < content.length) {
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+      }
+    }
+    if (!isCurrent()) {
+      diag('feed: aborted before end', { id })
+      return false
     }
     module.endContent()
     diag('feed: end')
+    return true
   }
 
   /** Activa una sesión existente (cambio de tab, sin recargar nada). */
@@ -933,6 +947,7 @@ export class InnertaEngine implements EditorEngine {
     const module = this.module
     if (!module?.activateSession) return
     if (this.currentPath === id) return
+    this.streamToken++
     module.activateSession(id)
     this.currentPath = id
     this.bridge?.setPath(id)
@@ -960,6 +975,9 @@ export class InnertaEngine implements EditorEngine {
     this.pushUnderlines()
     this.pushDiffDecorations()
     this.pushBookmarks()
+    // Re-aplicar pares de auto-cierre e indentación del lenguaje de esta tab:
+    // viven a nivel de módulo, no por sesión.
+    this.applyAutoPairs(id)
     requestAnimationFrame(() => this.bridge?.syncCursor())
 
     const defer: (fn: () => void) => void =
@@ -988,6 +1006,7 @@ export class InnertaEngine implements EditorEngine {
 
   /** Destruye la sesión del archivo (cerrar la tab). */
   dropFileSession(id: string): void {
+    if (this.currentPath === id) this.streamToken++
     this.module?.destroySession?.(id)
     this.fileSessions.delete(id)
     this.preparedSessions.delete(id)
@@ -1240,6 +1259,28 @@ export class InnertaEngine implements EditorEngine {
     }
   }
 
+  private detachResizeListeners(): void {
+    if (this.onResize) {
+      window.removeEventListener('resize', this.onResize)
+      this.onResize = null
+    }
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect()
+      this.resizeObserver = null
+    }
+  }
+
+  private attachResizeListeners(host: HTMLElement, applyBounds: () => void): void {
+    this.detachResizeListeners()
+    const onResize = (): void => applyBounds()
+    this.onResize = onResize
+    window.addEventListener('resize', onResize)
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(onResize)
+      this.resizeObserver.observe(host)
+    }
+  }
+
   dispose(): void {
     // Remount-friendly: el canvas y el módulo PERSISTEN (mover una tab de
     // archivo entre slots no debe matar el engine). Solo se pausa el loop.
@@ -1248,11 +1289,7 @@ export class InnertaEngine implements EditorEngine {
     if (this.persistentCanvas) {
       this.persistentCanvas.style.display = 'none'
     }
-    this.onResize = null
-    if (this.resizeObserver) {
-      this.resizeObserver.disconnect()
-      this.resizeObserver = null
-    }
+    this.detachResizeListeners()
     this.host = null
   }
 
@@ -1262,6 +1299,7 @@ export class InnertaEngine implements EditorEngine {
    * No confundir con dispose(): esto SÍ libera memoria del engine.
    */
   destroy(): void {
+    this.streamToken++
     this.bridge?.dispose()
     this.bridge = null
     // Soltar el tokenizado pendiente ANTES de apagar el módulo: si llega la
@@ -1270,11 +1308,15 @@ export class InnertaEngine implements EditorEngine {
       clearLanguageHighlight(this.module, this.currentPath)
       clearDynamicHighlight(this.module, this.currentPath)
     }
-    // Reset del estado de revisión: la instancia puede reutilizarse para
-    // otra sesión (LRU) — no heredar dirty de la sesión anterior.
+    // Reset del estado de revisión y sesiones: la instancia puede reutilizarse
+    // — no heredar dirty ni sesiones fantasma de la instancia anterior.
     this.latestRevision = 0
     this.cleanRevision = 0
     this.lastDirty = false
+    this.fileSessions.clear()
+    this.preparedSessions.clear()
+    this.currentPath = null
+    this.lastColorTokensJson = ''
     // Soltar los listeners de tema y minimap: retenían engine+WASM tras
     // cerrar la tab.
     this.themeUnsubscribe?.()

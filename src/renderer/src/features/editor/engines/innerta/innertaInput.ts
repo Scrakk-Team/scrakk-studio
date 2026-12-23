@@ -230,6 +230,8 @@ export function wireInnertaInput(
     // El sistema de atajos corre en CAPTURA: si esta tecla ya fue consumida
     // (p. ej. Ctrl+Tab), NO se entrega al motor — antes insertaba un tab.
     if (isShortcutConsumed(e)) return
+    // No interferir con composición IME ni teclas muertas (tildes á/é/í/ó/ú).
+    if (e.isComposing || e.key === 'Dead' || e.key === 'Process') return
     const m = module()
     if (!m) return
 
@@ -243,18 +245,23 @@ export function wireInnertaInput(
     const glfwKey = CODE_TO_GLFW[e.code]
     const mods = modsOf(e)
 
-    // Ctrl+V: el engine pega desde su clipboard interno (_SetInnertaWasmClipboard),
+    // Ctrl+V / Cmd+V: el engine pega desde su clipboard interno (_SetInnertaWasmClipboard),
     // así que el host precarga el texto del portapapeles del navegador antes de
-    // entregar la tecla. Si la lectura falla, la tecla se entrega igual.
-    if (e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && e.key.toLowerCase() === 'v') {
+    // entregar la tecla. Si la lectura falla o no hay clipboard API, se entrega igual.
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'v') {
       e.preventDefault()
       const forward = (): void => {
         const mm = module()
         if (mm && glfwKey !== undefined) mm.key(glfwKey, e.repeat ? 2 : 1, mods)
         opts?.onKeyDelivered?.(e, 'key')
       }
-      navigator.clipboard
-        ?.readText()
+      const readText = navigator.clipboard?.readText
+      if (typeof readText !== 'function') {
+        forward()
+        return
+      }
+      readText
+        .call(navigator.clipboard)
         .then((text) => {
           const mm = module()
           if (!mm) return
@@ -265,9 +272,15 @@ export function wireInnertaInput(
       return
     }
 
-    const isPrintable = e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey
+    // AltGr en Windows/Linux llega como ctrlKey+altKey (o AltGraph): los
+    // caracteres imprimibles ({, }, [, ], \, @, |, ~) deben entrar por char().
+    const isAltGr =
+      (typeof e.getModifierState === 'function' && e.getModifierState('AltGraph')) ||
+      (e.ctrlKey && e.altKey && !e.metaKey)
+    const isPrintable =
+      e.key.length === 1 && !e.metaKey && (isAltGr || (!e.ctrlKey && !e.altKey))
     if (isPrintable) {
-      // Caracter imprimible sin modificador → char (inserta texto).
+      // Caracter imprimible → char (inserta texto).
       m.char(e.key.codePointAt(0) ?? 0)
       opts?.onKeyDelivered?.(e, 'char')
     } else if (glfwKey !== undefined) {
@@ -277,6 +290,15 @@ export function wireInnertaInput(
     }
     // Evitar defaults del navegador (scroll con flechas, Tab cambia foco, etc.)
     e.preventDefault()
+  }
+
+  const onCompositionEnd = (e: CompositionEvent): void => {
+    const m = module()
+    if (!m || !e.data) return
+    for (const ch of e.data) {
+      const cp = ch.codePointAt(0)
+      if (cp !== undefined) m.char(cp)
+    }
   }
 
   const onWindowBlur = (): void => {
@@ -302,6 +324,7 @@ export function wireInnertaInput(
   canvas.addEventListener('wheel', onWheel, { passive: false })
   if (!opts?.skipKeyboard) {
     canvas.addEventListener('keydown', onKeyDown)
+    canvas.addEventListener('compositionend', onCompositionEnd)
   }
   canvas.addEventListener('focus', onCanvasFocus)
   canvas.addEventListener('blur', onCanvasBlur)
@@ -318,6 +341,7 @@ export function wireInnertaInput(
       canvas.removeEventListener('pointerleave', onPointerLeave)
       canvas.removeEventListener('wheel', onWheel)
       canvas.removeEventListener('keydown', onKeyDown)
+      canvas.removeEventListener('compositionend', onCompositionEnd)
       canvas.removeEventListener('focus', onCanvasFocus)
       canvas.removeEventListener('blur', onCanvasBlur)
       window.removeEventListener('blur', onWindowBlur)

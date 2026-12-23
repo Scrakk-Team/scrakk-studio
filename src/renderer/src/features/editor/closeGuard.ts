@@ -34,7 +34,15 @@ export function requestCloseFile(path: string): boolean {
         label: 'Guardar y cerrar',
         run: () => {
           void saveFileByPath(path).then((result) => {
-            if (result.ok) closeFile(path)
+            if (result.ok) {
+              closeFile(path)
+            } else {
+              notify({
+                title: 'No se pudo guardar',
+                message: result.error ?? `No se pudo guardar ${name}.`,
+                severity: 'error'
+              })
+            }
           })
         }
       },

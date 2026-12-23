@@ -105,12 +105,13 @@ const liveEngines = new Set<LiveEngineEntry>()
  * cursor de otro archivo): sin coincidencia exacta y con más de uno vivo, no
  * hay engine.
  */
-function engineFor(path: string | null | undefined): LiveEngineEntry | null {
+function engineFor(path: string | null | undefined, exactOnly = false): LiveEngineEntry | null {
   const live = [...liveEngines]
   if (path) {
     const exact = live.find((entry) => entry.path === path)
     if (exact) return exact
   }
+  if (exactOnly) return null
   return live.length === 1 ? live[0] : null
 }
 
@@ -130,8 +131,13 @@ export function innertaModuleFor(path: string | null | undefined): InnertaModule
  * Devuelve `false` si no hay engine vivo para ese archivo — el llamador decide
  * qué hacer (avisar, o abrir la tab primero).
  */
-export function revealInnertaPosition(path: string | null | undefined, line: number, col: number): boolean {
-  const entry = engineFor(path)
+export function revealInnertaPosition(
+  path: string | null | undefined,
+  line: number,
+  col: number,
+  exactOnly = false
+): boolean {
+  const entry = engineFor(path, exactOnly)
   const mod = entry?.getModule()
   if (!mod || typeof mod.setCursor !== 'function') return false
   if (!Number.isFinite(line) || !Number.isFinite(col)) return false
@@ -271,8 +277,10 @@ export function attachHostBridge(
   // ── Hover: dwell JS + hit-test del engine ────────────────────────────────
   let hoverTimer: ReturnType<typeof setTimeout> | undefined
   let hideDelay: ReturnType<typeof setTimeout> | undefined
+  let hoverToken = 0
 
   const clearTimers = (): void => {
+    hoverToken++
     if (hoverTimer) clearTimeout(hoverTimer)
     hoverTimer = undefined
     if (hideDelay) clearTimeout(hideDelay)
@@ -289,8 +297,9 @@ export function attachHostBridge(
   const showTooltipFor = (line: number, col: number, clientX: number, clientY: number): void => {
     const path = activePath
     if (!path || line < 0) return
+    const token = ++hoverToken
     void lspHover(path, line, col).then((results) => {
-      if (disposed) return
+      if (disposed || token !== hoverToken || activePath !== path) return
       // `contents` puede venir como string, `MarkupContent` o ARRAY de los dos
       // (el API de VS Code acepta las tres y los servers las usan): aplanarlas
       // aquí es la diferencia entre mostrar el hover y un tooltip vacío.
@@ -490,8 +499,8 @@ export function attachHostBridge(
   const onPointerDown = (event: PointerEvent): void => {
     hideNow()
     const mod = getModule()
-    // Ctrl/Cmd + click: ir a la definición (no mueve el caret).
-    if (event.ctrlKey || event.metaKey) {
+    // Ctrl/Cmd + click izquierdo: ir a la definición (no mueve el caret).
+    if (event.button === 0 && (event.ctrlKey || event.metaKey)) {
       event.preventDefault()
       event.stopPropagation()
       const path = activePath
@@ -566,6 +575,10 @@ export function attachHostBridge(
 
   return {
     setPath(path: string | null): void {
+      if (activePath !== path) {
+        clearTimers()
+        clearDefinitionUnderline()
+      }
       activePath = path
       entry.path = path
       // Prefetchea los símbolos del archivo para que el hover sea instantáneo.
